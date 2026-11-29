@@ -29,6 +29,14 @@ All notable, real and significant changes to **VD Dropbear** are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/), versions are tagged in the
 module (`module.prop`) and on GitHub Releases.
 
+## [v1.15.1] (2026-11-29)
+
+### Changed
+- **The flashless update engine reports check errors gracefully.** The WebUI's update check now always
+  gets a parseable status (busy, offline or check-failed) within a bounded time instead of an empty
+  response, so a transient or concurrent check never leaves the Updates panel stuck. The SSH daemon is
+  unchanged.
+
 ## [v1.15] (2026-11-26)
 
 ### Added

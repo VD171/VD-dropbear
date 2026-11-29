@@ -22,12 +22,17 @@ The producer tools live in the VDLiveUpdate repo (https://github.com/VD171/VDLiv
 
 ## Steps
 
-Bump the version first with the canonical bumper. **VD-dropbear uses the `minor` scheme** (`major*10000 +
-minor`, e.g. v1.09 = 10009 -> v1.10 = 10010), not the fleet `*100+patch` one, so pass `SCHEME=minor`:
+Bump the version first with the canonical bumper. VD-dropbear uses the **fleet scheme** (`major*10000 +
+counter*100 + patch`, e.g. v1.15 = 11500 -> v1.16 = 11600, patch v1.15.1 = 11501), the same as the rest
+of the fleet, so the default scheme applies (no `SCHEME` override):
 
 ```sh
-SCHEME=minor .github/scripts/version.sh bump   # feature bump; rewrites module/module.prop + module/update.json
+.github/scripts/version.sh bump    # feature bump (counter+1); rewrites module/module.prop + module/update.json
+.github/scripts/version.sh patch   # patch bump (patch+1), e.g. a catalog-only immutable re-release
 ```
+
+> Note: v1.15 shipped as versionCode `10015` under the earlier `minor` scheme; v1.15.1 (`11501`) is the
+> first release on the fleet scheme. The one-time jump is expected and stays monotonic.
 
 1. Build the module exactly as for a normal release so `module/` is the final flashable tree (same tree
    the `.zip` carries, bins included):
