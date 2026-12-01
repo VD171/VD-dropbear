@@ -8,8 +8,8 @@
       "source": "https://github.com/mkj/dropbear",
       "version": "DROPBEAR_2026.94",
       "license": "MIT-style",
-      "sha256": "07551dcd2088de2344df5b6fa2ed19c546be7f80a2e63d5423cedce3a241514e",
-      "bytes": 236612,
+      "sha256": "edf85e8647ee08b5cbf3d620a063eb95284ac67313dfdd00bd00a21f59eeb2b1",
+      "bytes": 236232,
       "build_flags": "dynamic against bionic (no static-pie); patched (ident/authkeys/password-file/home); libtomcrypt+libtommath vendored in dropbear",
       "toolchain": "Android NDK r29 (14206865), API 24",
       "reproduce": "NDK=r29 bash scripts/build.sh"
@@ -52,8 +52,8 @@
       "source": "https://github.com/RsyncProject/rsync",
       "version": "3.4.1",
       "license": "GPL-3.0-or-later",
-      "sha256": "595dfc53eed928e9c64d574c8389fef2c072861295c4a611fc6b07738ea2e2e4",
-      "bytes": 505256,
+      "sha256": "77fdfb5b710416794829859c252dd237c117679b4f7e3d5b96eeca2ede3f520c",
+      "bytes": 505272,
       "build_flags": "dynamic against bionic (no static-pie); --with-included-popt --with-included-zlib; GPL binary, mere aggregation",
       "toolchain": "Android NDK r27 (27.0.12077973), API 28",
       "reproduce": "NDK=r27 bash scripts/build-bundles.sh"

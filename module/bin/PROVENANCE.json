@@ -35,20 +35,20 @@
       "note": "patched (ident/authkeys/password-file/home); libtomcrypt+libtommath vendored in dropbear",
       "abi": {
         "arm64-v8a": {
-          "sha256": "e4296a21194cf8b598cad28b1642843158e1c0d7c8a47b509902ae0d34928ebc",
-          "bytes": 276416
+          "sha256": "9e28954d74bdba4f1a954e510268df0c59b4ba499c770d5b86e0f15dfa87a1c6",
+          "bytes": 275928
         },
         "armeabi-v7a": {
-          "sha256": "07551dcd2088de2344df5b6fa2ed19c546be7f80a2e63d5423cedce3a241514e",
-          "bytes": 236612
+          "sha256": "edf85e8647ee08b5cbf3d620a063eb95284ac67313dfdd00bd00a21f59eeb2b1",
+          "bytes": 236232
         },
         "x86": {
-          "sha256": "e0e7dd3126ef7ff222a2fbcef9701d56874320eeb80d1eff43dbcc526b2a835a",
-          "bytes": 306352
+          "sha256": "c60291564db5bfe2609c0d6a36faa557398628660b453a3e733000868bdd81f4",
+          "bytes": 305972
         },
         "x86_64": {
-          "sha256": "49e0a2e0f3481f850a10b262da16a596235555fa08044e973398aa93cfc0cb3d",
-          "bytes": 286976
+          "sha256": "b5e47d2b3a096920d35f64e29533417ec4d425720febdc9af82d0488bafaa118",
+          "bytes": 286480
         }
       }
     },
@@ -135,19 +135,19 @@
       "note": "--with-included-popt --with-included-zlib; GPL binary, mere aggregation",
       "abi": {
         "arm64-v8a": {
-          "sha256": "a44c61080832ce4834e8d89045366d4e742ccb6b33ac49e9379ea4a34c1e8b9d",
-          "bytes": 505704
+          "sha256": "8a8f505c17580b8a2f4194865e0f8f093030ac270518bdb9b9f9ee83730da571",
+          "bytes": 505720
         },
         "armeabi-v7a": {
-          "sha256": "595dfc53eed928e9c64d574c8389fef2c072861295c4a611fc6b07738ea2e2e4",
-          "bytes": 505256
+          "sha256": "77fdfb5b710416794829859c252dd237c117679b4f7e3d5b96eeca2ede3f520c",
+          "bytes": 505272
         },
         "x86": {
-          "sha256": "6d2e0b372daf4bf72fcf8624028ce3aa8fd2aec93426f59c352cc9b050313701",
+          "sha256": "3ac746d74b29321c19f1fd7e61001b694f8726c15f2a7b92853fd0dce5c8ca33",
           "bytes": 492840
         },
         "x86_64": {
-          "sha256": "eafeb778509f47a0627da6cc850ec69e97855d3dcc11a0fb977c3a744c8edd64",
+          "sha256": "e92ae8e3eb7e46cd4756b1b864ed78106c75200396d76b03c70fb3bc70e70dd6",
           "bytes": 513488
         }
       }
