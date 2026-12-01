@@ -16,7 +16,7 @@
 #  Discord        : @VD.Priv8 https://discord.com/users/1296831918989639721
 #  E-mail         : vd.priv8@pm.me
 # ======================================================================
-# vdlu-verify <manifest.json> <keyring_dir> - verify a VDLU manifest signature on-device.
+# vdlu-verify <manifest.json> <keyring_dir>, verify a VDLU manifest signature on-device.
 # rc 0 = signature valid against the keyring pubkey whose id matches key_id; rc != 0 = reject.
 # SLIM: toybox sha256sum/base64 + the embedded ed25519-mini,
 # NO openssl. The keyring pubkey is RAW 32 bytes. Same CLI/rc as the openssl version it replaces,

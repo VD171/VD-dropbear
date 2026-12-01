@@ -16,11 +16,11 @@
 #  Discord        : @VD.Priv8 https://discord.com/users/1296831918989639721
 #  E-mail         : vd.priv8@pm.me
 # ======================================================================
-# VDLU engine - flashless incremental module updater (DIFF->FETCH->APPLY->COMMIT).
+# VDLU engine, flashless incremental module updater (DIFF->FETCH->APPLY->COMMIT).
 # POSIX sh (mksh/busybox/toybox). Env in: VDLU_DIR, MODULE_DIR, MODID.
 # Contract: docs/INTERFACES.md (CLI/layout/JSON keys = immutable).
 
-ENGINE_VERSION=9             # 8->9: cmd_check ALWAYS returns parseable JSON on stdout (busy/offline/check_failed, exit 0) + a bounded manifest-fetch time, so the WebUI never JSON.parses an empty response and a concurrent check is not blocked; bumped 7->8 (ABI-aware plan reduction: a pruned/per-ABI install drops other-ABI adds instead of re-fetching the universal-full tree; pure REDUCTION, runs AFTER validate_plan, fail-safe when the ABI is unknown); 6->7 was: never revert a module ahead of the feed (installed versionCode floors FROMVER; boot self-heal of a stale downgrade plan); ANY engine logic change (verify/apply/path rules) bumps this - keep engine_min honest
+ENGINE_VERSION=9             # 8->9: cmd_check ALWAYS returns parseable JSON on stdout (busy/offline/check_failed, exit 0) + a bounded manifest-fetch time, so the WebUI never JSON.parses an empty response and a concurrent check is not blocked; bumped 7->8 (ABI-aware plan reduction: a pruned/per-ABI install drops other-ABI adds instead of re-fetching the universal-full tree; pure REDUCTION, runs AFTER validate_plan, fail-safe when the ABI is unknown); 6->7 was: never revert a module ahead of the feed (installed versionCode floors FROMVER; boot self-heal of a stale downgrade plan); ANY engine logic change (verify/apply/path rules) bumps this, keep engine_min honest
 MAX_FILE_BYTES=134217728     # 128 MiB per-file ceiling: anti decompression-bomb / disk DoS
 MAX_MANIFEST_BYTES=2097152   # 2 MiB manifest ceiling: anti OOM
 TAB=$(printf '\t')
@@ -37,7 +37,7 @@ die() { echo "VDLU: $*" >&2; exit 1; }
 bundled_bins_on_path() {
 	local abi bd d ld tt
 	abi=$(getprop ro.product.cpu.abi 2>/dev/null)
-	# Tier-2 fetched toolchain (slim: the static curl the WebUI bootstrapped) - preferred, survives
+	# Tier-2 fetched toolchain (slim: the static curl the WebUI bootstrapped), preferred, survives
 	# module updates. Slim modules bundle NO bin/; the tools live in $VDLU_DIR/tools/<abi>.
 	if [ -n "${VDLU_DIR:-}" ] && [ -d "$VDLU_DIR/tools" ]; then
 		tt=""
@@ -114,7 +114,7 @@ cfg() { # key default
 }
 
 # LIVE installed versionCode from the module's own module.prop. This is LOCAL trusted device state (NOT
-# hostile feed input), so it is read directly - never routed through manifest validation. Prints the numeric
+# hostile feed input), so it is read directly, never routed through manifest validation. Prints the numeric
 # versionCode, else 0. The manifest `version` is the same numeric scale (the release passes module.prop's
 # versionCode to vdlu-pack as the feed version), so it is directly comparable to FROMVER.
 installed_ver() {
@@ -149,7 +149,7 @@ init_paths() {
 	mkdir -p "$VDLU_DIR" "$BLOBS" "$ROLLBACK" "$STAGED" "$WORK" 2>/dev/null
 	# Baseline seed (fix from:0): a fresh install ships the signed manifest of its own version as
 	# vdlu/baseline.json; seed current.json from it so the device is born "current" (no self-update,
-	# no re-fetch of what it already has). Only when current is absent - never overwrites real state.
+	# no re-fetch of what it already has). Only when current is absent, never overwrites real state.
 	[ -f "$CURRENT" ] || { [ -f "$MODULE_DIR/vdlu/baseline.json" ] && cp -f "$MODULE_DIR/vdlu/baseline.json" "$CURRENT" 2>/dev/null; }
 	SOURCE=$(cfg source "")
 	TGTVER=0
@@ -282,7 +282,7 @@ fetch_url() { # url dest -> sets FETCH_RC (transport exit code) and returns it
 }
 
 # A failed manifest fetch is worth a boot retry ONLY when it is a transport/connectivity failure (offline),
-# never a server that answered with an error or a bad/invalid manifest (deterministic - retry cannot fix it).
+# never a server that answered with an error or a bad/invalid manifest (deterministic, retry cannot fix it).
 # Classify by the fetcher exit captured in FETCH_RC: curl resolve/connect/timeout/ssl/empty-reply/recv.
 fetch_offline() {
 	case "$FETCH_RC" in
@@ -293,8 +293,8 @@ fetch_offline() {
 }
 
 # Egress network CLASS for the default route to a public address: wifi | mobile | none. Kernel routing
-# lookup only (`ip route get` respects Android policy routing - per-network default tables, which
-# `route show default` on `main` misses) - NO curl, NO packet, NO radio wake. The iface name classifies:
+# lookup only (`ip route get` respects Android policy routing, per-network default tables, which
+# `route show default` on `main` misses), NO curl, NO packet, NO radio wake. The iface name classifies:
 # cellular base ifaces (rmnet/ccmni/ccinet/pdp/wwan) = mobile; anything else with a route (wlan/eth/usb) =
 # wifi/unmetered. The 464XLAT clat iface is "v4-<base>", so we strip "v4-" and classify by the BASE: this is
 # the fix for IPv6-only Wi-Fi, where IPv4 egress is "v4-wlan0" (wifi), NOT a cellular link.
@@ -337,7 +337,7 @@ dl_manifest() {
 }
 
 # ---- module-update signing-key allowlist (trust root) ---------------------
-# The keyring may ALSO carry a LOWER-trust key (e.g. a fingerprint-feed key - automated, different
+# The keyring may ALSO carry a LOWER-trust key (e.g. a fingerprint-feed key, automated, different
 # account). Without an allowlist, a module-update manifest signed by that key (key_id=vd-fp-2026) would
 # verify against its pubkey and apply a FULL flashless root update = a root-RCE path if the lower-trust
 # key leaks. Fail CLOSED: the manifest's key_id must be an accepted MODULE-UPDATE key BEFORE a pubkey is
@@ -383,8 +383,8 @@ keyid_allowed() { # id ; membership in $KEYID_ALLOW (comma/space separated)
 verify_manifest() {
 	local prof keyring v pd mkid
 	# fail-CLOSED by INVERSION: `trusted` is the ONLY opt-in open value (best-effort verify). ANY other
-	# profile - the hardened default, a lost line, a typo (`hardend`), a trailing space/CR, a MITM-mangled
-	# value - is hardened = signature MANDATORY. A corrupted VALUE must fail closed exactly like a lost line,
+	# profile, the hardened default, a lost line, a typo (`hardend`), a trailing space/CR, a MITM-mangled
+	# value, is hardened = signature MANDATORY. A corrupted VALUE must fail closed exactly like a lost line,
 	# else an unsigned/MITM manifest is accepted -> .so swap under MITM = root RCE. `tr -d space` normalizes
 	# trailing CR/space so a legit `trusted` config with sloppy whitespace is not wrongly rejected.
 	# Audited 2026-11-16; corrupted-value fail-open closed 2026-11-17.
@@ -499,7 +499,7 @@ finalize_plan() { # raw -> class<TAB>st<TAB>mode<TAB>enc<TAB>sha<TAB>size<TAB>pa
 	# path->sha of the CURRENT (installed) manifest. A target file that is ABSENT on disk but UNCHANGED
 	# from current is not a live file the device is missing: it is installer scaffolding (META-INF/*,
 	# customize.sh) that ksud consumes at flash, or content the installer prunes per-device. Those must
-	# NOT be fetched - the device already IS at this version for them, so re-fetching = phantom update.
+	# NOT be fetched, the device already IS at this version for them, so re-fetching = phantom update.
 	if [ -f "$WORK/current.flat" ]; then
 		awk -F'\t' '
 			$1 ~ /^files\/[0-9]+\/path$/   { k=$1; sub(/\/path$/,"",k); P[k]=$2 }
@@ -558,7 +558,7 @@ journal_target() { grep -o '"target":-\{0,1\}[0-9]\{1,\}' "$JOURNAL" 2>/dev/null
 # Boot self-heal. Two leftover states are cleared before any resume/diff:
 #  (a) a journal whose target is <=0 is a stale placeholder (e.g. the baseline 0 a removed stub left behind),
 #      never a real resumable update (real targets are >=1);
-#  (b) a persisted plan whose TARGET version is BELOW the live installed module would DOWNGRADE it - the
+#  (b) a persisted plan whose TARGET version is BELOW the live installed module would DOWNGRADE it, the
 #      stale-feed + manager-updated-module case: its resume must not run. Clear it so the install self-heals.
 # A real forward in-flight transaction (target>=1 and >= installed) is left untouched.
 clear_stale_journal() {
@@ -632,7 +632,7 @@ dl_blob() { # sha enc size
 # ---- apply primitives -----------------------------------------------------
 # SECURITY: validate_plan already blocks '..' lexically, but a pre-existing symlink inside the tree
 # could still redirect a write outside. Resolve the target and confine it to its base. Fail CLOSED:
-# if realpath is missing or cannot resolve, refuse rather than assume contained - a write/delete/swap
+# if realpath is missing or cannot resolve, refuse rather than assume contained, a write/delete/swap
 # must not proceed on a path we cannot verify. The lexical path_unsafe() already ran as first defense.
 contained() { # target base
 	local rp mp
@@ -643,7 +643,7 @@ contained() { # target base
 	fi
 	# Fallback for a toybox without `realpath -m`: WITHOUT it, failing closed (return 1) would refuse EVERY
 	# apply on that device. path_unsafe already rejected absolute paths and any `..` component before here, so
-	# `$base/$path` cannot lexically escape `$base`; confirm it literally. Loses only SYMLINK resolution - but
+	# `$base/$path` cannot lexically escape `$base`; confirm it literally. Loses only SYMLINK resolution, but
 	# the signed manifest carries no symlink type and vdlu-pack skips symlinks, so an escape would need a
 	# pre-existing malicious symlink under MODULE_DIR (root-only to plant = already game over).
 	case "$1/" in "$2"/*) return 0 ;; *) return 1 ;; esac
@@ -725,7 +725,7 @@ do_fetch() {
 	# check (do_diff) stays ungated, so the UI still reports updates on any network; only the download waits.
 	# Resumable: the plan/target persist, so the next trigger on an allowed network finishes it.
 	case "$SOURCE" in http://*|https://*)   # only a network source is gated; file:// (local staging) never is
-		net_allowed || { write_journal fetch DEFERRED "waiting for $(cfg net_policy any) network" ""; echo "VDLU: download deferred - net_policy=$(cfg net_policy any), egress=$(net_type)" >&2; return 1; } ;;
+		net_allowed || { write_journal fetch DEFERRED "waiting for $(cfg net_policy any) network" ""; echo "VDLU: download deferred, net_policy=$(cfg net_policy any), egress=$(net_type)" >&2; return 1; } ;;
 	esac
 	write_journal fetch FETCHING ""
 	local class st mode enc sha size path
@@ -869,14 +869,14 @@ run_pipeline() { # allow_swap
 # install. Detect the device's single on-device ABI and DROP other-ABI paths from the plan, mirroring what
 # customize.sh does at install time. The feed stays universal-full-packed (no producer/vdlu-pack change).
 #
-# HARD invariant: this is a plan REDUCTION only - it can never ADD or alter a path - and it runs AFTER
+# HARD invariant: this is a plan REDUCTION only, it can never ADD or alter a path, and it runs AFTER
 # validate_plan, so every security check (path containment, sha-hex, mode/class/enc, downgrade, signature) has
 # already seen the FULL manifest. It therefore cannot be abused to hide a malicious update of the device's OWN
 # files (own-ABI and non-ABI paths are never dropped). Fail-SAFE: if the ABI cannot be detected it drops
 # nothing (behaves exactly as today).
 VDLU_KNOWN_ABIS='arm64-v8a armeabi-v7a x86_64 x86'
 
-# device_abi: the one ABI customize.sh kept on disk - the single bin/<abi>, vdlu/verify/<abi>, verify/<abi>,
+# device_abi: the one ABI customize.sh kept on disk, the single bin/<abi>, vdlu/verify/<abi>, verify/<abi>,
 # lib/<abi> or zygisk/<abi>.so present under MODULE_DIR. Exactly one distinct on-disk ABI -> that ABI; zero or
 # more-than-one (ambiguous, e.g. an un-pruned universal install) -> getprop ro.product.cpu.abi; neither known
 # -> empty (the caller then filters nothing). Prints the ABI or nothing; never fails the run.
@@ -920,11 +920,11 @@ filter_abi_plan() {
 do_diff() { # persist(0|1); rc: 2 fetch/parse, 3 verify/meta fail, 4 device AHEAD of feed (benign)
 	local persist="$1" _vr
 	rm -rf "$WORK"; mkdir -p "$WORK"
-	# Early liveness journal (real runs only, persist=1 - NOT a read-only `check`): the WebUI poller would
+	# Early liveness journal (real runs only, persist=1, NOT a read-only `check`): the WebUI poller would
 	# otherwise see NO journal through the whole pre-plan window (manifest fetch + finalize_plan re-hashing
 	# every target on a large module / slow link) and after ~8 empty ticks declare a false "No response".
 	# Writing a `diff` phase here feeds the poller liveness (and the stale-but-alive lock arbiter) at once;
-	# it is transient - do_fetch/do_apply/commit overwrite it, so the state machine is unchanged.
+	# it is transient, do_fetch/do_apply/commit overwrite it, so the state machine is unchanged.
 	[ "$persist" = 1 ] && write_journal diff DIFFING ""
 	dl_manifest || { echo "VDLU: manifest download failed" >&2; return 2; }
 	verify_manifest || return 3   # SIGNATURE first, before the O(n²) json_flatten: a hostile/unsigned manifest (e.g. 4 MiB of newlines = quadratic flatten) is rejected by one cheap linear sha256, never flattened
@@ -942,8 +942,8 @@ do_diff() { # persist(0|1); rc: 2 fetch/parse, 3 verify/meta fail, 4 device AHEA
 	build_plan "$WORK/manifest.flat" >"$WORK/plan.raw"
 	finalize_plan "$WORK/plan.raw" >"$WORK/plan.work"
 	grep "^delete/[0-9]" "$WORK/manifest.flat" 2>/dev/null | cut -f2 >"$WORK/plan.del"
-	# The trust anchor - the engine's own vdlu/ dir (update.sh, vdlu-verify, verify/*, keyring/*,
-	# config) - is RE-FLASH ONLY. A published feed carries the WHOLE module tree, vdlu/ included, so
+	# The trust anchor, the engine's own vdlu/ dir (update.sh, vdlu-verify, verify/*, keyring/*,
+	# config), is RE-FLASH ONLY. A published feed carries the WHOLE module tree, vdlu/ included, so
 	# EXCLUDE those paths from the plan: never fetch, apply or delete them over the feed. The module still
 	# updates; the trust anchor changes only by a full signed re-flash; a feed that tries to swap it is
 	# silently ignored (not a whole-manifest rejection, so a legit feed carrying vdlu/ is never blocked).
@@ -1041,12 +1041,12 @@ cmd_boot() {
 	fi
 	# Patient, NON-HOLDING boot retry (device booted offline). While waiting it HOLDS NOTHING: no lock (a
 	# manual run/check stays unblocked) and no wakelock (the `sleep` freezes during deep-sleep, so ~zero
-	# battery - it just waits for the user to eventually connect; no hurry, no force, nothing pinned). Only
-	# when the network actually appears (cheap route probe `net_allowed` - reads the routing table, NO curl, NO
+	# battery, it just waits for the user to eventually connect; no hurry, no force, nothing pinned). Only
+	# when the network actually appears (cheap route probe `net_allowed`, reads the routing table, NO curl, NO
 	# radio wake) does it re-acquire the lock briefly and try a real fetch. Never retries a deterministic
 	# failure (bad manifest/sig/downgrade: fetch_offline gates on the transport exit). Bounded by
 	# boot_retry_minutes of AWAKE-time (0 = off = one-shot). NOTE: `boot` runs SYNCHRONOUSLY in post-fs-data
-	# (pre-zygote - required so the .so swap lands before any process maps it). This patient retry-loop only
+	# (pre-zygote, required so the .so swap lands before any process maps it). This patient retry-loop only
 	# engages when fetch_offline is true (a non-file/http source hitting a transport error) AND
 	# boot_retry_minutes>0, so a latent boot stall exists ONLY in that config.
 	interval=$(cfg boot_retry_interval 30); isnum "$interval" || interval=30
@@ -1057,7 +1057,7 @@ cmd_boot() {
 		release_lock                                   # hold NOTHING while we wait
 		# AWAKE-time budget: count attempts (cap*60/interval), NOT wall-clock. Each `sleep` freezes during
 		# deep-sleep (CLOCK_MONOTONIC), so N sleeps = N*interval of AWAKE time regardless of how long the
-		# device slept - the window is spent retrying, not burned down while suspended.
+		# device slept, the window is spent retrying, not burned down while suspended.
 		tries=$(( cap * 60 / interval )); [ "$tries" -ge 1 ] || tries=1; rc=1
 		while [ "$tries" -gt 0 ]; do
 			tries=$(( tries - 1 ))
