@@ -16,6 +16,7 @@ tags:
   - dropbear
   - sftp
   - webui
+icon: module/webroot/icon.png
 compatibility:
   architectures:
     - arm64-v8a
