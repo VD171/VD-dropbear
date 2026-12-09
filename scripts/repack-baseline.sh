@@ -76,7 +76,7 @@ git ls-files -s module/ | awk '$1=="100755"{print $4}' | while IFS= read -r f; d
   chmod 0755 "$WORK/module/${f#module/}" 2>/dev/null || true
 done
 
-# 3. Ship the license notices inside the zip, exactly as the CI does - then chmod
+# 3. Ship the license notices inside the zip, exactly as the CI does, then chmod
 #    0644 AFTER the copy (they inherit the caller's umask otherwise: THE bug).
 cp LICENSE NOTICE THIRD-PARTY-NOTICES.md "$WORK/module/"
 chmod 0644 "$WORK/module/LICENSE" "$WORK/module/NOTICE" "$WORK/module/THIRD-PARTY-NOTICES.md"

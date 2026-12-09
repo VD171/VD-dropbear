@@ -98,7 +98,7 @@ vddb_defaults() {
     PUBKEY_AUTH=1
     MAX_AUTH_TRIES=3
     LOGIN_SHELL=""
-    HOME_DIR=""
+    HOME_DIR=/data/adb
     EXTRA_ENV=""
     PASS_ENV=1                  # pass the daemon's environment on to login sessions (dropbear -e)
     IDLE_TIMEOUT=0
@@ -154,7 +154,7 @@ vddb_ensure_hostkey() {
 # /dev/vddropbear -> /dev -> / chain, all root-owned and non-writable by others.
 # The real key file is reachable only through that root-only 0700 shim dir, so no
 # non-root process can substitute it (the shim, not the leaf's own mode, is what
-# makes it safe - checkpubkeyperms checks the parents, not the file). tmpfs is
+# makes it safe, checkpubkeyperms checks the parents, not the file). tmpfs is
 # recreated each start (service.sh), so it persists across reboots in practice.
 # Falls back to the real path if the shim can't be made.
 vddb_authkeys_link() {
@@ -244,9 +244,9 @@ vddb_export_env() {
     case "$LOGIN_SHELL" in /*) export DROPBEAR_SHELL="$LOGIN_SHELL" ;; *) unset DROPBEAR_SHELL ;; esac
     # extra "K=V;K2=V2" pairs
     if [ -n "$EXTRA_ENV" ]; then
-        _IFS="$IFS"; IFS=';'
+        _IFS="$IFS"; IFS=';'; set -f
         for _kv in $EXTRA_ENV; do [ -n "$_kv" ] && export "$_kv"; done
-        IFS="$_IFS"
+        IFS="$_IFS"; set +f
     fi
 }
 
@@ -288,7 +288,7 @@ vddb_listen_summary() {
 # and never sends its identification banner, so clients hang forever at
 # "Connection established ... Local version string" with no timeout of their own.
 # /proc/<pid>/wchan then reads do_freezer_trap instead of do_select.
-# setsid() detaches the session, not the cgroup - hence this step.
+# setsid() detaches the session, not the cgroup, hence this step.
 # The root cgroup is exempt from the freezer, so leave any /apps/* group before the
 # daemon is forked and let the daemon inherit the exit. No-op when service.sh starts
 # the daemon at boot (already at /) and wherever the platform has no freezer.

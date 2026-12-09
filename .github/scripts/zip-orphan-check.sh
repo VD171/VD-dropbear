@@ -83,7 +83,7 @@ for zip; do
 	done
 
 	if [ "$orphans" -gt 0 ]; then
-		echo "zip-orphan-check: $zip -> $orphans orphan .sha256 companion(s) - would abort the flash" >&2
+		echo "zip-orphan-check: $zip -> $orphans orphan .sha256 companion(s), would abort the flash" >&2
 		rc=1
 	else
 		echo "zip-orphan-check: $zip -> OK (no orphan .sha256)"

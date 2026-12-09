@@ -146,7 +146,7 @@ case "$1" in
       *) die "not a public key" ;;
     esac
     # no duplicates
-    if [ -f "$_f" ] && grep -qF "$_key" "$_f" 2>/dev/null; then echo "ok"; exit 0; fi
+    if [ -f "$_f" ] && grep -qxF "$_key" "$_f" 2>/dev/null; then echo "ok"; exit 0; fi
     # ensure the file ends in a newline (headless seeding may omit it) so the new key
     # is never concatenated onto an unterminated last line
     [ -s "$_f" ] && [ -n "$(tail -c1 "$_f" 2>/dev/null)" ] && printf '\n' >> "$_f"

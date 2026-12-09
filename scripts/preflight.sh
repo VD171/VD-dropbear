@@ -101,7 +101,7 @@ echo "[6] gen-doc-nav idempotent"
 if [ -f .github/scripts/gen-doc-nav.py ]; then
   out=$(python3 .github/scripts/gen-doc-nav.py . 2>&1)
   echo "$out" | grep -q '0 switcher(s), 0 footer(s)' \
-    && ok "nav/footer already canonical ($out)" || bad "nav/footer not idempotent ($out) - commit the regen"
+    && ok "nav/footer already canonical ($out)" || bad "nav/footer not idempotent ($out), commit the regen"
 else info "no gen-doc-nav.py"; fi
 
 # 7. Scripts parse.
@@ -134,5 +134,5 @@ done
 [ "$rel_bad" = 0 ] && ok "release workflow publishes direct as github-actions[bot] (no draft, no PAT)"
 
 echo
-[ "$fail" = 0 ] && { echo "PREFLIGHT: PASS - safe to release"; exit 0; } \
-                || { echo "PREFLIGHT: FAIL - fix the above before releasing"; exit 1; }
+[ "$fail" = 0 ] && { echo "PREFLIGHT: PASS, safe to release"; exit 0; } \
+                || { echo "PREFLIGHT: FAIL, fix the above before releasing"; exit 1; }
