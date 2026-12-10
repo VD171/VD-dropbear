@@ -30,6 +30,19 @@ All notable, real and significant changes to **VD Dropbear** are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/), versions are tagged in the
 module (`module.prop`) and on GitHub Releases.
 
+## [v1.17] (2026-12-10)
+
+### Added
+- **A new About tab in the WebUI, with a See also list of the sibling VD modules.** Each entry links to
+  its repository with a short description.
+
+### Changed
+- **The Dropbear SSH daemon is rebuilt from upstream 2026.95** (was 2026.94), with the VD patch set
+  reconciled to the new tree. The binaries stay reproducible and CI-verified byte-for-byte.
+- **VDLU update engine 10: the stale-plan self-heal now also runs before a pre-reboot `run`/`resume`.** A
+  module reflashed to a higher versionCode can no longer resume a stale downgrade plan left from before
+  the reflash.
+
 ## [v1.16] (2026-12-09)
 
 ### Changed

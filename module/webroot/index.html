@@ -143,6 +143,12 @@
   footer{color:var(--muted);font-size:12px;text-align:center;margin-top:22px;line-height:1.7}
   footer a{color:var(--green)}
   .sub{color:var(--muted);font-size:12.5px;margin:-4px 0 12px}
+  .seealso{display:flex;flex-direction:column}
+  .seealso a{display:block;text-decoration:none;color:var(--fg);padding:10px 0;border-bottom:1px solid var(--line)}
+  .seealso a:last-child{border-bottom:0}
+  .seealso a b{display:block;color:var(--green);font-size:14px;font-weight:600}
+  .seealso a span{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+  .seealso a:hover b{text-decoration:underline}
   .tabs{display:flex;gap:2px;overflow-x:auto;margin:14px 0 2px;border-bottom:1px solid var(--line);
     -webkit-overflow-scrolling:touch;scrollbar-width:none}
   .tabs::-webkit-scrollbar{display:none}
@@ -187,6 +193,7 @@
   <button              role="tab" id="tabbtn-keys"     aria-controls="tab-keys"     aria-selected="false" tabindex="-1" data-tab="keys">Keys</button>
   <button              role="tab" id="tabbtn-pw"       aria-controls="tab-pw"       aria-selected="false" tabindex="-1" data-tab="pw">Passwords</button>
   <button              role="tab" id="tabbtn-updates"  aria-controls="tab-updates"  aria-selected="false" tabindex="-1" data-tab="updates">Updates</button>
+  <button              role="tab" id="tabbtn-about"    aria-controls="tab-about"    aria-selected="false" tabindex="-1" data-tab="about">About</button>
 </nav>
 
 <!-- STATUS -->
@@ -262,6 +269,21 @@
   <h2>Updates</h2>
   <div class="sub">Flashless incremental updates: fetch only what changed, verified and applied without reflashing the whole zip.</div>
   <div id="vdlu-updates"></div>
+</section>
+
+<!-- ABOUT (See also) -->
+<section class="card tabpanel" id="tab-about" role="tabpanel" aria-labelledby="tabbtn-about" tabindex="0">
+  <h2>See also</h2>
+  <div class="sub">Other modules in VD171's Android ecosystem.</div>
+  <div class="seealso">
+      <a href="https://github.com/VD171/COPG-VD" target="_blank" rel="noopener"><b>COPG-VD</b><span>global device fingerprint and Play Integrity spoofing, whole-device with per-app scope and a WebUI.</span></a>
+      <a href="https://github.com/VD171/VD-Backup" target="_blank" rel="noopener"><b>VDBackup</b><span>full app and data backup and restore as root, driven entirely from a WebUI.</span></a>
+      <a href="https://github.com/VD171/VD-Google" target="_blank" rel="noopener"><b>VDGoogle</b><span>your Google services (RCS, Wallet, Play Integrity attestations), read on your device with no internet.</span></a>
+      <a href="https://github.com/VD171/VD-Installer" target="_blank" rel="noopener"><b>VDInstaller</b><span>a frictionless root sideload installer for single, batch and split APKs, with a Play Protect verifier toggle and install-source spoofing.</span></a>
+      <a href="https://github.com/VD171/VD-Infos" target="_blank" rel="noopener"><b>VDInfos</b><span>a device method debugger that reads each item through every method that can read it and compares them side by side.</span></a>
+      <a href="https://github.com/VD171/VDLiveUpdate" target="_blank" rel="noopener"><b>VDLiveUpdate</b><span>a flashless, incremental self-update engine embedded into KernelSU, APatch and Magisk modules.</span></a>
+      <a href="https://github.com/VD171/VD-Modules" target="_blank" rel="noopener"><b>VDModules</b><span>the home and catalog of VD171's Android ecosystem.</span></a>
+  </div>
 </section>
 
 <footer>

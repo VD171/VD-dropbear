@@ -6,10 +6,10 @@
     {
       "file": "vddropbear",
       "source": "https://github.com/mkj/dropbear",
-      "version": "DROPBEAR_2026.94",
+      "version": "DROPBEAR_2026.95",
       "license": "MIT-style",
-      "sha256": "edf85e8647ee08b5cbf3d620a063eb95284ac67313dfdd00bd00a21f59eeb2b1",
-      "bytes": 236232,
+      "sha256": "85cd9a3bc15517d53f1200d6595d883ea621effbd3d65e1f1f1a69f2fc314274",
+      "bytes": 236776,
       "build_flags": "dynamic against bionic (no static-pie); patched (ident/authkeys/password-file/home); libtomcrypt+libtommath vendored in dropbear",
       "toolchain": "Android NDK r29 (14206865), API 24",
       "reproduce": "NDK=r29 bash scripts/build.sh"
@@ -17,10 +17,10 @@
     {
       "file": "dropbearkey",
       "source": "https://github.com/mkj/dropbear",
-      "version": "DROPBEAR_2026.94",
+      "version": "DROPBEAR_2026.95",
       "license": "MIT-style",
-      "sha256": "c8462ea665bbf7742c6f6d1209e612276bf5a72c62a0c0a9769fb3aca6d42ec0",
-      "bytes": 113496,
+      "sha256": "6b7b6bde4ccd34a3c0a500c0aa55d98ca9316f6a1b1917d8a398528f00d390ae",
+      "bytes": 113736,
       "build_flags": "dynamic against bionic (no static-pie); host/user keygen from the same dropbear build",
       "toolchain": "Android NDK r29 (14206865), API 24",
       "reproduce": "NDK=r29 bash scripts/build.sh"
