@@ -51,7 +51,7 @@ module (`module.prop`) and on GitHub Releases.
   file-transfer tools (`sftp-server`, `scp`, `rsync`) compile deterministically (fixed build epoch,
   build-path remapping, no build-id) with a pinned NDK, and a CI job rebuilds them from this source
   and asserts they are byte-for-byte identical to the shipped binaries. No functional or behaviour
-  change; this makes the root binaries fully auditable (no opaque prebuilt blob).
+  change, and this makes the root binaries fully auditable (no opaque prebuilt blob).
 
 ## [v1.15.1] (2026-11-29)
 
@@ -68,13 +68,13 @@ module (`module.prop`) and on GitHub Releases.
   absolute `HOME_DIR` set the session's `HOME` and starting directory, and an absolute `LOGIN_SHELL` set
   the login shell (both the `SHELL` variable and the shell actually run). Android's bionic ships no
   `/etc/passwd`, so Dropbear forced root's home to `/` and a fixed shell, which silently ignored both
-  settings. `HOME_DIR` now defaults to `/data/adb`; blank keeps the account default (`/` for root).
+  settings. `HOME_DIR` now defaults to `/data/adb`, and blank keeps the account default (`/` for root).
 
 ### Changed
 - **Dropped RSA from the host-key types, for security.** Only `ed25519` and `ECDSA` are offered now:
   RSA's legacy `ssh-rsa` (SHA-1) signatures are insecure, and these two are modern, much stronger and
   faster. (RSA is not swept from the codebase: client keys using the secure `rsa-sha2` signatures still
-  authenticate; only the host-key option was removed.)
+  authenticate, only the host-key option was removed.)
 
 ### Fixed
 - **Turning public-key login off now fully disables it.** It no longer falls back to Dropbear's built-in
@@ -209,7 +209,7 @@ module (`module.prop`) and on GitHub Releases.
   module keeps its secrets, on credential- or device-encrypted storage) was rejected and every key was
   refused with `Permission denied (publickey)`, while password login still worked. The daemon now reaches the
   keys through a root-owned, `0700` shim on `/dev` (tmpfs), so the directory chain Dropbear walks is clean
-  while the real key file's own ownership and permissions are still enforced. Reported in #1; thanks for the
+  while the real key file's own ownership and permissions are still enforced. Reported in #1, thanks for the
   precise diagnosis and the minimal reproducer.
 
 ### Added
@@ -217,7 +217,7 @@ module (`module.prop`) and on GitHub Releases.
   update check instead of giving up until the next boot. It only retries a genuine network failure (never a
   bad manifest, signature or downgrade), sleeps between tries so it never busies the CPU, and runs in the
   background so boot is never delayed. Two new options on the Updates tab set the pace: **Boot retry every**
-  (seconds between tries, default 30) and **Boot retry up to** (minutes, default 15; `0` turns it off).
+  (seconds between tries, default 30) and **Boot retry up to** (minutes, default 15, `0` turns it off).
 
 ## [v1.04] (2026-11-16)
 

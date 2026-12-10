@@ -78,8 +78,7 @@ bayrağına dönüşmez.
 
 ## Özellikler
 
-- **Her zaman tek bir arka plan hizmeti.** Önyüklemede ve yöneticinin **Action** düğmesiyle başlar;
-  dilediğiniz an WebUI üzerinden **başlatabilir / durdurabilir / yeniden başlatabilirsiniz**, asla
+- **Her zaman tek bir arka plan hizmeti.** Önyüklemede ve yöneticinin **Action** düğmesiyle başlar. Dilediğiniz an WebUI üzerinden **başlatabilir / durdurabilir / yeniden başlatabilirsiniz**, asla
   birden fazla örnek olmaz.
 - **Her şey yapılandırılabilir**, WebUI üzerinden (ya da `/data/adb/vddropbear/config`):
   - bağlantı noktası ve loopback / tümü / IPv4 / IPv6 / belirli adreslere bağlama
