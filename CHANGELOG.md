@@ -30,6 +30,20 @@ All notable, real and significant changes to **VD Dropbear** are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/), versions are tagged in the
 module (`module.prop`) and on GitHub Releases.
 
+## [v1.18] (2026-12-11)
+
+### Added
+- **The WebUI is now available in 21 languages besides English,** with a language selector in Settings.
+- **An interface-scale control in Settings,** to size the UI up or down.
+
+### Changed
+- **The WebUI adopts the shared fleet shell** (theme, scale, the i18n engine and self-hosted fonts), so it
+  reads and behaves consistently with the other VD modules. The daemon, the root bridge and every existing
+  control are unchanged.
+
+### Fixed
+- **The status readout refreshes correctly after Start, Stop and Restart.**
+
 ## [v1.17] (2026-12-10)
 
 ### Added
