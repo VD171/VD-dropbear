@@ -117,6 +117,12 @@ Not configured here, resolved from `START_IN_BFU`:
 It holds the host key, `authorized_keys`, and the `passwd` hash file. See
 [BUILDING.md](BUILDING.md) for the password hash format.
 
+## Interface preferences
+
+The WebUI's language, theme and interface scale are **not** part of this configuration. They are
+personal display settings, kept by the WebUI on the device and chosen in its **Interface** tab, with
+no effect on the daemon or the config file. See the [user guide](USER-GUIDE.md).
+
 <!-- doc-footer -->
 
 ---

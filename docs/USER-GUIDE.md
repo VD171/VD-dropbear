@@ -113,6 +113,18 @@ device-encrypted storage, which is readable before unlock: a deliberate, documen
 - **Manager Action button:** (re)launches the daemon.
 - It also starts automatically at boot (unless you disable it).
 
+## 8. Personalize the interface
+
+The **Interface** tab tailors the WebUI to you, without touching the daemon:
+
+- **Language.** Pick from 22 languages. The layout follows right-to-left scripts (Arabic, Persian)
+  automatically.
+- **Theme.** Switch between **System** (follows the device), **Dark** and **Light**.
+- **Scale.** Make the whole interface larger or smaller to suit your screen.
+
+Every choice is stored on the device and applied the next time you open the WebUI. None of it changes
+how the SSH daemon runs.
+
 ## Troubleshooting
 
 - **It will not start.** Check `/data/adb/vddropbear/state/daemon.log`. Make sure **Enabled** is on
