@@ -303,6 +303,7 @@ function initVdlu(){
 /* ---- init ---- */
 I18N.primeFromCache();     // paint cached translation (no English flash) before anything renders
 buildLangSel();
+csEnhance($("#langSel")); csEnhance($("#pwUser"));   // themed dropdowns (native <select> breaks the theme)
 syncThemeUI();
 syncScaleUI();
 syncAria();

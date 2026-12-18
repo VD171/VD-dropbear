@@ -30,6 +30,16 @@ All notable, real and significant changes to **VD Dropbear** are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/), versions are tagged in the
 module (`module.prop`) and on GitHub Releases.
 
+## [v1.20] (2026-12-18)
+
+### Changed
+- **The language and account dropdowns now use a themed popup** that matches the interface, in place
+  of the native OS dropdown that ignored the theme.
+
+### Fixed
+- **Embedded panels re-localize the moment you switch language.** The Updates panel no longer keeps the
+  previous language until the WebUI is reopened.
+
 ## [v1.19] (2026-12-15)
 
 ### Fixed
