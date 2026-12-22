@@ -90,12 +90,12 @@ alles auf dem Gerät auslesen kann.
   - Login-Shell, `HOME`, zusätzliche Umgebung
   - Leerlauf-Timeout, Keepalive, Empfangsfenster
   - lokale / entfernte Portweiterleitung und Gateway-Ports (standardmäßig alle **aus**)
-  - Typ des Host-Schlüssels (ed25519 / rsa / ecdsa)
+  - Typ des Host-Schlüssels (ed25519 / ecdsa)
 - **Verstecktes Versionsbanner.** Das SSH-Protokoll verlangt *ein* Banner, es lässt sich also nicht
   entfernen, aber VD Dropbear ersetzt es durch ein nichtssagendes, damit Scanner den genauen Server
   oder die genaue Version nicht per Fingerprint bestimmen und keine auf diese Version gemünzten
   Angriffe darauf richten können.
-- **Geheimnisse sinnvoll gespeichert** (siehe [Sicherheitsmodell](#security-model)).
+- **Geheimnisse sinnvoll gespeichert** (siehe [Sicherheitsmodell](#sicherheitsmodell)).
 - **Bring deine eigenen Anmeldedaten mit.** Füge autorisierte Schlüssel und Passwort-Konten hinzu. Eine
   Anmeldung läuft als das Konto, mit dem du dich authentifizierst: **root** standardmäßig oder ein
   Android-Konto mit geringeren Rechten (`shell`, `system`). Die WebUI erzwingt eine
@@ -141,7 +141,7 @@ Flashe die Modul-Zip im KernelSU-, APatch- oder Magisk-Manager (oder über die K
 und deine Schlüssel hinzuzufügen, und starte dann neu (oder drücke **Action**, um ihn jetzt zu
 starten).
 
-## Sicherheit
+## Sicherheitsmodell
 
 ### Wo Geheimnisse liegen: BFU vs. AFU
 
@@ -172,11 +172,11 @@ einen Hash, nie Klartext.
 
 ## Build
 
-Die Server-Binärdatei wird per CI aus dem **Upstream [mkj/dropbear](https://github.com/mkj/dropbear)**
+Die Server-Binärdatei wird aus dem **Upstream [mkj/dropbear](https://github.com/mkj/dropbear)**
 gebaut, mit einem kleinen, prüfbaren Patch-Satz (siehe [`patches/`](patches/)): einer
 neutralen/konfigurierbaren Identitätszeichenfolge, konfigurationsgesteuerten Pfaden für
-`authorized_keys` und die Passwortdatei sowie dem Android-`openpty`-Fix für interaktive PTYs. Ein
-geplanter Workflow verfolgt den Upstream und baut neu, sodass das Modul aktuell bleibt. Siehe
+`authorized_keys` und die Passwortdatei sowie dem Android-`openpty`-Fix für interaktive PTYs. Die
+vorgebauten Binärdateien werden mit `sha256`-Provenienz pro Datei committet, und die CI baut sie bei jeder Änderung aus dem Quellcode neu, um zu beweisen, dass sie Byte für Byte reproduzierbar sind. Upstream-Aktualisierungen werden von Hand neu gebaut und committet. Siehe
 [`.github/workflows/`](.github/workflows/) und [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Inkrementelle Updates (VDLU)

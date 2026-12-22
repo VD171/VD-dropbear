@@ -89,11 +89,11 @@ el dispositivo puede leer.
   - shell de inicio de sesión, `HOME`, entorno adicional
   - tiempo de inactividad, keepalive, ventana de recepción
   - reenvío de puertos local / remoto y gateway ports (todo **desactivado** por defecto)
-  - tipo de clave de host (ed25519 / rsa / ecdsa)
+  - tipo de clave de host (ed25519 / ecdsa)
 - **Banner de versión oculto.** El protocolo SSH exige *un* banner, así que no se puede eliminar, pero
   VD Dropbear lo sustituye por uno sin información para que los escáneres no puedan identificar con
   exactitud el servidor ni la versión y dirigirle ataques conocidos para esa versión.
-- **Secretos guardados con criterio** (consulta [Modelo de seguridad](#security-model)).
+- **Secretos guardados con criterio** (consulta [Modelo de seguridad](#modelo-de-seguridad)).
 - **Trae tus propias credenciales.** Añade claves autorizadas y cuentas con contraseña. Un inicio de
   sesión se ejecuta como la cuenta con la que te autenticas: **root** por defecto, o una cuenta de
   Android de menor privilegio (`shell`, `system`). La WebUI exige una fortaleza mínima de contraseña y
@@ -138,7 +138,7 @@ Flashea el zip del módulo en el gestor de KernelSU, APatch o Magisk (o desde la
 `ksud module install` / `apd module install`), abre la **WebUI** del módulo para fijar el puerto y
 añadir tus claves, y luego reinicia (o pulsa **Action** para iniciarlo ahora).
 
-## Seguridad
+## Modelo de seguridad
 
 ### Dónde viven los secretos: BFU vs AFU
 
@@ -168,11 +168,11 @@ fortaleza mínima y guarda solo un hash, nunca texto plano.
 
 ## Compilación
 
-El binario del servidor lo compila el CI a partir del **upstream [mkj/dropbear](https://github.com/mkj/dropbear)**
+El binario del servidor se compila a partir del **upstream [mkj/dropbear](https://github.com/mkj/dropbear)**
 con un conjunto de parches pequeño y auditable (consulta [`patches/`](patches/)): una cadena de
 identidad neutral/configurable, rutas dirigidas por configuración para `authorized_keys` y el archivo
-de contraseñas, y el arreglo `openpty` de Android para PTY interactivas. Un flujo de trabajo programado
-sigue al upstream y reconstruye, de modo que el módulo se mantiene al día. Consulta
+de contraseñas, y el arreglo `openpty` de Android para PTY interactivas. Los binarios precompilados se
+versionan con procedencia `sha256` por archivo, y el CI los reconstruye desde el código fuente en cada cambio para demostrar que son reproducibles byte a byte. Las actualizaciones del upstream se reconstruyen y se versionan a mano. Consulta
 [`.github/workflows/`](.github/workflows/) y [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Actualizaciones incrementales (VDLU)

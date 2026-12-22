@@ -86,11 +86,11 @@ zůstává tvůj, místo globálně čitelného příznaku „jsem laděn", kter
   - přihlašovací shell, `HOME`, další proměnné prostředí
   - časový limit nečinnosti, keepalive, přijímací okno
   - lokální / vzdálené přesměrování portů a gateway porty (vše ve výchozím stavu **vypnuto**)
-  - typ hostitelského klíče (ed25519 / rsa / ecdsa)
+  - typ hostitelského klíče (ed25519 / ecdsa)
 - **Skrytý verzový banner.** Protokol SSH vyžaduje *nějaký* banner, takže jej nelze odstranit, ale VD
   Dropbear jej nahradí ničím neříkajícím, aby skenery nemohly přesně identifikovat server či verzi a
   zacílit na něj útoky na známou verzi.
-- **Tajné údaje uložené rozumně** (viz [Bezpečnostní model](#security-model)).
+- **Tajné údaje uložené rozumně** (viz [Bezpečnostní model](#bezpečnostní-model)).
 - **Přines si vlastní přihlašovací údaje.** Přidej autorizované klíče a účty s heslem. Přihlášení běží
   jako účet, pod kterým se ověříš: ve výchozím nastavení **root**, nebo účet Androidu s nižšími
   oprávněními (`shell`, `system`). WebUI
@@ -132,7 +132,7 @@ Nahraj zip modulu ve správci KernelSU, APatch nebo Magisk (nebo z příkazové 
 `ksud module install` / `apd module install`), otevři **WebUI** modulu, nastav port a přidej své
 klíče, pak restartuj (nebo stiskni **Action** a spusť jej hned).
 
-## Bezpečnost
+## Bezpečnostní model
 
 ### Kde žijí tajné údaje: BFU vs AFU
 
@@ -162,11 +162,10 @@ otevřený text.
 
 ## Sestavení
 
-Binárku serveru sestavuje CI z **upstreamu [mkj/dropbear](https://github.com/mkj/dropbear)** s malou,
+Binárka serveru se sestavuje z **upstreamu [mkj/dropbear](https://github.com/mkj/dropbear)** s malou,
 auditovatelnou sadou patchů (viz [`patches/`](patches/)): neutrální/konfigurovatelný identifikační
 řetězec, cesty řízené konfigurací pro `authorized_keys` a soubor s hesly a androidí oprava `openpty`
-pro interaktivní PTY. Naplánovaný workflow sleduje upstream a sestavuje znovu, takže modul zůstává
-aktuální. Viz [`.github/workflows/`](.github/workflows/) a [`CONTRIBUTING.md`](CONTRIBUTING.md).
+pro interaktivní PTY. Předsestavené binárky jsou uloženy v repozitáři s provenancí `sha256` pro každý soubor a CI je při každé změně sestavuje znovu ze zdroje, aby prokázalo, že jsou bajt po bajtu reprodukovatelné. Aktualizace upstreamu se ručně sestavují a commitují. Viz [`.github/workflows/`](.github/workflows/) a [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Přírůstkové aktualizace (VDLU)
 

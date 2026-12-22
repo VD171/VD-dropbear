@@ -85,11 +85,11 @@ VD Dropbear는 프라이빗한 대안입니다. 루팅된 기기에서 진짜 SS
   - 로그인 셸, `HOME`, 추가 environment
   - idle timeout, keepalive, receive window
   - 로컬 / 원격 포트 포워딩과 gateway ports(모두 기본적으로 **꺼짐**)
-  - host-key 유형(ed25519 / rsa / ecdsa)
+  - host-key 유형(ed25519 / ecdsa)
 - **숨겨진 버전 배너.** SSH 프로토콜은 *어떤* 배너를 요구하므로 제거할 수는 없지만, VD Dropbear는 이를 아무런
   정보도 주지 않는 것으로 교체합니다. 그래서 스캐너가 정확한 서버나 버전을 식별하여 알려진 버전을 겨냥한 공격을
   들이댈 수 없습니다.
-- **비밀 정보는 합리적으로 저장**([보안 모델](#security-model) 참조).
+- **비밀 정보는 합리적으로 저장**([보안 모델](#보안-모델) 참조).
 - **자신의 자격 증명을 가져오기.** 승인된 키와 비밀번호 계정을 추가하세요. 로그인은 인증에 사용한 계정으로
   실행됩니다. 기본값은 **root**이며, 권한이 낮은 Android 계정(`shell`, `system`)으로도 로그인할 수 있습니다.
   WebUI는 최소 비밀번호 강도를 강제하며 비밀번호를 평문으로 저장하는 일이 결코 없습니다.
@@ -126,7 +126,7 @@ KernelSU, APatch 또는 Magisk 매니저에서 모듈 zip을 플래시하거나(
 `ksud module install` / `apd module install`), 모듈의 **WebUI**를 열어 포트를 설정하고 키를 추가한 다음,
 재부팅하세요(또는 **Action**을 눌러 지금 바로 시작합니다).
 
-## 보안
+## 보안 모델
 
 ### 비밀 정보가 사는 곳: BFU 대 AFU
 
@@ -151,10 +151,11 @@ KernelSU, APatch 또는 Magisk 매니저에서 모듈 zip을 플래시하거나(
 
 ## 빌드
 
-서버 바이너리는 **upstream [mkj/dropbear](https://github.com/mkj/dropbear)**에서 CI가 빌드하며, 작고 감사 가능한
+서버 바이너리는 **upstream [mkj/dropbear](https://github.com/mkj/dropbear)**에서 빌드되며, 작고 감사 가능한
 패치 세트가 적용됩니다([`patches/`](patches/) 참조): 중립적/설정 가능한 아이덴티티 문자열, `authorized_keys`와
-비밀번호 파일을 위한 설정 기반 경로, 그리고 대화형 PTY를 위한 안드로이드 `openpty` 수정입니다. 예약된 workflow가
-upstream을 추적하여 다시 빌드하므로 모듈은 항상 최신 상태로 유지됩니다. [`.github/workflows/`](.github/workflows/)와
+비밀번호 파일을 위한 설정 기반 경로, 그리고 대화형 PTY를 위한 안드로이드 `openpty` 수정입니다. 미리 빌드된
+바이너리는 파일별 `sha256` 출처와 함께 커밋되며, CI는 변경마다 소스에서 다시 빌드하여 바이트 단위로 재현
+가능함을 증명합니다. upstream 업데이트는 손으로 다시 빌드하고 커밋합니다. [`.github/workflows/`](.github/workflows/)와
 [`CONTRIBUTING.md`](CONTRIBUTING.md)를 참조하세요.
 
 ## 증분 업데이트 (VDLU)

@@ -86,11 +86,11 @@ tetap milik Anda, bukan sebuah flag "saya sedang di-debug" yang dapat dibaca sec
   - shell login, `HOME`, environment tambahan
   - idle timeout, keepalive, receive window
   - port forwarding lokal / remote dan gateway ports (semua **nonaktif** secara bawaan)
-  - tipe host-key (ed25519 / rsa / ecdsa)
+  - tipe host-key (ed25519 / ecdsa)
 - **Banner versi tersembunyi.** Protokol SSH mewajibkan adanya *sebuah* banner, jadi ia tidak bisa
   dihapus, tetapi VD Dropbear menggantinya dengan yang tidak informatif sehingga pemindai tidak dapat
   mengenali server atau versi persisnya dan mengarahkan serangan berbasis versi yang diketahui padanya.
-- **Rahasia disimpan secara bijak** (lihat [Model keamanan](#security-model)).
+- **Rahasia disimpan secara bijak** (lihat [Model keamanan](#model-keamanan)).
 - **Bawa kredensial Anda sendiri.** Tambahkan kunci yang diotorisasi dan akun berkata sandi. Sebuah
   login berjalan sebagai akun yang Anda gunakan untuk autentikasi: **root** secara bawaan, atau akun
   Android dengan hak lebih rendah (`shell`, `system`). WebUI
@@ -134,7 +134,7 @@ Flash zip modul di manajer KernelSU, APatch, atau Magisk (atau dari baris perint
 `ksud module install` / `apd module install`), buka **WebUI** modul untuk mengatur port dan
 menambahkan kunci Anda, lalu reboot (atau tekan **Action** untuk menjalankannya sekarang).
 
-## Keamanan
+## Model keamanan
 
 ### Di mana rahasia berada: BFU vs AFU
 
@@ -163,11 +163,13 @@ tidak pernah teks biasa.
 
 ## Build
 
-Biner server dibangun oleh CI dari **upstream [mkj/dropbear](https://github.com/mkj/dropbear)** dengan
+Biner server dibangun dari **upstream [mkj/dropbear](https://github.com/mkj/dropbear)** dengan
 seperangkat patch kecil yang dapat diaudit (lihat [`patches/`](patches/)): string identitas yang
 netral/dapat dikonfigurasi, jalur yang digerakkan konfigurasi untuk `authorized_keys` dan berkas kata
-sandi, serta perbaikan `openpty` Android untuk PTY interaktif. Sebuah workflow terjadwal melacak upstream
-dan membangun ulang, sehingga modul tetap mutakhir. Lihat [`.github/workflows/`](.github/workflows/) dan
+sandi, serta perbaikan `openpty` Android untuk PTY interaktif. Biner yang sudah dibangun di-commit dengan
+provenans `sha256` per-berkas, dan CI membangunnya ulang dari sumber pada setiap perubahan untuk
+membuktikan bahwa mereka dapat direproduksi byte demi byte. Peningkatan upstream dibangun ulang dan
+di-commit secara manual. Lihat [`.github/workflows/`](.github/workflows/) dan
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Pembaruan inkremental (VDLU)

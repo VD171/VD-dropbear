@@ -85,11 +85,11 @@ SFTP と rsync）を提供します。`adb_enabled` の痕跡も、USB デバッ
   - ログインシェル、`HOME`、追加の environment
   - idle timeout、keepalive、receive window
   - ローカル／リモートのポートフォワーディングと gateway ports（すべてデフォルトで **オフ**）
-  - host-key の種類（ed25519 / rsa / ecdsa）
+  - host-key の種類（ed25519 / ecdsa）
 - **バージョンバナーの隠蔽。** SSH プロトコルは *何らかの* バナーを要求するため削除はできませんが、VD Dropbear は
   情報を持たないものに差し替えます。そのためスキャナーは正確なサーバーやバージョンを特定できず、既知バージョンを
   狙った攻撃を向けることができません。
-- **秘密情報は理にかなった形で保存**（[セキュリティモデル](#security-model)を参照）。
+- **秘密情報は理にかなった形で保存**（[セキュリティモデル](#セキュリティモデル)を参照）。
 - **自分の認証情報を持ち込む。** 認可された鍵とパスワードアカウントを追加できます。ログインは認証に使ったアカウント
   として実行されます。デフォルトは **root** ですが、権限の低い Android アカウント（`shell`、`system`）でもログイン
   できます。WebUI はパスワードの最低強度を強制し、パスワードを平文で保存することは決してありません。
@@ -127,7 +127,7 @@ KernelSU、APatch、または Magisk のマネージャーでモジュールの 
 `ksud module install` / `apd module install`）、モジュールの **WebUI** を開いてポートを設定し鍵を追加してから、
 再起動してください（または **Action** を押して今すぐ起動します）。
 
-## セキュリティ
+## セキュリティモデル
 
 ### 秘密情報の置き場所: BFU と AFU
 
@@ -153,10 +153,11 @@ CE を再実装するだけです）。それは偽りの安心感を買うだ�
 
 ## ビルド
 
-サーバーバイナリは **upstream [mkj/dropbear](https://github.com/mkj/dropbear)** から CI によってビルドされ、
+サーバーバイナリは **upstream [mkj/dropbear](https://github.com/mkj/dropbear)** からビルドされ、
 小さく監査可能なパッチ群が当てられています（[`patches/`](patches/)を参照）: 中立／設定可能なアイデンティティ文字列、
 `authorized_keys` とパスワードファイルの設定駆動のパス、そして対話的 PTY のための Android 向け `openpty` 修正です。
-スケジュールされた workflow が upstream を追跡して再ビルドするため、モジュールは常に最新に保たれます。
+ビルド済みのバイナリはファイルごとの `sha256` の来歴とともにコミットされ、CI は変更のたびにそれらをソースから
+再ビルドして、バイト単位で再現可能であることを証明します。upstream の更新は手作業で再ビルドしてコミットします。
 [`.github/workflows/`](.github/workflows/) と [`CONTRIBUTING.md`](CONTRIBUTING.md) を参照してください。
 
 ## 増分アップデート (VDLU)

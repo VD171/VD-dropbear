@@ -83,10 +83,10 @@ shell、SFTP 和 rsync，没有 `adb_enabled` 这一破绽，没有 USB 调试�
   - 登录 shell、`HOME`、额外的环境变量
   - 空闲超时、keepalive、接收窗口
   - 本地 / 远程端口转发和 gateway 端口（默认全部**关闭**）
-  - 主机密钥类型（ed25519 / rsa / ecdsa）
+  - 主机密钥类型（ed25519 / ecdsa）
 - **隐藏的版本横幅。** SSH 协议要求必须有*一个*横幅，因此无法将其移除，但 VD Dropbear 将其替换为一条毫无
   信息量的横幅，这样扫描器就无法指纹识别出确切的服务器或版本，从而对其发动针对已知版本的攻击。
-- **以合理方式存储机密**（见[安全模型](#security-model)）。
+- **以合理方式存储机密**（见[安全模型](#安全模型)）。
 - **自带你自己的凭据。** 添加授权密钥和密码账户。登录会以你用来认证的账户身份运行：默认是 **root**，也可以是
   权限更低的 Android 账户（`shell`、`system`）。WebUI 会强制要求最低密码强度，并且
   绝不以明文存储密码。
@@ -121,7 +121,7 @@ shell，并且可以：
 在 KernelSU、APatch 或 Magisk 管理器中刷入模块 zip（或在命令行用 `ksud module install` /
 `apd module install`），打开模块的 **WebUI** 以设置端口并添加你的密钥，然后重启（或按 **Action** 立即启动它）。
 
-## 安全
+## 安全模型
 
 ### 机密存放在哪里：BFU 对比 AFU
 
@@ -146,10 +146,11 @@ shell，并且可以：
 
 ## 构建
 
-服务器二进制文件由 CI 从**上游 [mkj/dropbear](https://github.com/mkj/dropbear)** 构建，带有一小套可审计的
+服务器二进制文件从**上游 [mkj/dropbear](https://github.com/mkj/dropbear)** 构建，带有一小套可审计的
 补丁（见 [`patches/`](patches/)）：一个中性/可配置的身份字符串、为 `authorized_keys` 和密码文件提供的由
-配置驱动的路径，以及用于交互式 PTY 的 Android `openpty` 修复。一个计划任务工作流会跟踪上游并重新构建，使
-模块保持最新。见 [`.github/workflows/`](.github/workflows/) 和 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
+配置驱动的路径，以及用于交互式 PTY 的 Android `openpty` 修复。预构建的二进制文件随附逐文件的 `sha256`
+来源信息一同提交，CI 会在每次变更时从源码重新构建它们，以证明它们可逐字节复现。上游版本更新由人工重新
+构建并提交。见 [`.github/workflows/`](.github/workflows/) 和 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
 
 ## 增量更新（VDLU）
 

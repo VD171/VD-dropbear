@@ -86,11 +86,11 @@ là của bạn, thay vì một lá cờ "tôi đang bị gỡ lỗi" mà bất 
   - shell đăng nhập, `HOME`, biến môi trường bổ sung
   - thời gian chờ khi nhàn rỗi, keepalive, cửa sổ nhận
   - chuyển tiếp cổng cục bộ / từ xa và cổng gateway (tất cả đều **tắt** theo mặc định)
-  - loại khóa máy chủ (ed25519 / rsa / ecdsa)
+  - loại khóa máy chủ (ed25519 / ecdsa)
 - **Banner phiên bản được ẩn.** Giao thức SSH yêu cầu phải có *một* banner, nên không thể bỏ đi,
   nhưng VD Dropbear thay nó bằng một banner vô thưởng vô phạt để các trình quét không thể nhận diện
   chính xác máy chủ hay phiên bản mà nhắm các đòn tấn công theo phiên bản đã biết vào nó.
-- **Bí mật được lưu trữ một cách hợp lý** (xem [Mô hình bảo mật](#security-model)).
+- **Bí mật được lưu trữ một cách hợp lý** (xem [Mô hình bảo mật](#mô-hình-bảo-mật)).
 - **Mang theo thông tin đăng nhập của riêng bạn.** Thêm các khóa được ủy quyền và tài khoản mật khẩu.
   Một lần đăng nhập chạy dưới danh nghĩa tài khoản bạn dùng để xác thực: mặc định là **root**, hoặc một
   tài khoản Android quyền thấp hơn (`shell`, `system`).
@@ -134,7 +134,7 @@ Flash tệp zip của mô-đun trong trình quản lý KernelSU, APatch hoặc M
 `ksud module install` / `apd module install`), mở **WebUI** của mô-đun để đặt cổng và thêm khóa của
 bạn, rồi khởi động lại (hoặc nhấn **Action** để chạy nó ngay bây giờ).
 
-## Bảo mật
+## Mô hình bảo mật
 
 ### Bí mật nằm ở đâu: BFU so với AFU
 
@@ -163,11 +163,13 @@ không bao giờ lưu văn bản thuần.
 
 ## Build
 
-Tệp nhị phân của máy chủ được CI build từ **upstream [mkj/dropbear](https://github.com/mkj/dropbear)**
+Tệp nhị phân của máy chủ được build từ **upstream [mkj/dropbear](https://github.com/mkj/dropbear)**
 với một bộ patch nhỏ, có thể kiểm tra được (xem [`patches/`](patches/)): một chuỗi định danh
 trung lập/có thể cấu hình, các đường dẫn do cấu hình điều khiển cho `authorized_keys` và tệp mật khẩu,
-cùng bản sửa `openpty` của Android cho các PTY tương tác. Một workflow theo lịch sẽ theo dõi upstream
-và build lại, nhờ đó mô-đun luôn được cập nhật. Xem [`.github/workflows/`](.github/workflows/) và
+cùng bản sửa `openpty` của Android cho các PTY tương tác. Các tệp nhị phân dựng sẵn được commit kèm
+thông tin nguồn gốc `sha256` theo từng tệp, và CI dựng lại chúng từ mã nguồn ở mỗi thay đổi để chứng
+minh chúng có thể tái tạo nguyên vẹn từng byte. Các bản nâng upstream được dựng lại và commit thủ công.
+Xem [`.github/workflows/`](.github/workflows/) và
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Cập nhật tăng dần (VDLU)

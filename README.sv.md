@@ -87,11 +87,11 @@ som vad som helst på enheten kan läsa.
   - inloggningsskal, `HOME`, extra miljövariabler
   - tidsgräns vid inaktivitet, keepalive, mottagningsfönster
   - lokal / fjärr-portvidarebefordran och gateway-portar (allt **avstängt** som standard)
-  - typ av värdnyckel (ed25519 / rsa / ecdsa)
+  - typ av värdnyckel (ed25519 / ecdsa)
 - **Dold versionsbanner.** SSH-protokollet kräver *en* banner, så den kan inte tas bort, men VD
   Dropbear byter ut den mot en intetsägande, så att skannrar inte kan fingeravtrycka exakt vilken
   server eller version det är och rikta kända versionsangrepp mot den.
-- **Hemligheter lagras förnuftigt** (se [Säkerhetsmodell](#security-model)).
+- **Hemligheter lagras förnuftigt** (se [Säkerhetsmodell](#säkerhetsmodell)).
 - **Ta med egna inloggningsuppgifter.** Lägg till auktoriserade nycklar och lösenordskonton. En
   inloggning körs som det konto du autentiserar dig som: **root** som standard, eller ett Android-konto
   med lägre behörighet (`shell`, `system`). WebUI:et kräver en lägsta lösenordsstyrka och lagrar aldrig ett lösenord i klartext.
@@ -134,7 +134,7 @@ Flasha modulens zip i KernelSU-, APatch- eller Magisk-hanteraren (eller från ko
 `ksud module install` / `apd module install`), öppna modulens **WebUI** för att ställa in porten och
 lägga till dina nycklar, och starta sedan om (eller tryck på **Action** för att starta den nu).
 
-## Säkerhet
+## Säkerhetsmodell
 
 ### Var hemligheterna bor: BFU kontra AFU
 
@@ -164,11 +164,13 @@ en hash, aldrig klartext.
 
 ## Bygge
 
-Serverbinären byggs av CI från **uppströms [mkj/dropbear](https://github.com/mkj/dropbear)** med en
+Serverbinären byggs från **uppströms [mkj/dropbear](https://github.com/mkj/dropbear)** med en
 liten, granskningsbar uppsättning patchar (se [`patches/`](patches/)): en neutral/konfigurerbar
 identitetssträng, konfigurationsstyrda sökvägar för `authorized_keys` och lösenordsfilen, samt
-Android-fixen för `openpty` för interaktiva PTY:er. Ett schemalagt arbetsflöde följer uppströms och
-bygger om, så att modulen hålls aktuell. Se [`.github/workflows/`](.github/workflows/) och
+Android-fixen för `openpty` för interaktiva PTY:er. De förbyggda binärerna checkas in med
+`sha256`-proveniens per fil, och CI bygger om dem från källkod vid varje ändring för att bevisa att
+de är bit-för-bit-reproducerbara. Uppströmsuppdateringar byggs om och checkas in för hand.
+Se [`.github/workflows/`](.github/workflows/) och
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Inkrementella uppdateringar (VDLU)

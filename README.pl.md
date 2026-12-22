@@ -86,11 +86,11 @@ odczytywalnej flagi „jestem debugowany", którą może przeczytać cokolwiek n
   - powłoka logowania, `HOME`, dodatkowe environment
   - idle timeout, keepalive, receive window
   - lokalne / zdalne przekierowanie portów oraz gateway ports (wszystko domyślnie **wyłączone**)
-  - typ host-key (ed25519 / rsa / ecdsa)
+  - typ host-key (ed25519 / ecdsa)
 - **Ukryty baner wersji.** Protokół SSH wymaga *jakiegoś* banera, więc nie można go usunąć, ale VD Dropbear
   zastępuje go nieinformatywnym, dzięki czemu skanery nie mogą zidentyfikować dokładnego serwera ani wersji
   i wycelować w niego ataków na znane wersje.
-- **Sekrety przechowywane rozsądnie** (zobacz [Model bezpieczeństwa](#security-model)).
+- **Sekrety przechowywane rozsądnie** (zobacz [Model bezpieczeństwa](#model-bezpieczeństwa)).
 - **Przynieś własne poświadczenia.** Dodawaj autoryzowane klucze i konta z hasłem. Logowanie działa jako konto,
   którym się uwierzytelniasz: domyślnie **root** albo konto Androida o niższych uprawnieniach (`shell`,
   `system`). WebUI wymusza
@@ -132,7 +132,7 @@ Wgraj zip modułu w menedżerze KernelSU, APatch lub Magisk (albo z wiersza pole
 `ksud module install` / `apd module install`), otwórz **WebUI** modułu, aby ustawić port i dodać swoje klucze,
 a następnie uruchom ponownie (lub naciśnij **Action**, aby uruchomić go teraz).
 
-## Bezpieczeństwo
+## Model bezpieczeństwa
 
 ### Gdzie żyją sekrety: BFU vs AFU
 
@@ -160,10 +160,12 @@ Gdy jednak ustawisz hasło, WebUI wymusza minimalną siłę i przechowuje wyłą
 
 ## Build
 
-Binarka serwera jest budowana przez CI z **upstream [mkj/dropbear](https://github.com/mkj/dropbear)** z niewielkim,
+Binarka serwera jest budowana z **upstream [mkj/dropbear](https://github.com/mkj/dropbear)** z niewielkim,
 audytowalnym zestawem patchy (zobacz [`patches/`](patches/)): neutralny/konfigurowalny ciąg tożsamości, sterowane
 konfiguracją ścieżki dla `authorized_keys` i pliku haseł oraz androidowa poprawka `openpty` dla interaktywnych PTY.
-Zaplanowany workflow śledzi upstream i przebudowuje, dzięki czemu moduł pozostaje aktualny. Zobacz
+Prekompilowane binarki są commitowane z pochodzeniem `sha256` dla każdego pliku, a CI przebudowuje je ze źródeł
+przy każdej zmianie, aby udowodnić, że są odtwarzalne bajt w bajt. Aktualizacje upstream są przebudowywane i
+commitowane ręcznie. Zobacz
 [`.github/workflows/`](.github/workflows/) i [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Aktualizacje przyrostowe (VDLU)

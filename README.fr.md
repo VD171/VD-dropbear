@@ -89,12 +89,12 @@ que tout ce qui se trouve sur l'appareil peut lire.
   - shell de connexion, `HOME`, environnement supplémentaire
   - délai d'inactivité, keepalive, fenêtre de réception
   - redirection de ports locale / distante et gateway ports (tout **désactivé** par défaut)
-  - type de clé d'hôte (ed25519 / rsa / ecdsa)
+  - type de clé d'hôte (ed25519 / ecdsa)
 - **Bannière de version masquée.** Le protocole SSH exige *une* bannière, elle ne peut donc pas être
   supprimée, mais VD Dropbear la remplace par une bannière sans intérêt pour que les scanners ne
   puissent pas identifier précisément le serveur ou la version et lui lancer des attaques ciblant une
   version connue.
-- **Secrets stockés judicieusement** (voir [Modèle de sécurité](#security-model)).
+- **Secrets stockés judicieusement** (voir [Modèle de sécurité](#modèle-de-sécurité)).
 - **Apporte tes propres identifiants.** Ajoute des clés autorisées et des comptes à mot de passe. Une
   connexion s'exécute en tant que le compte avec lequel tu t'authentifies : **root** par défaut, ou un
   compte Android de moindre privilège (`shell`, `system`). La WebUI impose une force minimale de mot de
@@ -140,7 +140,7 @@ Flashe le zip du module dans le gestionnaire KernelSU, APatch ou Magisk (ou en l
 `ksud module install` / `apd module install`), ouvre la **WebUI** du module pour régler le port et
 ajouter tes clés, puis redémarre (ou appuie sur **Action** pour le lancer tout de suite).
 
-## Sécurité
+## Modèle de sécurité
 
 ### Où vivent les secrets : BFU vs AFU
 
@@ -170,12 +170,11 @@ et ne stocke qu'une empreinte, jamais de texte en clair.
 
 ## Compilation
 
-Le binaire du serveur est compilé par la CI à partir de l'**upstream
+Le binaire du serveur est compilé à partir de l'**upstream
 [mkj/dropbear](https://github.com/mkj/dropbear)** avec un petit jeu de correctifs auditables (voir
 [`patches/`](patches/)) : une chaîne d'identité neutre/configurable, des chemins pilotés par la
 configuration pour `authorized_keys` et le fichier de mots de passe, et le correctif `openpty`
-d'Android pour les PTY interactifs. Un workflow planifié suit l'upstream et recompile, afin que le
-module reste à jour. Voir [`.github/workflows/`](.github/workflows/) et
+d'Android pour les PTY interactifs. Les binaires précompilés sont versionnés avec une provenance `sha256` par fichier, et la CI les recompile depuis les sources à chaque changement pour prouver qu'ils sont reproductibles octet par octet. Les montées de version de l'upstream sont recompilées et versionnées à la main. Voir [`.github/workflows/`](.github/workflows/) et
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Mises à jour incrémentielles (VDLU)

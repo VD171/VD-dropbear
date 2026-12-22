@@ -85,11 +85,11 @@ flag "estou sendo depurado", legível globalmente, que qualquer coisa no aparelh
   - shell de login, `HOME`, environment extra
   - idle timeout, keepalive, receive window
   - encaminhamento de portas local / remoto e gateway ports (tudo **desligado** por padrão)
-  - tipo de host-key (ed25519 / rsa / ecdsa)
+  - tipo de host-key (ed25519 / ecdsa)
 - **Banner de versão oculto.** O protocolo SSH exige *um* banner, então ele não pode ser removido, mas o VD
   Dropbear o substitui por um banner sem informação, de modo que scanners não conseguem identificar o servidor
   ou a versão exatos e mirar nele ataques voltados a versões conhecidas.
-- **Segredos armazenados com bom senso** (veja [Modelo de segurança](#security-model)).
+- **Segredos armazenados com bom senso** (veja [Modelo de segurança](#modelo-de-segurança)).
 - **Traga suas próprias credenciais.** Adicione chaves autorizadas e contas com senha. Um login roda como a
   conta com que você se autentica: **root** por padrão, ou uma conta Android de menor privilégio (`shell`,
   `system`). A WebUI impõe uma força mínima de senha e nunca armazena a senha em texto puro.
@@ -131,7 +131,7 @@ Instale o zip do módulo no gerenciador do KernelSU, APatch ou Magisk (ou pela l
 `ksud module install` / `apd module install`), abra a **WebUI** do módulo para definir a porta e adicionar suas
 chaves, e então reinicie (ou aperte **Action** para iniciá-lo agora).
 
-## Segurança
+## Modelo de segurança
 
 ### Onde os segredos vivem: BFU vs AFU
 
@@ -159,11 +159,12 @@ Quando você define uma senha, a WebUI impõe uma força mínima e armazena apen
 
 ## Build
 
-O binário do servidor é compilado pelo CI a partir do **upstream [mkj/dropbear](https://github.com/mkj/dropbear)**
+O binário do servidor é compilado a partir do **upstream [mkj/dropbear](https://github.com/mkj/dropbear)**
 com um conjunto de patches pequeno e auditável (veja [`patches/`](patches/)): uma string de identidade
 neutra/configurável, caminhos guiados por configuração para `authorized_keys` e o arquivo de senhas, e a
-correção `openpty` do Android para PTYs interativas. Um workflow agendado acompanha o upstream e recompila, de
-modo que o módulo se mantém atualizado. Veja [`.github/workflows/`](.github/workflows/) e
+correção `openpty` do Android para PTYs interativas. Os binários pré-compilados são commitados com proveniência
+`sha256` por arquivo, e o CI os recompila a partir do código em cada mudança para provar que são reproduzíveis
+byte a byte. Os bumps de upstream são recompilados e commitados à mão. Veja [`.github/workflows/`](.github/workflows/) e
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Atualizações incrementais (VDLU)

@@ -87,11 +87,11 @@ bayrağına dönüşmez.
   - oturum açma kabuğu, `HOME`, ek ortam değişkenleri
   - boşta kalma zaman aşımı, keepalive, alım penceresi
   - yerel / uzak bağlantı noktası yönlendirme ve gateway bağlantı noktaları (tümü varsayılan olarak **kapalı**)
-  - ana makine anahtarı türü (ed25519 / rsa / ecdsa)
+  - ana makine anahtarı türü (ed25519 / ecdsa)
 - **Gizli sürüm başlığı.** SSH protokolü *bir* başlık ister, bu yüzden tümüyle kaldırılamaz, ancak
   VD Dropbear onu bilgi vermeyen bir başlıkla değiştirir, böylece tarayıcılar sunucunun ya da sürümün
   tam olarak ne olduğunu belirleyip ona bilinen sürüme özgü saldırılar yöneltemez.
-- **Sırlar makul biçimde saklanır** (bkz. [Güvenlik modeli](#security-model)).
+- **Sırlar makul biçimde saklanır** (bkz. [Güvenlik modeli](#güvenlik-modeli)).
 - **Kendi kimlik bilgilerinizi getirin.** Yetkili anahtarlar ve parolalı hesaplar ekleyin. Bir oturum,
   kimlik doğrulaması yaptığınız hesap olarak çalışır: varsayılan olarak **root** ya da daha düşük
   ayrıcalıklı bir Android hesabı (`shell`, `system`). WebUI
@@ -137,7 +137,7 @@ Modül zip'ini KernelSU, APatch ya da Magisk yöneticisinde (ya da komut satır�
 anahtarlarınızı eklemek için modülün **WebUI**'sini açın, ardından yeniden başlatın (ya da hemen
 başlatmak için **Action**'a basın).
 
-## Güvenlik
+## Güvenlik modeli
 
 ### Sırlar nerede durur: BFU'ya karşı AFU
 
@@ -167,11 +167,13 @@ saklar, asla düz metin değil.
 
 ## Derleme
 
-Sunucu ikili dosyası, CI tarafından **üst kaynak [mkj/dropbear](https://github.com/mkj/dropbear)**'den
+Sunucu ikili dosyası, **üst kaynak [mkj/dropbear](https://github.com/mkj/dropbear)**'den
 küçük ve denetlenebilir bir yama kümesiyle derlenir (bkz. [`patches/`](patches/)): nötr/yapılandırılabilir
 bir kimlik dizesi, `authorized_keys` ve parola dosyası için yapılandırmadan okunan yollar ve
-etkileşimli PTY'ler için Android `openpty` düzeltmesi. Zamanlanmış bir iş akışı üst kaynağı izler ve
-yeniden derler, böylece modül güncel kalır. Bkz. [`.github/workflows/`](.github/workflows/) ve
+etkileşimli PTY'ler için Android `openpty` düzeltmesi. Önceden derlenmiş ikili dosyalar, dosya başına
+`sha256` kaynak bilgisiyle depoya işlenir ve CI, bunları her değişiklikte kaynaktan yeniden derleyerek
+baytı baytına yeniden üretilebilir olduklarını kanıtlar. Üst kaynak güncellemeleri elle yeniden derlenip
+depoya işlenir. Bkz. [`.github/workflows/`](.github/workflows/) ve
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Artımlı güncellemeler (VDLU)

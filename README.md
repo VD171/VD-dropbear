@@ -85,7 +85,7 @@ globally-readable "I am being debugged" flag that anything on the device can rea
   - login shell, `HOME`, extra environment
   - idle timeout, keepalive, receive window
   - local / remote port forwarding and gateway ports (all **off** by default)
-  - host-key type (ed25519 / rsa / ecdsa)
+  - host-key type (ed25519 / ecdsa)
 - **Hidden version banner.** The SSH protocol requires *a* banner, so it cannot be removed, but VD
   Dropbear replaces it with an uninformative one so scanners cannot fingerprint the exact server or
   version and aim known-version attacks at it.
@@ -131,7 +131,7 @@ Flash the module zip in the KernelSU, APatch or Magisk manager (or from the comm
 `ksud module install` / `apd module install`), open the module's
 **WebUI** to set the port and add your keys, then reboot (or press **Action** to start it now).
 
-## Security
+## Security model
 
 ### Where secrets live: BFU vs AFU
 
@@ -158,11 +158,13 @@ set a password, the WebUI enforces a minimum strength and stores only a hash, ne
 
 ## Build
 
-The server binary is built by CI from **upstream [mkj/dropbear](https://github.com/mkj/dropbear)** with
+The server binary is built from **upstream [mkj/dropbear](https://github.com/mkj/dropbear)** with
 a small, auditable patch set (see [`patches/`](patches/)): a neutral/configurable identity string,
 config-driven paths for `authorized_keys` and the password file, and the Android `openpty` fix for
-interactive PTYs. A scheduled workflow tracks upstream and rebuilds, so the module stays current. See
-[`.github/workflows/`](.github/workflows/) and [`CONTRIBUTING.md`](CONTRIBUTING.md).
+interactive PTYs. The prebuilt binaries are committed with per-file `sha256` provenance, and CI
+rebuilds them from source on every change to prove they are byte-for-byte reproducible. Upstream
+bumps are rebuilt and committed by hand. See [`.github/workflows/`](.github/workflows/) and
+[`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Incremental updates (VDLU)
 

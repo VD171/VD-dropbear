@@ -85,11 +85,11 @@ flag "sto venendo sottoposto a debug" leggibile a livello globale che qualunque 
   - shell di login, `HOME`, environment aggiuntivo
   - idle timeout, keepalive, receive window
   - port forwarding locale / remoto e gateway ports (tutti **disattivati** di default)
-  - tipo di host-key (ed25519 / rsa / ecdsa)
+  - tipo di host-key (ed25519 / ecdsa)
 - **Banner di versione nascosto.** Il protocollo SSH richiede *un* banner, quindi non può essere rimosso,
   ma VD Dropbear lo sostituisce con uno privo di informazioni, così gli scanner non possono identificare
   il server o la versione esatti e puntargli contro attacchi mirati a versioni note.
-- **Segreti conservati con criterio** (vedi [Modello di sicurezza](#security-model)).
+- **Segreti conservati con criterio** (vedi [Modello di sicurezza](#modello-di-sicurezza)).
 - **Porta le tue credenziali.** Aggiungi chiavi autorizzate e account con password. Un login viene
   eseguito come l'account con cui ti autentichi: **root** per impostazione predefinita, oppure un account
   Android con privilegi inferiori (`shell`, `system`). La WebUI impone una
@@ -133,7 +133,7 @@ Flasha lo zip del modulo nel manager KernelSU, APatch o Magisk (o da riga di com
 `ksud module install` / `apd module install`), apri la **WebUI** del modulo per impostare la porta e
 aggiungere le tue chiavi, poi riavvia (o premi **Action** per avviarlo subito).
 
-## Sicurezza
+## Modello di sicurezza
 
 ### Dove vivono i segreti: BFU vs AFU
 
@@ -163,11 +163,13 @@ testo in chiaro.
 
 ## Build
 
-Il binario del server è compilato dalla CI a partire dall'**upstream [mkj/dropbear](https://github.com/mkj/dropbear)**
+Il binario del server è compilato a partire dall'**upstream [mkj/dropbear](https://github.com/mkj/dropbear)**
 con un piccolo set di patch verificabili (vedi [`patches/`](patches/)): una stringa di identità
 neutra/configurabile, percorsi guidati dalla configurazione per `authorized_keys` e il file delle password,
-e la correzione `openpty` per Android per le PTY interattive. Un workflow pianificato segue l'upstream e
-ricompila, così il modulo resta aggiornato. Vedi [`.github/workflows/`](.github/workflows/) e
+e la correzione `openpty` per Android per le PTY interattive. I binari precompilati sono committati con
+provenienza `sha256` per file, e la CI li ricompila dai sorgenti a ogni modifica per dimostrare che sono
+riproducibili byte per byte. Gli aggiornamenti di upstream vengono ricompilati e committati a mano. Vedi
+[`.github/workflows/`](.github/workflows/) e
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Aggiornamenti incrementali (VDLU)

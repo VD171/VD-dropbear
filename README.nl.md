@@ -85,11 +85,11 @@ wereldwijd leesbare "ik word gedebugd"-vlag die alles op het toestel kan uitleze
   - login-shell, `HOME`, extra environment
   - idle timeout, keepalive, receive window
   - lokale / remote port forwarding en gateway ports (allemaal standaard **uit**)
-  - type host-key (ed25519 / rsa / ecdsa)
+  - type host-key (ed25519 / ecdsa)
 - **Verborgen versiebanner.** Het SSH-protocol vereist *een* banner, dus die kan niet worden verwijderd, maar
   VD Dropbear vervangt hem door een nietszeggende, zodat scanners de exacte server of versie niet kunnen
   vingerafdrukken en er geen aanvallen voor bekende versies op kunnen richten.
-- **Geheimen verstandig opgeslagen** (zie [Beveiligingsmodel](#security-model)).
+- **Geheimen verstandig opgeslagen** (zie [Beveiligingsmodel](#beveiligingsmodel)).
 - **Neem je eigen inloggegevens mee.** Voeg geautoriseerde sleutels en wachtwoordaccounts toe. Een login draait
   als het account waarmee je je authenticeert: standaard **root**, of een Android-account met minder rechten
   (`shell`, `system`). De WebUI dwingt een
@@ -132,7 +132,7 @@ Flash de module-zip in de KernelSU-, APatch- of Magisk-manager (of vanaf de opdr
 `ksud module install` / `apd module install`), open de **WebUI** van de module om de poort in te stellen en je
 sleutels toe te voegen, en start daarna opnieuw op (of druk op **Action** om hem nu te starten).
 
-## Beveiliging
+## Beveiligingsmodel
 
 ### Waar geheimen leven: BFU vs AFU
 
@@ -160,10 +160,12 @@ je wel een wachtwoord instelt, dwingt de WebUI een minimale sterkte af en bewaar
 
 ## Build
 
-Het serverbinaire wordt door CI gebouwd uit **upstream [mkj/dropbear](https://github.com/mkj/dropbear)** met een
+Het serverbinaire wordt gebouwd uit **upstream [mkj/dropbear](https://github.com/mkj/dropbear)** met een
 kleine, controleerbare set patches (zie [`patches/`](patches/)): een neutrale/configureerbare identiteitsstring,
 config-gestuurde paden voor `authorized_keys` en het wachtwoordbestand, en de Android-`openpty`-fix voor
-interactieve PTY's. Een geplande workflow volgt upstream en bouwt opnieuw, zodat de module actueel blijft. Zie
+interactieve PTY's. De voorgebouwde binaries worden vastgelegd met per-bestand-`sha256`-herkomst, en CI bouwt
+ze bij elke wijziging opnieuw uit de bron om te bewijzen dat ze byte voor byte reproduceerbaar zijn.
+Upstream-bumps worden met de hand opnieuw gebouwd en vastgelegd. Zie
 [`.github/workflows/`](.github/workflows/) en [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Incrementele updates (VDLU)

@@ -115,9 +115,14 @@ vddb_load_config() {
     # shellcheck disable=SC1090
     [ -f "$VDDB_CONFIG" ] && . "$VDDB_CONFIG"
     # Normalise the values that flow unquoted into the daemon argv.
-    [ "$PORT" -gt 0 ] 2>/dev/null || PORT=2222
+    { [ "$PORT" -gt 0 ] && [ "$PORT" -le 65535 ]; } 2>/dev/null || PORT=2222
     case "$HOSTKEY_TYPE" in ed25519|ecdsa) ;; *) HOSTKEY_TYPE=ed25519 ;; esac
     case "$RECEIVE_WINDOW" in *[!0-9]*) RECEIVE_WINDOW= ;; esac
+    # keep the numeric knobs numeric: a corrupt value would silently drop its flag in
+    # vddb_build_args, so reset each to its documented default instead
+    case "$MAX_AUTH_TRIES" in ''|*[!0-9]*) MAX_AUTH_TRIES=3 ;; esac
+    case "$IDLE_TIMEOUT"   in ''|*[!0-9]*) IDLE_TIMEOUT=0 ;; esac
+    case "$KEEPALIVE"      in ''|*[!0-9]*) KEEPALIVE=0 ;; esac
 }
 
 # Resolve the active secret directory for the CURRENT boot stage + mode.
