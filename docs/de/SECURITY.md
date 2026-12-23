@@ -52,13 +52,15 @@ Konfiguration und der Zugangsdaten dieses Servers. Bitte:
   Version nicht per Fingerprint erkennen können.
 - Zugangsdaten standardmäßig auf mit Zugangsdaten verschlüsseltem Speicher (erst nach der
   Entsperrung entschlüsselt).
-- Keine Telemetrie, keine eigenen Netzwerkaufrufe, keine Analytik. Es läuft vollständig auf deinem Gerät.
+- Der SSH-Daemon macht keine eigenen Netzwerkaufrufe, keine Telemetrie, keine Analytik. Der optionale
+  inkrementelle Updater (VDLU) lädt seinen Feed nur, wenn du ihn aktivierst. Ansonsten verlässt nichts
+  dein Gerät.
 
 ## Unterstützte Versionen
 
 Sicherheitskorrekturen landen im neuesten Release. Die Server-Binärdatei folgt dem
-Upstream-Dropbear, Upstream-Sicherheitsreleases werden neu gebaut und ausgeliefert, sobald die CI sie
-aufgreift.
+Upstream-Dropbear, ein Upstream-Sicherheitsrelease wird von Hand neu gebaut und committet und dann im
+nächsten Release ausgeliefert.
 
 ## Eine Schwachstelle melden
 

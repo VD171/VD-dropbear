@@ -53,7 +53,9 @@ ABIS="arm64-v8a" ./scripts/build.sh
 具备的 bionic libc。libtomcrypt 仍嵌入在二进制内部；只有 C 库是动态的。参见
 [动态，而非 static-PIE](#动态而非-static-pie)。
 
-二进制 **不被提交**；它们由 CI 在每个标签上构建并附加到发布。参见 [`.gitignore`](../../.gitignore)。
+二进制文件 **已被提交** 在 `module/bin/<abi>/` 下，并在 `module/bin/PROVENANCE.json` 中附有逐文件的 `sha256`
+来源信息。CI 不会在每个标签上构建它们，而是用一个固定的 NDK 从源码重新构建，并断言其输出与已提交的字节逐字节一
+致，因此发布是可复现的。上游版本更新由人工重新构建并提交。
 
 ---
 
@@ -156,7 +158,7 @@ rsync 和端口转发这样的非交互式用法反正也不依赖它。）
 ## 内置工具：sftp-server、scp、rsync
 
 `scripts/build-bundles.sh` 将文件传输工具作为动态二进制交叉编译到 `module/bin/<abi>/`。CI 在 `build.sh`
-之后立即运行它。
+之后立即重新构建它，以证明已提交的二进制文件可复现。
 
 - **rsync**（带内置的 popt + zlib）一旦你告诉它的 configure bionic 没有 `lutimes`
   （`ac_cv_func_lutimes=no`），就能干净地编译。

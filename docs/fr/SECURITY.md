@@ -53,13 +53,15 @@ de ce serveur. Merci de :
   identifier le serveur et la version exacts.
 - Des identifiants sur un stockage chiffré par identifiants par défaut (déchiffré uniquement après votre
   déverrouillage).
-- Pas de télémétrie, pas d'appels réseau propres, pas d'analytique. Il s'exécute entièrement sur votre
-  appareil.
+- Le démon SSH ne fait aucun appel réseau propre, aucune télémétrie, aucune analytique. Le programme de
+  mise à jour incrémentielle (VDLU), optionnel, ne récupère son flux que lorsque vous l'activez. Sinon,
+  rien ne quitte votre appareil.
 
 ## Versions prises en charge
 
-Les correctifs de sécurité arrivent sur la dernière version. Le binaire du serveur suit Dropbear upstream ;
-les versions de sécurité d'upstream sont recompilées et livrées dès que la CI les récupère.
+Les correctifs de sécurité arrivent sur la dernière version. Le binaire du serveur suit Dropbear upstream.
+Une version de sécurité d'upstream est recompilée et commitée à la main, puis livrée dans la release
+suivante.
 
 ## Signaler une vulnérabilité
 

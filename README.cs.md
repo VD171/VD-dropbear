@@ -164,8 +164,8 @@ otevřený text.
 
 Binárka serveru se sestavuje z **upstreamu [mkj/dropbear](https://github.com/mkj/dropbear)** s malou,
 auditovatelnou sadou patchů (viz [`patches/`](patches/)): neutrální/konfigurovatelný identifikační
-řetězec, cesty řízené konfigurací pro `authorized_keys` a soubor s hesly a androidí oprava `openpty`
-pro interaktivní PTY. Předsestavené binárky jsou uloženy v repozitáři s provenancí `sha256` pro každý soubor a CI je při každé změně sestavuje znovu ze zdroje, aby prokázalo, že jsou bajt po bajtu reprodukovatelné. Aktualizace upstreamu se ručně sestavují a commitují. Viz [`.github/workflows/`](.github/workflows/) a [`CONTRIBUTING.md`](CONTRIBUTING.md).
+řetězec, cesty řízené konfigurací pro `authorized_keys` a soubor s hesly a oprava domovského adresáře
+relace a přihlašovacího shellu. Předsestavené binárky jsou uloženy v repozitáři s provenancí `sha256` pro každý soubor a CI je při každé změně sestavuje znovu ze zdroje, aby prokázalo, že jsou bajt po bajtu reprodukovatelné. Aktualizace upstreamu se ručně sestavují a commitují. Viz [`.github/workflows/`](.github/workflows/) a [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Přírůstkové aktualizace (VDLU)
 

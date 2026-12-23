@@ -50,12 +50,13 @@ configuration and credentials. Please:
 - A neutral, uninformative version banner so network scanners cannot fingerprint the exact server and
   version.
 - Credentials on credential-encrypted storage by default (decrypted only after you unlock).
-- No telemetry, no network calls of its own, no analytics. It runs entirely on your device.
+- The SSH daemon makes no network calls of its own, no telemetry, no analytics. The opt-in incremental
+  updater (VDLU) fetches its feed only when you enable it. Otherwise nothing leaves your device.
 
 ## Supported versions
 
-Security fixes land on the latest release. The server binary tracks upstream Dropbear, upstream
-security releases are rebuilt and shipped as soon as the CI picks them up.
+Security fixes land on the latest release. The server binary tracks upstream Dropbear, and an upstream
+security release is rebuilt and committed by hand, then shipped in the next release.
 
 ## Reporting a vulnerability
 

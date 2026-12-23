@@ -53,8 +53,10 @@ dịch chéo `vddropbear` và `dropbearkey` vào `module/bin/<abi>/`. Đầu ra 
 mọi thiết bị Android đã có sẵn. libtomcrypt vẫn được nhúng bên trong tệp nhị phân, chỉ thư viện C là
 động. Xem [Động, không phải static-PIE](#động-không-phải-static-pie).
 
-Các tệp nhị phân **không được commit**, chúng được CI biên dịch ở mỗi tag và đính kèm vào bản phát hành.
-Xem [`.gitignore`](../../.gitignore).
+Các tệp nhị phân **được commit** trong `module/bin/<abi>/` kèm thông tin nguồn gốc `sha256` theo từng
+tệp trong `module/bin/PROVENANCE.json`. CI không biên dịch chúng ở mỗi tag. Nó dựng lại chúng từ mã
+nguồn bằng một NDK được ghim và khẳng định đầu ra giống hệt từng byte với các byte đã commit, nên bản
+phát hành có thể tái tạo được. Các bản nâng upstream được dựng lại và commit bằng tay.
 
 ---
 
@@ -168,7 +170,8 @@ phụ thuộc vào nó.)
 ## Công cụ nhúng: sftp-server, scp, rsync
 
 `scripts/build-bundles.sh` biên dịch chéo các công cụ truyền tệp thành tệp nhị phân động vào
-`module/bin/<abi>/`. CI chạy nó ngay sau `build.sh`.
+`module/bin/<abi>/`. CI dựng lại nó ngay sau `build.sh` để chứng minh các tệp nhị phân đã commit có thể
+tái tạo được.
 
 - **rsync** (với popt + zlib nhúng) biên dịch sạch ngay khi bạn báo cho configure của nó rằng bionic
   không có `lutimes` (`ac_cv_func_lutimes=no`).

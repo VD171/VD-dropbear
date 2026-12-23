@@ -53,8 +53,10 @@ křížově zkompiluje `vddropbear` a `dropbearkey` do `module/bin/<abi>/`. Výs
 bionic libc, kterou každé zařízení s Androidem už má. libtomcrypt zůstává vestavěný v binárce, dynamická
 je jen knihovna C. Viz [Dynamický, ne static-PIE](#dynamický-ne-static-pie).
 
-Binárky se **necommitují**, sestavuje je CI při každém tagu a připojuje je k vydání. Viz
-[`.gitignore`](../../.gitignore).
+Binárky **jsou commitnuté** pod `module/bin/<abi>/` s provenancí `sha256` pro každý soubor v
+`module/bin/PROVENANCE.json`. CI je při každém tagu nesestavuje. Sestaví je znovu ze zdroje s připnutým
+NDK a ověří, že výstup je bajt po bajtu identický s commitnutými bajty, takže je vydání reprodukovatelné.
+Aktualizace upstreamu se ručně sestavují a commitují.
 
 ---
 
@@ -170,7 +172,8 @@ něm stejně nezávisí.)
 ## Vestavěné nástroje: sftp-server, scp, rsync
 
 `scripts/build-bundles.sh` křížově kompiluje nástroje pro přenos souborů jako dynamické binárky do
-`module/bin/<abi>/`. CI jej spouští hned po `build.sh`.
+`module/bin/<abi>/`. CI jej znovu sestavuje hned po `build.sh`, aby prokázalo, že jsou commitnuté
+binárky reprodukovatelné.
 
 - **rsync** (s vestavěnými popt + zlib) se zkompiluje čistě, jakmile jeho configure řekneš, že bionic
   nemá `lutimes` (`ac_cv_func_lutimes=no`).

@@ -51,12 +51,14 @@ serveru. Prosíme:
   a verzi.
 - Přihlašovací údaje ve výchozím nastavení na úložišti šifrovaném přihlašovacími údaji (dešifrují se
   až po odemčení).
-- Žádná telemetrie, žádná vlastní síťová volání, žádná analytika. Běží výhradně na tvém zařízení.
+- SSH démon neprovádí žádná vlastní síťová volání, žádnou telemetrii, žádnou analytiku. Volitelný
+  přírůstkový aktualizátor (VDLU) stahuje svůj kanál jen tehdy, když jej zapneš. Jinak ze zařízení nic
+  neodchází.
 
 ## Podporované verze
 
-Bezpečnostní opravy míří na nejnovější vydání. Binárka serveru sleduje upstreamový Dropbear;
-upstreamová bezpečnostní vydání se znovu sestaví a dodají, jakmile je CI zachytí.
+Bezpečnostní opravy míří na nejnovější vydání. Binárka serveru sleduje upstreamový Dropbear.
+Upstreamové bezpečnostní vydání se ručně znovu sestaví a commitne a poté se dodá v příštím vydání.
 
 ## Hlášení zranitelnosti
 

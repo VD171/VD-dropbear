@@ -153,7 +153,7 @@ KernelSU, APatch 또는 Magisk 매니저에서 모듈 zip을 플래시하거나(
 
 서버 바이너리는 **upstream [mkj/dropbear](https://github.com/mkj/dropbear)**에서 빌드되며, 작고 감사 가능한
 패치 세트가 적용됩니다([`patches/`](patches/) 참조): 중립적/설정 가능한 아이덴티티 문자열, `authorized_keys`와
-비밀번호 파일을 위한 설정 기반 경로, 그리고 대화형 PTY를 위한 안드로이드 `openpty` 수정입니다. 미리 빌드된
+비밀번호 파일을 위한 설정 기반 경로, 그리고 세션 홈과 로그인 셸 패치입니다. 미리 빌드된
 바이너리는 파일별 `sha256` 출처와 함께 커밋되며, CI는 변경마다 소스에서 다시 빌드하여 바이트 단위로 재현
 가능함을 증명합니다. upstream 업데이트는 손으로 다시 빌드하고 커밋합니다. [`.github/workflows/`](.github/workflows/)와
 [`CONTRIBUTING.md`](CONTRIBUTING.md)를 참조하세요.

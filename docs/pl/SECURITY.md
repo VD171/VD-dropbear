@@ -50,12 +50,12 @@ poświadczeń tego serwera. Prosimy:
 - Neutralny, nic nie mówiący banner wersji, aby skanery sieciowe nie mogły rozpoznać dokładnego serwera
   i wersji.
 - Poświadczenia domyślnie w magazynie szyfrowanym poświadczeniami (odszyfrowywane dopiero po odblokowaniu).
-- Brak telemetrii, brak własnych połączeń sieciowych, brak analityki. Działa w całości na Twoim urządzeniu.
+- Demon SSH nie wykonuje żadnych własnych połączeń sieciowych, bez telemetrii, bez analityki. Opcjonalny (opt-in) przyrostowy mechanizm aktualizacji (VDLU) pobiera swój kanał tylko wtedy, gdy go włączysz. Poza tym nic nie opuszcza Twojego urządzenia.
 
 ## Wspierane wersje
 
 Poprawki bezpieczeństwa trafiają do najnowszego wydania. Plik binarny serwera śledzi oryginalnego
-Dropbeara, wydania bezpieczeństwa upstreamu są przebudowywane i dostarczane, gdy tylko CI je podchwyci.
+Dropbeara, a wydanie bezpieczeństwa upstreamu jest przebudowywane i commitowane ręcznie, a następnie dostarczane w kolejnym wydaniu.
 
 ## Zgłaszanie podatności
 

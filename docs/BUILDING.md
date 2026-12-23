@@ -53,8 +53,10 @@ then cross-compiles `vddropbear` and `dropbearkey` into `module/bin/<abi>/`. The
 24`), linked against the bionic libc that every Android device already has. libtomcrypt stays bundled
 inside the binary, only the C library is dynamic. See [Dynamic, not static-PIE](#dynamic-not-static-pie).
 
-The binaries are **not committed**, they are built by CI on every tag and attached to the release.
-See [`.gitignore`](../.gitignore).
+The binaries **are committed** under `module/bin/<abi>/` with per-file `sha256` provenance in
+`module/bin/PROVENANCE.json`. CI does not build them on every tag. It rebuilds them from source with a
+pinned NDK and asserts the output is byte-for-byte identical to the committed bytes, so the release is
+reproducible. Upstream bumps are rebuilt and committed by hand.
 
 ---
 
@@ -171,7 +173,8 @@ not depend on it anyway.)
 ## Bundled tools: sftp-server, scp, rsync
 
 `scripts/build-bundles.sh` cross-compiles the file-transfer tools as dynamic
-binaries into `module/bin/<abi>/`. CI runs it right after `build.sh`.
+binaries into `module/bin/<abi>/`. CI rebuilds it right after `build.sh` to prove the committed
+binaries are reproducible.
 
 - **rsync** (with bundled popt + zlib) builds cleanly once you tell its configure
   that bionic has no `lutimes` (`ac_cv_func_lutimes=no`).

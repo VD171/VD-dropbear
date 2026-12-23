@@ -53,8 +53,10 @@ uygular, sonra `vddropbear` ve `dropbearkey`'i `module/bin/<abi>/` içine çapra
 for Android 24`), her Android cihazın zaten sahip olduğu bionic libc'ye bağlanmış. libtomcrypt ikili
 dosyanın içinde gömülü kalır, yalnızca C kütüphanesi dinamiktir. Bkz. [Dinamik, static-PIE değil](#dinamik-static-pie-değil).
 
-İkili dosyalar **commit edilmez**, her etikette CI tarafından derlenir ve sürüme eklenir. Bkz.
-[`.gitignore`](../../.gitignore).
+İkili dosyalar `module/bin/<abi>/` altına **commit edilir**, dosya başına `sha256` kaynak bilgisiyle
+`module/bin/PROVENANCE.json` içinde. CI onları her etikette derlemez. Sabitlenmiş bir NDK ile kaynaktan
+yeniden derler ve çıktının commit edilen baytlarla bayt bayt aynı olduğunu doğrular, böylece sürüm
+yeniden üretilebilirdir. Upstream yükseltmeleri elle yeniden derlenip commit edilir.
 
 ---
 
@@ -170,7 +172,8 @@ zaten ona bağlı değildir.)
 ## Gömülü araçlar: sftp-server, scp, rsync
 
 `scripts/build-bundles.sh` dosya aktarım araçlarını `module/bin/<abi>/` içine dinamik ikililer olarak
-çapraz derler. CI onu `build.sh`'den hemen sonra çalıştırır.
+çapraz derler. CI onu, commit edilen ikili dosyaların yeniden üretilebilir olduğunu kanıtlamak için
+`build.sh`'den hemen sonra yeniden derler.
 
 - **rsync** (gömülü popt + zlib ile), configure'una bionic'te `lutimes` olmadığını söyler söylemez temiz
   derlenir (`ac_cv_func_lutimes=no`).

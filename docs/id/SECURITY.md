@@ -50,12 +50,14 @@ ini. Mohon:
 - Banner versi yang netral dan tak informatif agar pemindai jaringan tidak bisa mengenali server dan
   versi persisnya.
 - Kredensial di penyimpanan credential-encrypted secara default (didekripsi hanya setelah Anda unlock).
-- Tanpa telemetri, tanpa panggilan jaringan sendiri, tanpa analitik. Ia berjalan sepenuhnya di perangkat Anda.
+- Daemon SSH tidak melakukan panggilan jaringannya sendiri, tanpa telemetri, tanpa analitik. Pembaru
+  inkremental yang bersifat opt-in (VDLU) mengambil feed-nya hanya ketika Anda mengaktifkannya. Selain
+  itu, tidak ada apa pun yang keluar dari perangkat Anda.
 
 ## Versi yang didukung
 
-Perbaikan keamanan masuk ke rilis terbaru. Binary server mengikuti Dropbear upstream, rilis keamanan
-upstream dibangun ulang dan dikirim segera setelah CI mengambilnya.
+Perbaikan keamanan masuk ke rilis terbaru. Binary server mengikuti Dropbear upstream, dan sebuah rilis
+keamanan upstream dibangun ulang dan di-commit secara manual, lalu dikirim pada rilis berikutnya.
 
 ## Melaporkan kerentanan
 

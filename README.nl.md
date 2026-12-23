@@ -162,8 +162,8 @@ je wel een wachtwoord instelt, dwingt de WebUI een minimale sterkte af en bewaar
 
 Het serverbinaire wordt gebouwd uit **upstream [mkj/dropbear](https://github.com/mkj/dropbear)** met een
 kleine, controleerbare set patches (zie [`patches/`](patches/)): een neutrale/configureerbare identiteitsstring,
-config-gestuurde paden voor `authorized_keys` en het wachtwoordbestand, en de Android-`openpty`-fix voor
-interactieve PTY's. De voorgebouwde binaries worden vastgelegd met per-bestand-`sha256`-herkomst, en CI bouwt
+config-gestuurde paden voor `authorized_keys` en het wachtwoordbestand, en een patch voor de sessie-home
+en login-shell. De voorgebouwde binaries worden vastgelegd met per-bestand-`sha256`-herkomst, en CI bouwt
 ze bij elke wijziging opnieuw uit de bron om te bewijzen dat ze byte voor byte reproduceerbaar zijn.
 Upstream-bumps worden met de hand opnieuw gebouwd en vastgelegd. Zie
 [`.github/workflows/`](.github/workflows/) en [`CONTRIBUTING.md`](CONTRIBUTING.md).

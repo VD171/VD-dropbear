@@ -105,7 +105,7 @@ By default the daemon starts only **after** you unlock the device once (AFU), be
 on credential-encrypted storage. If you need SSH **before** first unlock (for example to unlock a
 device remotely after a reboot), turn on **Start before first unlock (BFU)**. The secrets then move to
 device-encrypted storage, which is readable before unlock: a deliberate, documented trade-off. See
-[Security model](#) in the README.
+[Security model](../README.md#security-model) in the README.
 
 ## 7. Controlling the daemon
 

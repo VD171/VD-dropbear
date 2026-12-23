@@ -167,7 +167,7 @@ en hash, aldrig klartext.
 Serverbinären byggs från **uppströms [mkj/dropbear](https://github.com/mkj/dropbear)** med en
 liten, granskningsbar uppsättning patchar (se [`patches/`](patches/)): en neutral/konfigurerbar
 identitetssträng, konfigurationsstyrda sökvägar för `authorized_keys` och lösenordsfilen, samt
-Android-fixen för `openpty` för interaktiva PTY:er. De förbyggda binärerna checkas in med
+en patch för sessionens hem och inloggningsskal. De förbyggda binärerna checkas in med
 `sha256`-proveniens per fil, och CI bygger om dem från källkod vid varje ändring för att bevisa att
 de är bit-för-bit-reproducerbara. Uppströmsuppdateringar byggs om och checkas in för hand.
 Se [`.github/workflows/`](.github/workflows/) och

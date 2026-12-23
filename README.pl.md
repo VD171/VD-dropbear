@@ -162,7 +162,7 @@ Gdy jednak ustawisz hasło, WebUI wymusza minimalną siłę i przechowuje wyłą
 
 Binarka serwera jest budowana z **upstream [mkj/dropbear](https://github.com/mkj/dropbear)** z niewielkim,
 audytowalnym zestawem patchy (zobacz [`patches/`](patches/)): neutralny/konfigurowalny ciąg tożsamości, sterowane
-konfiguracją ścieżki dla `authorized_keys` i pliku haseł oraz androidowa poprawka `openpty` dla interaktywnych PTY.
+konfiguracją ścieżki dla `authorized_keys` i pliku haseł oraz poprawka katalogu domowego i powłoki logowania sesji.
 Prekompilowane binarki są commitowane z pochodzeniem `sha256` dla każdego pliku, a CI przebudowuje je ze źródeł
 przy każdej zmianie, aby udowodnić, że są odtwarzalne bajt w bajt. Aktualizacje upstream są przebudowywane i
 commitowane ręcznie. Zobacz

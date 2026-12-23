@@ -52,13 +52,15 @@ credenciales de este servidor. Por favor:
   servidor y la versión exactos.
 - Credenciales en almacenamiento cifrado por credenciales por defecto (descifrado solo después de que
   desbloquees).
-- Sin telemetría, sin llamadas de red propias, sin analíticas. Se ejecuta por completo en tu dispositivo.
+- El demonio SSH no hace llamadas de red propias, sin telemetría, sin analíticas. El actualizador
+  incremental opcional (VDLU) descarga su feed solo cuando lo activas. Por lo demás, nada sale de tu
+  dispositivo.
 
 ## Versiones compatibles
 
 Las correcciones de seguridad llegan a la última versión. El binario del servidor sigue a Dropbear
-upstream, las versiones de seguridad de upstream se recompilan y se distribuyen en cuanto la CI las
-recoge.
+upstream, y una versión de seguridad del upstream se recompila y se commitea a mano, y luego se
+distribuye en la siguiente release.
 
 ## Reportar una vulnerabilidad
 

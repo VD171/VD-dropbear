@@ -44,11 +44,11 @@ VD Dropbear start een SSH-server, en **elke verbinding die zich met succes authe
 
 - Een neutrale, nietszeggende versiebanner zodat netwerkscanners de exacte server en versie niet kunnen fingerprinten.
 - Inloggegevens standaard op credential-encrypted opslag (pas ontsleuteld nadat je ontgrendelt).
-- Geen telemetrie, geen eigen netwerkverkeer, geen analytics. Het draait volledig op je toestel.
+- De SSH-daemon doet geen eigen netwerkverkeer, geen telemetrie, geen analytics. De opt-in incrementele updater (VDLU) haalt zijn feed alleen op wanneer je die inschakelt. Verder verlaat niets je toestel.
 
 ## Ondersteunde versies
 
-Beveiligingsfixes landen op de nieuwste release. De serverbinary volgt upstream Dropbear, upstream beveiligingsreleases worden herbouwd en uitgeleverd zodra de CI ze oppikt.
+Beveiligingsfixes landen op de nieuwste release. De serverbinary volgt upstream Dropbear, een upstream-beveiligingsrelease wordt met de hand herbouwd en gecommit, en daarna in de volgende release uitgeleverd.
 
 ## Een kwetsbaarheid melden
 

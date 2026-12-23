@@ -54,8 +54,10 @@ ABIS="arm64-v8a" ./scripts/build.sh
 リ内に埋め込まれたままで、動的なのは C ライブラリだけです。[動的、static-PIE ではない](#動的static-pie-ではない)
 を参照してください。
 
-バイナリは **コミットされません**。タグごとに CI がビルドし、リリースに添付します。
-[`.gitignore`](../../.gitignore) を参照してください。
+バイナリは **コミットされています**。`module/bin/<abi>/` に置かれ、ファイルごとの `sha256`
+の来歴が `module/bin/PROVENANCE.json` にあります。CI はタグごとにそれらをビルドするわけではありません。
+ピン留めした NDK でソースから再ビルドし、その出力がコミットされたバイトとバイト単位で同一であることを
+検証します。こうしてリリースは再現可能になります。upstream の更新は手作業で再ビルドしてコミットします。
 
 ---
 
@@ -172,7 +174,7 @@ stderr」）オプションはこのバイナリに **存在しません**。渡
 ## 同梱ツール: sftp-server, scp, rsync
 
 `scripts/build-bundles.sh` はファイル転送ツールを動的バイナリとして `module/bin/<abi>/` へクロスコンパ
-イルします。CI は `build.sh` の直後にそれを実行します。
+イルします。CI は `build.sh` の直後にそれを再ビルドし、コミットされたバイナリが再現可能であることを証明します。
 
 - **rsync**（同梱の popt + zlib 付き）は、configure に bionic は `lutimes` を持たないと伝えれば
   （`ac_cv_func_lutimes=no`）きれいにコンパイルされます。

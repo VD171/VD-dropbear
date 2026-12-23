@@ -161,8 +161,8 @@ Quando você define uma senha, a WebUI impõe uma força mínima e armazena apen
 
 O binário do servidor é compilado a partir do **upstream [mkj/dropbear](https://github.com/mkj/dropbear)**
 com um conjunto de patches pequeno e auditável (veja [`patches/`](patches/)): uma string de identidade
-neutra/configurável, caminhos guiados por configuração para `authorized_keys` e o arquivo de senhas, e a
-correção `openpty` do Android para PTYs interativas. Os binários pré-compilados são commitados com proveniência
+neutra/configurável, caminhos guiados por configuração para `authorized_keys` e o arquivo de senhas, e um
+patch de home de sessão e shell de login. Os binários pré-compilados são commitados com proveniência
 `sha256` por arquivo, e o CI os recompila a partir do código em cada mudança para provar que são reproduzíveis
 byte a byte. Os bumps de upstream são recompilados e commitados à mão. Veja [`.github/workflows/`](.github/workflows/) e
 [`CONTRIBUTING.md`](CONTRIBUTING.md).

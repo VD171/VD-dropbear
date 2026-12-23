@@ -171,7 +171,7 @@ fortaleza mínima y guarda solo un hash, nunca texto plano.
 El binario del servidor se compila a partir del **upstream [mkj/dropbear](https://github.com/mkj/dropbear)**
 con un conjunto de parches pequeño y auditable (consulta [`patches/`](patches/)): una cadena de
 identidad neutral/configurable, rutas dirigidas por configuración para `authorized_keys` y el archivo
-de contraseñas, y el arreglo `openpty` de Android para PTY interactivas. Los binarios precompilados se
+de contraseñas, y un parche de home de sesión y shell de inicio de sesión. Los binarios precompilados se
 versionan con procedencia `sha256` por archivo, y el CI los reconstruye desde el código fuente en cada cambio para demostrar que son reproducibles byte a byte. Las actualizaciones del upstream se reconstruyen y se versionan a mano. Consulta
 [`.github/workflows/`](.github/workflows/) y [`CONTRIBUTING.md`](CONTRIBUTING.md).
 

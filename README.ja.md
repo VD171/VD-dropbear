@@ -155,7 +155,7 @@ CE を再実装するだけです）。それは偽りの安心感を買うだ�
 
 サーバーバイナリは **upstream [mkj/dropbear](https://github.com/mkj/dropbear)** からビルドされ、
 小さく監査可能なパッチ群が当てられています（[`patches/`](patches/)を参照）: 中立／設定可能なアイデンティティ文字列、
-`authorized_keys` とパスワードファイルの設定駆動のパス、そして対話的 PTY のための Android 向け `openpty` 修正です。
+`authorized_keys` とパスワードファイルの設定駆動のパス、そしてセッションのホームとログインシェルのパッチです。
 ビルド済みのバイナリはファイルごとの `sha256` の来歴とともにコミットされ、CI は変更のたびにそれらをソースから
 再ビルドして、バイト単位で再現可能であることを証明します。upstream の更新は手作業で再ビルドしてコミットします。
 [`.github/workflows/`](.github/workflows/) と [`CONTRIBUTING.md`](CONTRIBUTING.md) を参照してください。

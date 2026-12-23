@@ -50,12 +50,13 @@ och inloggningsuppgifter. Vänligen:
 - En neutral, föga avslöjande versionsbanner så att nätverksskannrar inte kan fingeravtrycka exakt
   server och version.
 - Inloggningsuppgifter på credential-encrypted lagring som standard (dekrypteras först efter att du låst upp).
-- Ingen telemetri, inga egna nätverksanrop, ingen analys. Den körs helt på din enhet.
+- SSH-daemonen gör inga egna nätverksanrop, ingen telemetri, ingen analys. Den valbara inkrementella
+  uppdateraren (VDLU) hämtar sin feed bara när du aktiverar den. I övrigt lämnar ingenting din enhet.
 
 ## Versioner som stöds
 
-Säkerhetsfixar hamnar i den senaste utgåvan. Serverbinären följer upstream Dropbear;
-säkerhetsutgåvor från upstream byggs om och levereras så snart CI:n plockar upp dem.
+Säkerhetsfixar hamnar i den senaste utgåvan. Serverbinären följer upstream Dropbear. En
+säkerhetsutgåva från upstream byggs om och checkas in för hand, och levereras sedan i nästa utgåva.
 
 ## Rapportera en sårbarhet
 

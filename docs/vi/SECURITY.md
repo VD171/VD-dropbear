@@ -52,13 +52,14 @@ thực của máy chủ này. Vui lòng:
   vân tay chính xác máy chủ và phiên bản.
 - Thông tin xác thực nằm trên kho credential-encrypted theo mặc định (chỉ được giải mã sau khi bạn mở
   khóa).
-- Không có telemetry, không có lời gọi mạng của riêng nó, không có phân tích. Nó chạy hoàn toàn trên
-  thiết bị của bạn.
+- Daemon SSH không thực hiện lời gọi mạng nào của riêng nó, không telemetry, không phân tích. Trình cập
+  nhật tăng dần tùy chọn bật (VDLU) chỉ tải feed của nó khi bạn bật. Ngoài ra không có gì rời khỏi thiết
+  bị của bạn.
 
 ## Các phiên bản được hỗ trợ
 
-Các bản sửa bảo mật đến với bản phát hành mới nhất. Tệp nhị phân máy chủ bám theo Dropbear upstream, các
-bản phát hành bảo mật upstream được build lại và phát hành ngay khi CI nhận được chúng.
+Các bản sửa bảo mật đến với bản phát hành mới nhất. Tệp nhị phân máy chủ bám theo Dropbear upstream, một
+bản phát hành bảo mật upstream được dựng lại và commit bằng tay, rồi phát hành trong bản kế tiếp.
 
 ## Báo cáo một lỗ hổng
 

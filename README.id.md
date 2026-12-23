@@ -166,7 +166,7 @@ tidak pernah teks biasa.
 Biner server dibangun dari **upstream [mkj/dropbear](https://github.com/mkj/dropbear)** dengan
 seperangkat patch kecil yang dapat diaudit (lihat [`patches/`](patches/)): string identitas yang
 netral/dapat dikonfigurasi, jalur yang digerakkan konfigurasi untuk `authorized_keys` dan berkas kata
-sandi, serta perbaikan `openpty` Android untuk PTY interaktif. Biner yang sudah dibangun di-commit dengan
+sandi, serta sebuah patch home sesi dan shell login. Biner yang sudah dibangun di-commit dengan
 provenans `sha256` per-berkas, dan CI membangunnya ulang dari sumber pada setiap perubahan untuk
 membuktikan bahwa mereka dapat direproduksi byte demi byte. Peningkatan upstream dibangun ulang dan
 di-commit secara manual. Lihat [`.github/workflows/`](.github/workflows/) dan

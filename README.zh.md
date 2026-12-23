@@ -148,7 +148,7 @@ shell，并且可以：
 
 服务器二进制文件从**上游 [mkj/dropbear](https://github.com/mkj/dropbear)** 构建，带有一小套可审计的
 补丁（见 [`patches/`](patches/)）：一个中性/可配置的身份字符串、为 `authorized_keys` 和密码文件提供的由
-配置驱动的路径，以及用于交互式 PTY 的 Android `openpty` 修复。预构建的二进制文件随附逐文件的 `sha256`
+配置驱动的路径，以及一个会话主目录和登录 shell 补丁。预构建的二进制文件随附逐文件的 `sha256`
 来源信息一同提交，CI 会在每次变更时从源码重新构建它们，以证明它们可逐字节复现。上游版本更新由人工重新
 构建并提交。见 [`.github/workflows/`](.github/workflows/) 和 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
 

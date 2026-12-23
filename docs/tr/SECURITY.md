@@ -50,12 +50,12 @@ güvenliğine eşittir. Lütfen:
 - Ağ tarayıcılarının tam sunucu ve sürümü parmak izleyememesi için nötr, bilgi vermeyen bir sürüm
   banner'ı.
 - Varsayılan olarak credential-encrypted depoda kimlik bilgileri (yalnızca kilidi açtıktan sonra şifresi çözülür).
-- Telemetri yok, kendine ait ağ çağrıları yok, analitik yok. Tamamen cihazınızda çalışır.
+- SSH daemon'u kendine ait hiçbir ağ çağrısı yapmaz, telemetri yok, analitik yok. Opt-in artımlı güncelleyici (VDLU) beslemesini yalnızca siz etkinleştirdiğinizde çeker. Aksi hâlde cihazınızdan hiçbir şey çıkmaz.
 
 ## Desteklenen sürümler
 
-Güvenlik düzeltmeleri en son sürüme iner. Sunucu ikilisi upstream Dropbear'ı izler, upstream güvenlik
-sürümleri, CI onları aldığı anda yeniden derlenir ve gönderilir.
+Güvenlik düzeltmeleri en son sürüme iner. Sunucu ikilisi upstream Dropbear'ı izler. Bir upstream
+güvenlik sürümü elle yeniden derlenip commit edilir, ardından bir sonraki sürümde gönderilir.
 
 ## Bir güvenlik açığını bildirme
 

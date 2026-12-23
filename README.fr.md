@@ -173,8 +173,8 @@ et ne stocke qu'une empreinte, jamais de texte en clair.
 Le binaire du serveur est compilé à partir de l'**upstream
 [mkj/dropbear](https://github.com/mkj/dropbear)** avec un petit jeu de correctifs auditables (voir
 [`patches/`](patches/)) : une chaîne d'identité neutre/configurable, des chemins pilotés par la
-configuration pour `authorized_keys` et le fichier de mots de passe, et le correctif `openpty`
-d'Android pour les PTY interactifs. Les binaires précompilés sont versionnés avec une provenance `sha256` par fichier, et la CI les recompile depuis les sources à chaque changement pour prouver qu'ils sont reproductibles octet par octet. Les montées de version de l'upstream sont recompilées et versionnées à la main. Voir [`.github/workflows/`](.github/workflows/) et
+configuration pour `authorized_keys` et le fichier de mots de passe, et un correctif de home de session
+et de shell de connexion. Les binaires précompilés sont versionnés avec une provenance `sha256` par fichier, et la CI les recompile depuis les sources à chaque changement pour prouver qu'ils sont reproductibles octet par octet. Les montées de version de l'upstream sont recompilées et versionnées à la main. Voir [`.github/workflows/`](.github/workflows/) et
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Mises à jour incrémentielles (VDLU)

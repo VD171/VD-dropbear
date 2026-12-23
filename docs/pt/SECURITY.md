@@ -50,13 +50,15 @@ credenciais deste servidor. Por favor:
 - Um banner de versão neutro e sem informação, para que scanners de rede não consigam identificar o
   servidor e a versão exatos.
 - Credenciais no armazenamento criptografado por credencial por padrão (descriptografadas apenas após você desbloquear).
-- Sem telemetria, sem chamadas de rede próprias, sem analytics. Ele roda inteiramente no seu dispositivo.
+- O daemon SSH não faz chamadas de rede próprias, sem telemetria, sem analytics. O atualizador
+  incremental opcional (VDLU) busca seu feed apenas quando você o habilita. Fora isso, nada sai do seu
+  dispositivo.
 
 ## Versões suportadas
 
 As correções de segurança chegam ao último lançamento. O binário do servidor acompanha o Dropbear
-upstream, os lançamentos de segurança do upstream são recompilados e distribuídos assim que o CI os
-detecta.
+upstream, e um lançamento de segurança do upstream é recompilado e commitado à mão, e então distribuído
+no próximo lançamento.
 
 ## Relatando uma vulnerabilidade
 

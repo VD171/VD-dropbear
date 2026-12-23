@@ -53,8 +53,9 @@ ABIS="arm64-v8a" ./scripts/build.sh
 가지고 있는 bionic libc에 링크됩니다. libtomcrypt는 바이너리 안에 임베드된 채로 남고, 동적인 것은 C 라이
 브러리뿐입니다. [동적, static-PIE 아님](#동적-static-pie-아님)을 참고하세요.
 
-바이너리는 **커밋되지 않습니다**. 태그마다 CI가 빌드하여 릴리스에 첨부합니다. [`.gitignore`](../../.gitignore)를
-참고하세요.
+바이너리는 `module/bin/<abi>/` 아래에 **커밋되어 있으며**, 파일별 sha256 출처가 `module/bin/PROVENANCE.json`에
+있습니다. CI는 태그마다 이를 빌드하지 않습니다. 고정된 NDK로 소스에서 다시 빌드하여 그 출력이 커밋된 바이트와
+바이트 단위로 동일함을 확인하므로, 릴리스는 재현 가능합니다. upstream 업데이트는 손으로 다시 빌드하고 커밋합니다.
 
 ---
 
@@ -166,7 +167,7 @@ PTY는 바로 동작합니다. (exec, SFTP, rsync, 포트 포워딩 같은 비�
 ## 임베드 도구: sftp-server, scp, rsync
 
 `scripts/build-bundles.sh`는 파일 전송 도구들을 동적 바이너리로 `module/bin/<abi>/`에 교차 컴파일합니다.
-CI는 `build.sh` 직후에 이를 실행합니다.
+CI는 `build.sh` 직후에 이를 다시 빌드하여 커밋된 바이너리가 재현 가능함을 증명합니다.
 
 - **rsync**(임베드된 popt + zlib 포함)는 그 configure에 bionic에 `lutimes`가 없다고 알려주면
   (`ac_cv_func_lutimes=no`) 깔끔하게 컴파일됩니다.

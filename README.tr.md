@@ -170,7 +170,7 @@ saklar, asla düz metin değil.
 Sunucu ikili dosyası, **üst kaynak [mkj/dropbear](https://github.com/mkj/dropbear)**'den
 küçük ve denetlenebilir bir yama kümesiyle derlenir (bkz. [`patches/`](patches/)): nötr/yapılandırılabilir
 bir kimlik dizesi, `authorized_keys` ve parola dosyası için yapılandırmadan okunan yollar ve
-etkileşimli PTY'ler için Android `openpty` düzeltmesi. Önceden derlenmiş ikili dosyalar, dosya başına
+oturumun ev dizini ile oturum açma kabuğu için bir yama. Önceden derlenmiş ikili dosyalar, dosya başına
 `sha256` kaynak bilgisiyle depoya işlenir ve CI, bunları her değişiklikte kaynaktan yeniden derleyerek
 baytı baytına yeniden üretilebilir olduklarını kanıtlar. Üst kaynak güncellemeleri elle yeniden derlenip
 depoya işlenir. Bkz. [`.github/workflows/`](.github/workflows/) ve

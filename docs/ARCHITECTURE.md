@@ -45,7 +45,8 @@ specific is runtime config or a secret.
   and detaches the daemon into its own session, so the manager does not hang.
 - `module/common/vddb-webui.sh` + `module/webroot/index.html`: the WebUI backend and page.
 - `patches/`: small, auditable patches applied to upstream Dropbear at build time.
-- `scripts/build.sh`, `scripts/build-bundles.sh`, `.github/workflows/release.yml`: the build.
+- `scripts/build.sh`, `scripts/build-bundles.sh`: the build. `.github/workflows/release.yml`: a manual
+  dispatch that zips the committed tree and publishes the release.
 
 ## Daemon lifecycle (single instance)
 
@@ -82,7 +83,9 @@ The SSH server stays upstream Dropbear, our changes are a few reviewable patches
 - a neutral, runtime-configurable identity banner;
 - `authorized_keys` read from an environment-set path (so keys live in the secret store);
 - password auth against a PBKDF2 hash file instead of the system `crypt()`/shadow, which Android
-  lacks (see [BUILDING.md](BUILDING.md)).
+  lacks (see [BUILDING.md](BUILDING.md));
+- a session home and login-shell patch so `HOME_DIR` and `LOGIN_SHELL` take effect (bionic has no
+  `/etc/passwd`, so without it root's home and shell were fixed).
 
 ## The WebUI
 

@@ -53,8 +53,11 @@ cross-kompiliert dann `vddropbear` und `dropbearkey` nach `module/bin/<abi>/`. D
 24`), gegen die bionic-libc gelinkt, die jedes Android-Gerät bereits hat. libtomcrypt bleibt im Binary
 eingebettet, nur die C-Bibliothek ist dynamisch. Siehe [Dynamisch, nicht static-PIE](#dynamisch-nicht-static-pie).
 
-Die Binaries werden **nicht committet**, sie werden von der CI bei jedem Tag gebaut und an das Release
-angehängt. Siehe [`.gitignore`](../../.gitignore).
+Die Binaries **werden committet** unter `module/bin/<abi>/`, mit `sha256`-Provenienz pro Datei in
+`module/bin/PROVENANCE.json`. Die CI baut sie nicht bei jedem Tag. Sie baut sie mit einem fixierten NDK
+aus dem Quellcode neu und stellt sicher, dass die Ausgabe Byte für Byte identisch mit den committeten
+Bytes ist, sodass das Release reproduzierbar ist. Upstream-Aktualisierungen werden von Hand neu gebaut
+und committet.
 
 ---
 
@@ -175,7 +178,8 @@ Port-Forwarding hängt ohnehin nicht davon ab.)
 ## Eingebettete Tools: sftp-server, scp, rsync
 
 `scripts/build-bundles.sh` cross-kompiliert die Dateiübertragungs-Tools als dynamische Binaries nach
-`module/bin/<abi>/`. Die CI führt es direkt nach `build.sh` aus.
+`module/bin/<abi>/`. Die CI baut es direkt nach `build.sh` neu, um zu beweisen, dass die committeten Binaries
+reproduzierbar sind.
 
 - **rsync** (mit eingebettetem popt + zlib) kompiliert sauber, sobald du seinem configure sagst, dass
   bionic kein `lutimes` hat (`ac_cv_func_lutimes=no`).

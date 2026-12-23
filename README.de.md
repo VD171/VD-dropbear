@@ -175,7 +175,7 @@ einen Hash, nie Klartext.
 Die Server-Binärdatei wird aus dem **Upstream [mkj/dropbear](https://github.com/mkj/dropbear)**
 gebaut, mit einem kleinen, prüfbaren Patch-Satz (siehe [`patches/`](patches/)): einer
 neutralen/konfigurierbaren Identitätszeichenfolge, konfigurationsgesteuerten Pfaden für
-`authorized_keys` und die Passwortdatei sowie dem Android-`openpty`-Fix für interaktive PTYs. Die
+`authorized_keys` und die Passwortdatei sowie einem Sitzungs-Home- und Login-Shell-Patch. Die
 vorgebauten Binärdateien werden mit `sha256`-Provenienz pro Datei committet, und die CI baut sie bei jeder Änderung aus dem Quellcode neu, um zu beweisen, dass sie Byte für Byte reproduzierbar sind. Upstream-Aktualisierungen werden von Hand neu gebaut und committet. Siehe
 [`.github/workflows/`](.github/workflows/) und [`CONTRIBUTING.md`](CONTRIBUTING.md).
 

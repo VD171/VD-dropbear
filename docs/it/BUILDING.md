@@ -53,8 +53,10 @@ riporta `dynamically linked, interpreter /system/bin/linker64 … for Android 24
 bionic che ogni dispositivo Android ha già. libtomcrypt resta incorporato nel binario, solo la libreria
 C è dinamica. Vedi [Dinamico, non static-PIE](#dinamico-non-static-pie).
 
-I binari **non vengono committati**, li compila la CI a ogni tag e vengono allegati alla release. Vedi
-[`.gitignore`](../../.gitignore).
+I binari **vengono committati** sotto `module/bin/<abi>/` con provenienza `sha256` per file in
+`module/bin/PROVENANCE.json`. La CI non li compila a ogni tag. Li ricompila dai sorgenti con un NDK
+fissato e verifica che l'output sia identico byte per byte ai byte committati, così la release è
+riproducibile. Gli aggiornamenti di upstream vengono ricompilati e committati a mano.
 
 ---
 
@@ -173,7 +175,8 @@ port-forwarding comunque non ne dipende.)
 ## Strumenti incorporati: sftp-server, scp, rsync
 
 `scripts/build-bundles.sh` cross-compila gli strumenti di trasferimento file come binari dinamici in
-`module/bin/<abi>/`. La CI lo esegue subito dopo `build.sh`.
+`module/bin/<abi>/`. La CI lo riesegue subito dopo `build.sh` per dimostrare che i binari committati
+sono riproducibili.
 
 - **rsync** (con popt + zlib incorporati) compila pulito non appena dici al suo configure che bionic non
   ha `lutimes` (`ac_cv_func_lutimes=no`).

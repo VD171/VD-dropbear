@@ -53,8 +53,10 @@ ELF **dinâmico** (`file` relata `dynamically linked, interpreter /system/bin/li
 24`), ligado contra a libc bionic que todo dispositivo Android já tem. O libtomcrypt fica embutido
 dentro do binário, só a biblioteca C é dinâmica. Veja [Dinâmico, não static-PIE](#dinâmico-não-static-pie).
 
-Os binários **não são commitados**, são compilados pela CI a cada tag e anexados à release.
-Veja [`.gitignore`](../../.gitignore).
+Os binários **são commitados** em `module/bin/<abi>/` com proveniência `sha256` por arquivo em
+`module/bin/PROVENANCE.json`. A CI não os compila a cada tag. Ela os recompila a partir do código com um
+NDK fixado e garante que a saída é idêntica byte a byte aos bytes commitados, de modo que a release é
+reproduzível. Os bumps de upstream são recompilados e commitados à mão.
 
 ---
 
@@ -174,7 +176,8 @@ encaminhamento de portas não dependem dele de qualquer forma.)
 ## Ferramentas embutidas: sftp-server, scp, rsync
 
 O `scripts/build-bundles.sh` faz a compilação cruzada das ferramentas de transferência de arquivos
-como binários dinâmicos em `module/bin/<abi>/`. A CI o roda logo depois do `build.sh`.
+como binários dinâmicos em `module/bin/<abi>/`. A CI o recompila logo depois do `build.sh` para provar
+que os binários commitados são reproduzíveis.
 
 - **rsync** (com popt + zlib embutidos) compila limpo assim que você diz ao configure dele que a
   bionic não tem `lutimes` (`ac_cv_func_lutimes=no`).

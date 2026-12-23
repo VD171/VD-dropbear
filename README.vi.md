@@ -166,7 +166,7 @@ không bao giờ lưu văn bản thuần.
 Tệp nhị phân của máy chủ được build từ **upstream [mkj/dropbear](https://github.com/mkj/dropbear)**
 với một bộ patch nhỏ, có thể kiểm tra được (xem [`patches/`](patches/)): một chuỗi định danh
 trung lập/có thể cấu hình, các đường dẫn do cấu hình điều khiển cho `authorized_keys` và tệp mật khẩu,
-cùng bản sửa `openpty` của Android cho các PTY tương tác. Các tệp nhị phân dựng sẵn được commit kèm
+cùng một bản vá home phiên và login shell. Các tệp nhị phân dựng sẵn được commit kèm
 thông tin nguồn gốc `sha256` theo từng tệp, và CI dựng lại chúng từ mã nguồn ở mỗi thay đổi để chứng
 minh chúng có thể tái tạo nguyên vẹn từng byte. Các bản nâng upstream được dựng lại và commit thủ công.
 Xem [`.github/workflows/`](.github/workflows/) và

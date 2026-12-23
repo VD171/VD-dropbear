@@ -160,8 +160,8 @@ set a password, the WebUI enforces a minimum strength and stores only a hash, ne
 
 The server binary is built from **upstream [mkj/dropbear](https://github.com/mkj/dropbear)** with
 a small, auditable patch set (see [`patches/`](patches/)): a neutral/configurable identity string,
-config-driven paths for `authorized_keys` and the password file, and the Android `openpty` fix for
-interactive PTYs. The prebuilt binaries are committed with per-file `sha256` provenance, and CI
+config-driven paths for `authorized_keys` and the password file, and a session home and login-shell
+patch. The prebuilt binaries are committed with per-file `sha256` provenance, and CI
 rebuilds them from source on every change to prove they are byte-for-byte reproducible. Upstream
 bumps are rebuilt and committed by hand. See [`.github/workflows/`](.github/workflows/) and
 [`CONTRIBUTING.md`](CONTRIBUTING.md).

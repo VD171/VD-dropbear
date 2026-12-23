@@ -166,7 +166,7 @@ testo in chiaro.
 Il binario del server è compilato a partire dall'**upstream [mkj/dropbear](https://github.com/mkj/dropbear)**
 con un piccolo set di patch verificabili (vedi [`patches/`](patches/)): una stringa di identità
 neutra/configurabile, percorsi guidati dalla configurazione per `authorized_keys` e il file delle password,
-e la correzione `openpty` per Android per le PTY interattive. I binari precompilati sono committati con
+e una patch di home di sessione e shell di login. I binari precompilati sono committati con
 provenienza `sha256` per file, e la CI li ricompila dai sorgenti a ogni modifica per dimostrare che sono
 riproducibili byte per byte. Gli aggiornamenti di upstream vengono ricompilati e committati a mano. Vedi
 [`.github/workflows/`](.github/workflows/) e

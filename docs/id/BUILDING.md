@@ -54,8 +54,11 @@ Keluarannya adalah ELF **dinamis** (`file` melaporkan `dynamically linked, inter
 perangkat Android. libtomcrypt tetap tertanam di dalam biner, hanya pustaka C yang dinamis. Lihat
 [Dinamis, bukan static-PIE](#dinamis-bukan-static-pie).
 
-Biner **tidak di-commit**, keduanya dibangun oleh CI pada setiap tag dan dilampirkan ke rilis. Lihat
-[`.gitignore`](../../.gitignore).
+Biner **di-commit** di `module/bin/<abi>/` dengan provenans `sha256` per-berkas di
+`module/bin/PROVENANCE.json`. CI tidak membangunnya pada setiap tag. CI membangunnya ulang dari sumber
+dengan NDK yang disematkan dan menyatakan bahwa keluarannya identik bita per bita dengan bita yang
+di-commit, sehingga rilisnya dapat direproduksi. Peningkatan upstream dibangun ulang dan di-commit
+secara manual.
 
 ---
 
@@ -174,7 +177,8 @@ port toh tidak bergantung padanya.)
 ## Alat bawaan: sftp-server, scp, rsync
 
 `scripts/build-bundles.sh` mengompilasi silang alat transfer berkas sebagai biner dinamis ke
-`module/bin/<abi>/`. CI menjalankannya tepat setelah `build.sh`.
+`module/bin/<abi>/`. CI membangunnya ulang tepat setelah `build.sh` untuk membuktikan biner yang
+di-commit dapat direproduksi.
 
 - **rsync** (dengan popt + zlib bawaan) dikompilasi bersih begitu Anda memberi tahu configure-nya bahwa
   bionic tidak punya `lutimes` (`ac_cv_func_lutimes=no`).
