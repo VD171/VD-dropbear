@@ -144,7 +144,7 @@ llvm-nm build/dropbear-*/libtomcrypt/src/mac/hmac/hmac_memory.o
   बाइनरी है, जो हर स्थापित Android dropbear के भेजे जाने का तरीका भी है।
 - एक **स्टैटिक, non-PIE** बिल्ड शुरू ही नहीं होता: bionic इसे
   `executable's TLS segment is underaligned … needs to be at least 64 for ARM64 Bionic` के साथ अस्वीकार करता है।
-- तो बिल्ड **डायनामिक** है (`STATIC=1` के बिना `make`; `-pie`), केवल bionic libc से लिंक करते हुए, जो हर
+- तो बिल्ड **डायनामिक** है (`STATIC=1` के बिना `make`, `-pie`), केवल bionic libc से लिंक करते हुए, जो हर
   डिवाइस पर मौजूद है। libtomcrypt अब भी बाइनरी में स्थैतिक रूप से एम्बेडेड है, इसलिए भेजने के लिए कोई अतिरिक्त
   लाइब्रेरी नहीं है।
 

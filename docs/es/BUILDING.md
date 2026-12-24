@@ -150,7 +150,7 @@ estáticos. Esto importa, y se aprendió por las malas, **en un dispositivo real
   de Android consolidado.
 - Una compilación **estática, no-PIE** ni siquiera arranca: bionic la rechaza con
   `executable's TLS segment is underaligned … needs to be at least 64 for ARM64 Bionic`.
-- Así que la compilación es **dinámica** (`make` sin `STATIC=1`; `-pie`), enlazando solo la libc bionic,
+- Así que la compilación es **dinámica** (`make` sin `STATIC=1`, `-pie`), enlazando solo la libc bionic,
   presente en todo dispositivo. libtomcrypt sigue incrustado estáticamente en el binario, así que no hay
   biblioteca extra que entregar.
 

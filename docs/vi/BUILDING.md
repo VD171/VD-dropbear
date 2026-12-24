@@ -145,7 +145,7 @@ Các tệp nhị phân là **động** (liên kết với bionic hệ thống qu
   phối.
 - Một bản build **tĩnh, non-PIE** thậm chí không khởi động: bionic từ chối nó với
   `executable's TLS segment is underaligned … needs to be at least 64 for ARM64 Bionic`.
-- Vậy nên bản build là **động** (`make` không có `STATIC=1`; `-pie`), chỉ liên kết libc bionic, hiện diện
+- Vậy nên bản build là **động** (`make` không có `STATIC=1`, `-pie`), chỉ liên kết libc bionic, hiện diện
   trên mọi thiết bị. libtomcrypt vẫn được nhúng tĩnh vào tệp nhị phân, nên không có thư viện phụ nào để
   phân phối.
 

@@ -151,7 +151,7 @@ estáticos. Isso importa, e foi aprendido do jeito difícil, **num aparelho real
   entregue.
 - Uma compilação **estática, não-PIE** nem inicia: a bionic a rejeita com
   `executable's TLS segment is underaligned … needs to be at least 64 for ARM64 Bionic`.
-- Então a compilação é **dinâmica** (`make` sem `STATIC=1`; `-pie`), ligando só a libc bionic,
+- Então a compilação é **dinâmica** (`make` sem `STATIC=1`, `-pie`), ligando só a libc bionic,
   presente em todo aparelho. O libtomcrypt ainda fica embutido estaticamente no binário, então não há
   biblioteca extra para entregar.
 

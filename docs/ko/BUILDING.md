@@ -143,7 +143,7 @@ llvm-nm build/dropbear-*/libtomcrypt/src/mac/hmac/hmac_memory.o
   Android용 dropbear가 배포되는 방식이기도 합니다.
 - **정적, 비 PIE** 빌드는 시작조차 못 합니다. bionic이
   `executable's TLS segment is underaligned … needs to be at least 64 for ARM64 Bionic`로 거부합니다.
-- 그래서 빌드는 **동적**입니다(`STATIC=1` 없는 `make`; `-pie`). 모든 기기에 존재하는 bionic libc만 링크합니다.
+- 그래서 빌드는 **동적**입니다(`STATIC=1` 없는 `make`, `-pie`). 모든 기기에 존재하는 bionic libc만 링크합니다.
   libtomcrypt는 여전히 바이너리에 정적으로 임베드되므로 배포할 추가 라이브러리가 없습니다.
 
 테스트를 위한 교훈: **`qemu-aarch64`(qemu-user)는 여기서 유효한 스모크 테스트가 아닙니다**(이것 역시 이

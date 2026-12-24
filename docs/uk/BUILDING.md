@@ -146,7 +146,7 @@ PBKDF2-HMAC-SHA256 напряму (RFC 2898, один 32-байтовий вих
   dropbear для Android.
 - Збірка **статична, non-PIE** навіть не запускається: bionic відхиляє її з
   `executable's TLS segment is underaligned … needs to be at least 64 for ARM64 Bionic`.
-- Тож збірка **динамічна** (`make` без `STATIC=1`; `-pie`), лінкуючи лише libc bionic, присутню на
+- Тож збірка **динамічна** (`make` без `STATIC=1`, `-pie`), лінкуючи лише libc bionic, присутню на
   кожному пристрої. libtomcrypt досі статично вбудований у бінарник, тож немає жодної додаткової
   бібліотеки для постачання.
 

@@ -150,7 +150,7 @@ Questo conta, ed è stato imparato nel modo duro, **su un dispositivo reale**, n
   distribuito ogni dropbear Android consolidato.
 - Una build **statica, non-PIE** non parte nemmeno: bionic la rifiuta con
   `executable's TLS segment is underaligned … needs to be at least 64 for ARM64 Bionic`.
-- Quindi la build è **dinamica** (`make` senza `STATIC=1`; `-pie`), collegando solo la libc bionic,
+- Quindi la build è **dinamica** (`make` senza `STATIC=1`, `-pie`), collegando solo la libc bionic,
   presente su ogni dispositivo. libtomcrypt resta incorporato staticamente nel binario, quindi non c'è
   alcuna libreria extra da distribuire.
 

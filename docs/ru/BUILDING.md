@@ -147,7 +147,7 @@ hLen` для SHA-256). Мы объявляем `hmac_memory` сами (та же
   dropbear для Android.
 - Сборка **статическая, non-PIE** даже не запускается: bionic отклоняет её с
   `executable's TLS segment is underaligned … needs to be at least 64 for ARM64 Bionic`.
-- Поэтому сборка **динамическая** (`make` без `STATIC=1`; `-pie`), линкующая только libc bionic,
+- Поэтому сборка **динамическая** (`make` без `STATIC=1`, `-pie`), линкующая только libc bionic,
   присутствующую на каждом устройстве. libtomcrypt по-прежнему статически встроен в бинарник, так что нет
   никакой дополнительной библиотеки для поставки.
 

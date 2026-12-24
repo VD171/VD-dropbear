@@ -148,7 +148,7 @@ PBKDF2-HMAC-SHA256 を直接実装します（RFC 2898。SHA-256 では `dkLen =
   は定着したすべての Android 版 dropbear の配布形態でもあります。
 - **静的・非 PIE** ビルドは起動すらしません。bionic が
   `executable's TLS segment is underaligned … needs to be at least 64 for ARM64 Bionic` で拒否します。
-- したがってビルドは **動的** です（`STATIC=1` なしの `make`; `-pie`）。あらゆる端末に存在する bionic
+- したがってビルドは **動的** です（`STATIC=1` なしの `make`, `-pie`）。あらゆる端末に存在する bionic
   libc だけをリンクします。libtomcrypt は今も静的にバイナリへ埋め込まれるので、配布する追加ライブラリは
   ありません。
 

@@ -147,7 +147,7 @@ spelar roll, och det lärdes på det hårda sättet, **på en riktig enhet**, in
   levereras.
 - Ett **statiskt, non-PIE**-bygge startar inte ens: bionic avvisar det med
   `executable's TLS segment is underaligned … needs to be at least 64 for ARM64 Bionic`.
-- Så bygget är **dynamiskt** (`make` utan `STATIC=1`; `-pie`), och länkar bara bionic-libc, som finns på
+- Så bygget är **dynamiskt** (`make` utan `STATIC=1`, `-pie`), och länkar bara bionic-libc, som finns på
   varje enhet. libtomcrypt är fortfarande statiskt inbäddat i binären, så det finns inget extra
   bibliotek att leverera.
 
