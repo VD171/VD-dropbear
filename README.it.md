@@ -176,9 +176,10 @@ riproducibili byte per byte. Gli aggiornamenti di upstream vengono ricompilati e
 
 VD Dropbear include il motore **[VDLiveUpdate](https://github.com/VD171/VDLiveUpdate) (VDLU)** (incorporato in `vdlu/`): il modulo si aggiorna da solo scaricando soltanto i file cambiati (blob indirizzati per contenuto + un `manifest.json` firmato), invece di riscaricare l'intero `.zip`. Profilo **Hardened**: la firma ed25519 è obbligatoria e i downgrade sono bloccati, il `.zip` completo resta valido come fallback.
 
-- **Solo LIVE** (senza riavvio): gli aggiornamenti si applicano al boot successivo tramite `service.sh` (`setsid`, in background, senza mai bloccare il boot), un no-op quando nessun feed è raggiungibile.
+- **Attivo per impostazione predefinita:** controlla il feed firmato e installa ciò che è cambiato al boot (in background, senza mai bloccarlo) e quando apri la WebUI. Entrambi gli interruttori sono nella scheda **Aggiornamenti**.
+- **LIVE** (senza riavvio): i file vengono sostituiti sul posto. Un no-op quando nessun feed è raggiungibile.
 - **Stato** in `/data/adb/<module>/vdlu/`, fuori dal modulo, così sopravvive a un reflash.
-- **WebUI:** un pannello **Updates** con un toast di avanzamento e annulla, l'aggiornamento automatico è opt-in.
+- **WebUI:** un pannello **Aggiornamenti** con un toast di avanzamento e annulla, un criterio di rete e una modalità silenziosa.
 
 ## Documentazione
 

@@ -180,9 +180,10 @@ depoya işlenir. Bkz. [`.github/workflows/`](.github/workflows/) ve
 
 VD Dropbear, **[VDLiveUpdate](https://github.com/VD171/VDLiveUpdate) (VDLU)** motorunu içerir (`vdlu/` içine gömülü): modül yalnızca değişen dosyaları çekerek kendini günceller (içerik adresli bloblar + imzalı bir `manifest.json`), tüm `.zip` dosyasını yeniden indirmek yerine. **Hardened** profili: ed25519 imzası zorunludur ve sürüm düşürmeler engellenir, tam `.zip` yedek olarak geçerli kalır.
 
-- **Yalnızca LIVE** (yeniden başlatma yok): güncellemeler sonraki önyüklemede `service.sh` üzerinden uygulanır (`setsid`, arka planda, önyüklemeyi asla takmaz), erişilebilir bir besleme yoksa bir no-op.
+- **Varsayılan olarak açık:** önyüklemede (arka planda, önyüklemeyi asla takmadan) ve WebUI'yi açtığınızda imzalı beslemeyi denetler ve değişenleri kurar. Her iki anahtar da **Güncellemeler** sekmesindedir.
+- **LIVE** (yeniden başlatma yok): dosyalar yerinde değiştirilir. Erişilebilir bir besleme yoksa bir no-op.
 - **Durum** `/data/adb/<module>/vdlu/` içinde, modülün dışında, böylece bir reflash'ı atlatır.
-- **WebUI:** ilerleme toast'ı ve iptali olan bir **Updates** paneli, otomatik güncelleme opt-in'dir.
+- **WebUI:** ilerleme toast'ı, iptali, ağ politikası ve sessiz modu olan bir **Güncellemeler** paneli.
 
 ## Belgeler
 

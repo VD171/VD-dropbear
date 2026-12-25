@@ -171,9 +171,10 @@ relace a přihlašovacího shellu. Předsestavené binárky jsou uloženy v repo
 
 VD Dropbear dodává engine **[VDLiveUpdate](https://github.com/VD171/VDLiveUpdate) (VDLU)** (vestavěný v `vdlu/`): modul se aktualizuje sám tím, že stahuje jen změněné soubory (obsahově adresované bloby + podepsaný `manifest.json`), místo opětovného stažení celého `.zip`. Profil **Hardened**: podpis ed25519 je povinný a downgrady jsou blokovány, úplný `.zip` zůstává platný jako záloha.
 
-- **Pouze LIVE** (bez restartu): aktualizace se použijí při příštím startu přes `service.sh` (`setsid`, na pozadí, nikdy neblokuje start), no-op, když není dostupný žádný kanál.
+- **Ve výchozím stavu zapnuto:** engine kontroluje podepsaný kanál a instaluje to, co se změnilo, při startu (na pozadí, nikdy jej neblokuje) a při otevření WebUI. Oba přepínače jsou na kartě **Aktualizace**.
+- **LIVE** (bez restartu): soubory se nahrazují na místě. No-op, když není dostupný žádný kanál.
 - **Stav** v `/data/adb/<module>/vdlu/`, mimo modul, takže přežije reflash.
-- **WebUI:** panel **Updates** s toastem průběhu a zrušením, automatická aktualizace je opt-in.
+- **WebUI:** panel **Aktualizace** s toastem průběhu a zrušením, síťovou politikou a tichým režimem.
 
 ## Dokumentace
 

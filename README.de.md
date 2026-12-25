@@ -183,9 +183,10 @@ vorgebauten Binärdateien werden mit `sha256`-Provenienz pro Datei committet, un
 
 VD Dropbear liefert die **[VDLiveUpdate](https://github.com/VD171/VDLiveUpdate) (VDLU)**-Engine mit (eingebettet in `vdlu/`): das Modul aktualisiert sich selbst, indem es nur die geänderten Dateien lädt (inhaltsadressierte Blobs + eine signierte `manifest.json`), statt das ganze `.zip` erneut herunterzuladen. **Hardened**-Profil: die ed25519-Signatur ist verpflichtend und Downgrades werden blockiert, das vollständige `.zip` bleibt als Fallback gültig.
 
-- **Nur LIVE** (kein Reboot): Updates werden beim nächsten Boot über `service.sh` angewendet (`setsid`, im Hintergrund, blockiert niemals den Boot), ein No-op, wenn kein Feed erreichbar ist.
+- **Standardmäßig aktiv:** Die Engine prüft den signierten Feed und installiert das Geänderte beim Booten (im Hintergrund, ohne den Boot je zu blockieren) und wenn du die WebUI öffnest. Beide Schalter findest du im Tab **Aktualisierungen**.
+- **LIVE** (kein Reboot): Dateien werden direkt ersetzt. Ein No-op, wenn kein Feed erreichbar ist.
 - **Status** in `/data/adb/<module>/vdlu/`, außerhalb des Moduls, sodass er einen Reflash übersteht.
-- **WebUI:** ein **Updates**-Panel mit Fortschritts-Toast und Abbrechen, Auto-Update ist opt-in.
+- **WebUI:** ein Panel **Aktualisierungen** mit Fortschritts-Toast und Abbrechen, einer Netzwerkrichtlinie und einem stillen Modus.
 
 ## Dokumentation
 

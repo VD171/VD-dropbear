@@ -176,9 +176,10 @@ di-commit secara manual. Lihat [`.github/workflows/`](.github/workflows/) dan
 
 VD Dropbear menyertakan mesin **[VDLiveUpdate](https://github.com/VD171/VDLiveUpdate) (VDLU)** (tertanam di `vdlu/`): modul memperbarui dirinya sendiri dengan hanya mengambil berkas yang berubah (blob beralamat konten + `manifest.json` bertanda tangan), alih-alih mengunduh ulang seluruh `.zip`. Profil **Hardened**: tanda tangan ed25519 wajib dan downgrade diblokir, `.zip` penuh tetap valid sebagai cadangan.
 
-- **Hanya LIVE** (tanpa reboot): pembaruan diterapkan pada boot berikutnya melalui `service.sh` (`setsid`, berjalan di latar, tidak pernah menghambat boot), no-op bila tidak ada feed yang terjangkau.
+- **Aktif secara bawaan:** mesin ini memeriksa feed yang ditandatangani dan memasang yang berubah, saat boot (di latar, tidak pernah menghambatnya) dan saat Anda membuka WebUI. Kedua sakelarnya ada di tab **Pembaruan**.
+- **LIVE** (tanpa reboot): berkas diganti di tempat. No-op bila tidak ada feed yang terjangkau.
 - **Status** di `/data/adb/<module>/vdlu/`, di luar modul, sehingga bertahan dari reflash.
-- **WebUI:** panel **Updates** dengan toast kemajuan dan batal, pembaruan otomatis bersifat opt-in.
+- **WebUI:** panel **Pembaruan** dengan toast kemajuan dan batal, kebijakan jaringan, dan mode senyap.
 
 ## Dokumentasi
 

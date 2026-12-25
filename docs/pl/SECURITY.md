@@ -32,9 +32,8 @@
 
 ## Jedna rzecz, którą trzeba zrozumieć
 
-VD Dropbear uruchamia serwer SSH, a **każde połączenie, które pomyślnie się uwierzytelni, otrzymuje
-powłokę roota**. Bezpieczeństwo Twojego urządzenia jest więc równe bezpieczeństwu konfiguracji i
-poświadczeń tego serwera. Prosimy:
+VD Dropbear uruchamia serwer SSH, a **logowanie domyślnie daje powłokę roota**. Bezpieczeństwo Twojego
+urządzenia jest więc równe bezpieczeństwu konfiguracji i poświadczeń tego serwera. Prosimy:
 
 - **Preferuj klucze publiczne zamiast haseł.** Logowanie hasłem jest domyślnie wyłączone.
 - Jeśli musisz użyć hasła, użyj silnego. WebUI wymusza minimum i przechowuje wyłącznie hash.
@@ -50,7 +49,7 @@ poświadczeń tego serwera. Prosimy:
 - Neutralny, nic nie mówiący banner wersji, aby skanery sieciowe nie mogły rozpoznać dokładnego serwera
   i wersji.
 - Poświadczenia domyślnie w magazynie szyfrowanym poświadczeniami (odszyfrowywane dopiero po odblokowaniu).
-- Demon SSH nie wykonuje żadnych własnych połączeń sieciowych, bez telemetrii, bez analityki. Opcjonalny (opt-in) przyrostowy mechanizm aktualizacji (VDLU) pobiera swój kanał tylko wtedy, gdy go włączysz. Poza tym nic nie opuszcza Twojego urządzenia.
+- Demon SSH nie wykonuje żadnych własnych połączeń sieciowych, bez telemetrii, bez analityki. Przyrostowy mechanizm aktualizacji (VDLU) jest **domyślnie włączony**: przy rozruchu i przy otwarciu WebUI pobiera swój podpisany kanał z GitHub Pages i instaluje to, co się zmieniło. Aby to wyłączyć, wyłącz oba przełączniki na karcie **Aktualizacje**.
 
 ## Wspierane wersje
 

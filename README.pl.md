@@ -172,9 +172,10 @@ commitowane ręcznie. Zobacz
 
 VD Dropbear dostarcza silnik **[VDLiveUpdate](https://github.com/VD171/VDLiveUpdate) (VDLU)** (wbudowany w `vdlu/`): moduł aktualizuje się sam, pobierając tylko zmienione pliki (bloby adresowane treścią + podpisany `manifest.json`), zamiast pobierać ponownie cały `.zip`. Profil **Hardened**: podpis ed25519 jest obowiązkowy, a downgrade'y są blokowane, pełny `.zip` pozostaje ważny jako rozwiązanie zapasowe.
 
-- **Tylko LIVE** (bez restartu): aktualizacje stosują się przy następnym rozruchu przez `service.sh` (`setsid`, w tle, nigdy nie blokując rozruchu), no-op, gdy żaden kanał nie jest osiągalny.
+- **Domyślnie włączone:** silnik sprawdza podpisany kanał i instaluje to, co się zmieniło, przy rozruchu (w tle, nigdy go nie blokując) oraz przy otwarciu WebUI. Oba przełączniki są na karcie **Aktualizacje**.
+- **LIVE** (bez restartu): pliki są podmieniane na miejscu. No-op, gdy żaden kanał nie jest osiągalny.
 - **Stan** w `/data/adb/<module>/vdlu/`, poza modułem, więc przetrwa reflash.
-- **WebUI:** panel **Updates** z powiadomieniem o postępie i anulowaniem, automatyczna aktualizacja jest opcjonalna (opt-in).
+- **WebUI:** panel **Aktualizacje** z powiadomieniem o postępie i anulowaniem, polityką sieci i trybem cichym.
 
 ## Dokumentacja
 

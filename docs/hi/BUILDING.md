@@ -51,7 +51,7 @@ ABIS="arm64-v8a" ./scripts/build.sh
 है, फिर `vddropbear` और `dropbearkey` को `module/bin/<abi>/` में क्रॉस-कंपाइल करता है। आउटपुट एक **डायनामिक**
 ELF है (`file` बताता है `dynamically linked, interpreter /system/bin/linker64 … for Android 24`), जो उस
 bionic libc से लिंक है जो हर Android डिवाइस में पहले से है। libtomcrypt बाइनरी के अंदर एम्बेडेड रहता है, केवल C
-लाइब्रेरी डायनामिक है। देखें [डायनामिक, static-PIE नहीं](#डयनमक-static-pie-नह)।
+लाइब्रेरी डायनामिक है। देखें [डायनामिक, static-PIE नहीं](#डायनामिक-static-pie-नहीं)।
 
 बाइनरी **कमिट की जाती हैं**, `module/bin/<abi>/` के अंतर्गत, और प्रति-फ़ाइल sha256 प्रोवेनेंस
 `module/bin/PROVENANCE.json` में रहती है। CI उन्हें हर टैग पर नहीं बनाता। वह उन्हें एक पिन किए गए NDK के

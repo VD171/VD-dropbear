@@ -32,8 +32,7 @@
 
 ## A única coisa a entender
 
-O VD Dropbear inicia um servidor SSH, e **toda conexão que se autentica com sucesso recebe um shell
-root**. A segurança do seu dispositivo, portanto, é igual à segurança da configuração e das
+O VD Dropbear inicia um servidor SSH, e **um login resulta, por padrão, em um shell root**. A segurança do seu dispositivo, portanto, é igual à segurança da configuração e das
 credenciais deste servidor. Por favor:
 
 - **Prefira chaves públicas a senhas.** O login por senha é desativado por padrão.
@@ -51,8 +50,8 @@ credenciais deste servidor. Por favor:
   servidor e a versão exatos.
 - Credenciais no armazenamento criptografado por credencial por padrão (descriptografadas apenas após você desbloquear).
 - O daemon SSH não faz chamadas de rede próprias, sem telemetria, sem analytics. O atualizador
-  incremental opcional (VDLU) busca seu feed apenas quando você o habilita. Fora isso, nada sai do seu
-  dispositivo.
+  incremental (VDLU) vem **ligado por padrão**: no boot e quando a WebUI é aberta, ele baixa seu feed assinado do
+  GitHub Pages e instala o que mudou. Desligue os dois interruptores na aba **Atualizações** para impedir isso.
 
 ## Versões suportadas
 

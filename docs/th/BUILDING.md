@@ -51,7 +51,7 @@ ABIS="arm64-v8a" ./scripts/build.sh
 คอมไพล์ข้าม `vddropbear` และ `dropbearkey` ไปยัง `module/bin/<abi>/` เอาต์พุตเป็น ELF แบบ **ไดนามิก**
 (`file` รายงานว่า `dynamically linked, interpreter /system/bin/linker64 … for Android 24`) ซึ่งลิงก์กับ
 bionic libc ที่ทุกอุปกรณ์ Android มีอยู่แล้ว libtomcrypt ยังคงฝังอยู่ภายในไบนารี มีเพียงไลบรารี C เท่านั้น
-ที่เป็นไดนามิก ดู [ไดนามิก ไม่ใช่ static-PIE](#ไดนามก-ไมใช-static-pie)
+ที่เป็นไดนามิก ดู [ไดนามิก ไม่ใช่ static-PIE](#ไดนามิก-ไม่ใช่-static-pie)
 
 ไบนารี **ถูกคอมมิต** ไว้ใน `module/bin/<abi>/` พร้อมข้อมูลที่มา `sha256` แบบรายไฟล์ใน
 `module/bin/PROVENANCE.json` CI ไม่ได้บิลด์มันในทุกแท็ก แต่จะบิลด์มันใหม่จากซอร์สด้วย NDK ที่ปักหมุด

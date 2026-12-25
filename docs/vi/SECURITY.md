@@ -32,9 +32,8 @@
 
 ## Điều duy nhất cần hiểu
 
-VD Dropbear khởi động một máy chủ SSH, và **mọi kết nối xác thực thành công đều nhận được một root
-shell**. Do đó, sự an toàn của thiết bị bạn ngang bằng với sự an toàn của cấu hình và thông tin xác
-thực của máy chủ này. Vui lòng:
+VD Dropbear khởi động một máy chủ SSH, và **theo mặc định một lần đăng nhập nhận được root shell**. Do đó, sự
+an toàn của thiết bị bạn ngang bằng với sự an toàn của cấu hình và thông tin xác thực của máy chủ này. Vui lòng:
 
 - **Ưu tiên khóa công khai hơn mật khẩu.** Đăng nhập bằng mật khẩu tắt theo mặc định.
 - Nếu bạn buộc phải dùng mật khẩu, hãy dùng một mật khẩu mạnh. WebUI áp mức tối thiểu và chỉ lưu một
@@ -53,8 +52,8 @@ thực của máy chủ này. Vui lòng:
 - Thông tin xác thực nằm trên kho credential-encrypted theo mặc định (chỉ được giải mã sau khi bạn mở
   khóa).
 - Daemon SSH không thực hiện lời gọi mạng nào của riêng nó, không telemetry, không phân tích. Trình cập
-  nhật tăng dần tùy chọn bật (VDLU) chỉ tải feed của nó khi bạn bật. Ngoài ra không có gì rời khỏi thiết
-  bị của bạn.
+  nhật tăng dần (VDLU) **được bật theo mặc định**: khi khởi động và khi WebUI được mở, nó tải feed đã ký của mình
+  từ GitHub Pages và cài đặt những gì đã thay đổi. Để dừng việc đó, hãy tắt cả hai công tắc trong thẻ **Cập nhật**.
 
 ## Các phiên bản được hỗ trợ
 

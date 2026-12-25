@@ -177,9 +177,10 @@ Se [`.github/workflows/`](.github/workflows/) och
 
 VD Dropbear levererar motorn **[VDLiveUpdate](https://github.com/VD171/VDLiveUpdate) (VDLU)** (inbäddad i `vdlu/`): modulen uppdaterar sig själv genom att bara hämta de ändrade filerna (innehållsadresserade blobbar + en signerad `manifest.json`), i stället för att ladda ner hela `.zip` på nytt. **Hardened**-profil: ed25519-signaturen är obligatorisk och nedgraderingar blockeras, den fullständiga `.zip` förblir giltig som reserv.
 
-- **Endast LIVE** (ingen omstart): uppdateringar tillämpas vid nästa start via `service.sh` (`setsid`, i bakgrunden, blockerar aldrig starten), en no-op när ingen feed går att nå.
+- **På som standard:** motorn kontrollerar den signerade feeden och installerar det som ändrats vid uppstart (i bakgrunden, utan att någonsin blockera den) och när du öppnar WebUI:et. Båda reglagen finns på fliken **Uppdateringar**.
+- **LIVE** (ingen omstart): filerna ersätts på plats. En no-op när ingen feed går att nå.
 - **Tillstånd** i `/data/adb/<module>/vdlu/`, utanför modulen, så att det överlever en omflashning.
-- **WebUI:** en **Updates**-panel med en förloppstoast och avbryt, automatisk uppdatering är opt-in.
+- **WebUI:** en panel **Uppdateringar** med en förloppstoast och avbryt, en nätverkspolicy och ett tyst läge.
 
 ## Dokumentation
 

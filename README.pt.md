@@ -171,9 +171,10 @@ byte a byte. Os bumps de upstream são recompilados e commitados à mão. Veja [
 
 O VD Dropbear embarca o motor **[VDLiveUpdate](https://github.com/VD171/VDLiveUpdate) (VDLU)** (vendorado em `vdlu/`): o módulo se atualiza sozinho baixando apenas os arquivos que mudaram (blobs endereçados por conteúdo + um `manifest.json` assinado), em vez de baixar de novo o `.zip` inteiro. Perfil **Hardened**: a assinatura ed25519 é obrigatória e os downgrades são bloqueados, o `.zip` completo continua válido como fallback.
 
-- **Só LIVE** (sem reboot): as atualizações se aplicam no próximo boot via `service.sh` (`setsid`, em segundo plano, nunca travando o boot), um no-op quando nenhum feed está acessível.
+- **Ligado por padrão:** ele verifica o feed assinado e instala o que mudou no boot (em segundo plano, sem nunca travá-lo) e quando você abre a WebUI. Os dois interruptores ficam na aba **Atualizações**.
+- **LIVE** (sem reboot): os arquivos são substituídos no lugar. Um no-op quando nenhum feed está acessível.
 - **Estado** em `/data/adb/<module>/vdlu/`, fora do módulo, para que sobreviva a um reflash.
-- **WebUI:** um painel **Updates** com um toast de progresso e cancelar, a atualização automática é opt-in.
+- **WebUI:** um painel **Atualizações** com um toast de progresso e cancelar, uma política de rede e um modo silencioso.
 
 ## Documentação
 

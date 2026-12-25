@@ -32,11 +32,10 @@
 
 ## Anlaşılması gereken tek şey
 
-VD Dropbear bir SSH sunucusu başlatır ve **başarıyla kimlik doğrulayan her bağlantı bir root kabuğu
-alır**. Dolayısıyla cihazınızın güvenliği, bu sunucunun yapılandırmasının ve kimlik bilgilerinin
-güvenliğine eşittir. Lütfen:
+VD Dropbear bir SSH sunucusu başlatır ve **oturum açma varsayılan olarak root kabuğu verir**. Dolayısıyla
+cihazınızın güvenliği, bu sunucunun yapılandırmasının ve kimlik bilgilerinin güvenliğine eşittir. Lütfen:
 
-- **Parolalar yerine genel anahtarları tercih edin.** Parolayla oturum açma varsayılan olarak kapalıdır.
+- **Parolalar yerine açık anahtarları tercih edin.** Parolayla oturum açma varsayılan olarak kapalıdır.
 - Parola kullanmanız gerekiyorsa güçlü bir parola kullanın. WebUI bir asgari değer dayatır ve yalnızca bir karma saklar.
 - **Bağlantı noktasını kamuya açık internete açmayın.** Loopback'e veya güvenilir bir LAN'a bağlayın
   ya da bir VPN / tünel üzerinden erişin.
@@ -50,7 +49,7 @@ güvenliğine eşittir. Lütfen:
 - Ağ tarayıcılarının tam sunucu ve sürümü parmak izleyememesi için nötr, bilgi vermeyen bir sürüm
   banner'ı.
 - Varsayılan olarak credential-encrypted depoda kimlik bilgileri (yalnızca kilidi açtıktan sonra şifresi çözülür).
-- SSH daemon'u kendine ait hiçbir ağ çağrısı yapmaz, telemetri yok, analitik yok. Opt-in artımlı güncelleyici (VDLU) beslemesini yalnızca siz etkinleştirdiğinizde çeker. Aksi hâlde cihazınızdan hiçbir şey çıkmaz.
+- SSH daemon'u kendine ait hiçbir ağ çağrısı yapmaz, telemetri yok, analitik yok. Artımlı güncelleyici (VDLU) **varsayılan olarak açıktır**: önyüklemede ve WebUI açıldığında imzalı beslemesini GitHub Pages'ten indirir ve değişenleri kurar. Bunu durdurmak için **Güncellemeler** sekmesindeki iki anahtarı da kapatın.
 
 ## Desteklenen sürümler
 

@@ -173,10 +173,11 @@ the files that changed (content-addressed blobs + a signed `manifest.json`), ins
 whole `.zip`. **Hardened** profile: the ed25519 signature is mandatory and downgrades are blocked, the
 full `.zip` stays valid as a fallback.
 
-- **LIVE-only** (no reboot): updates apply on the next boot via `service.sh` (`setsid`, backgrounded,
-  never stalling boot), a no-op when no feed is reachable.
+- **On by default:** it checks the signed feed, and installs what changed, at boot (in the background,
+  never stalling it) and when you open the WebUI. Both switches are in the **Updates** tab.
+- **LIVE** (no reboot): files are replaced in place. A no-op when no feed is reachable.
 - **State** in `/data/adb/<module>/vdlu/`, outside the module, so it survives a reflash.
-- **WebUI:** an **Updates** panel with a progress toast and cancel, auto-update is opt-in.
+- **WebUI:** an **Updates** panel with a progress toast and cancel, a network policy and a silent mode.
 
 ## Documentation
 

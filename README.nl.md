@@ -172,9 +172,10 @@ Upstream-bumps worden met de hand opnieuw gebouwd en vastgelegd. Zie
 
 VD Dropbear levert de **[VDLiveUpdate](https://github.com/VD171/VDLiveUpdate) (VDLU)**-engine mee (ingebed in `vdlu/`): de module werkt zichzelf bij door alleen de gewijzigde bestanden op te halen (inhoudsgeadresseerde blobs + een ondertekende `manifest.json`), in plaats van de hele `.zip` opnieuw te downloaden. **Hardened**-profiel: de ed25519-handtekening is verplicht en downgrades worden geblokkeerd, de volledige `.zip` blijft geldig als fallback.
 
-- **Alleen LIVE** (geen reboot): updates worden toegepast bij de volgende boot via `service.sh` (`setsid`, op de achtergrond, blokkeert de boot nooit), een no-op wanneer geen enkele feed bereikbaar is.
+- **Standaard aan:** de engine controleert de ondertekende feed en installeert wat er is gewijzigd bij het opstarten (op de achtergrond, zonder de boot ooit te blokkeren) en wanneer je de WebUI opent. Beide schakelaars staan in het tabblad **Updates**.
+- **LIVE** (geen reboot): bestanden worden ter plekke vervangen. Een no-op wanneer geen enkele feed bereikbaar is.
 - **Status** in `/data/adb/<module>/vdlu/`, buiten de module, zodat die een reflash overleeft.
-- **WebUI:** een **Updates**-paneel met een voortgangstoast en annuleren, automatisch bijwerken is opt-in.
+- **WebUI:** een **Updates**-paneel met een voortgangstoast en annuleren, een netwerkbeleid en een stille modus.
 
 ## Documentatie
 

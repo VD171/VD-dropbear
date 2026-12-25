@@ -32,7 +32,7 @@
 
 ## Het enige dat je moet begrijpen
 
-VD Dropbear start een SSH-server, en **elke verbinding die zich met succes authenticeert, krijgt een root-shell**. De beveiliging van je toestel is daarom gelijk aan de beveiliging van de configuratie en inloggegevens van deze server. Daarom:
+VD Dropbear start een SSH-server, en **een login opent standaard een root-shell**. De beveiliging van je toestel is daarom gelijk aan de beveiliging van de configuratie en inloggegevens van deze server. Daarom:
 
 - **Geef de voorkeur aan publieke sleutels boven wachtwoorden.** Wachtwoordlogin staat standaard uit.
 - Als je toch een wachtwoord moet gebruiken, kies dan een sterk wachtwoord. De WebUI dwingt een minimum af en slaat alleen een hash op.
@@ -44,7 +44,7 @@ VD Dropbear start een SSH-server, en **elke verbinding die zich met succes authe
 
 - Een neutrale, nietszeggende versiebanner zodat netwerkscanners de exacte server en versie niet kunnen fingerprinten.
 - Inloggegevens standaard op credential-encrypted opslag (pas ontsleuteld nadat je ontgrendelt).
-- De SSH-daemon doet geen eigen netwerkverkeer, geen telemetrie, geen analytics. De opt-in incrementele updater (VDLU) haalt zijn feed alleen op wanneer je die inschakelt. Verder verlaat niets je toestel.
+- De SSH-daemon doet geen eigen netwerkverkeer, geen telemetrie, geen analytics. De incrementele updater (VDLU) staat **standaard aan**: bij het opstarten en wanneer de WebUI wordt geopend, downloadt hij zijn ondertekende feed van GitHub Pages en installeert wat er is gewijzigd. Zet beide schakelaars in het tabblad **Updates** uit om dat te voorkomen.
 
 ## Ondersteunde versies
 

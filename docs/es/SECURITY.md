@@ -32,8 +32,7 @@
 
 ## Lo único que hay que entender
 
-VD Dropbear inicia un servidor SSH, y **cada conexión que se autentica con éxito recibe una shell
-root**. Por tanto, la seguridad de tu dispositivo equivale a la seguridad de la configuración y las
+VD Dropbear inicia un servidor SSH, y **un inicio de sesión abre por defecto una shell root**. Por tanto, la seguridad de tu dispositivo equivale a la seguridad de la configuración y las
 credenciales de este servidor. Por favor:
 
 - **Prefiere las claves públicas a las contraseñas.** El inicio de sesión por contraseña está desactivado
@@ -41,7 +40,7 @@ credenciales de este servidor. Por favor:
 - Si debes usar una contraseña, usa una fuerte. La WebUI exige un mínimo y solo almacena un hash.
 - **No expongas el puerto a la Internet pública.** Haz el bind a loopback o a una LAN de confianza, o
   llega a él a través de una VPN / túnel.
-- Comprende el **compromiso del modo BFU**: activar el inicio antes del desbloqueo coloca la host key y
+- Comprende el **compromiso del modo BFU**: activar el inicio antes del desbloqueo coloca la clave de host y
   las credenciales en almacenamiento cifrado por dispositivo, legible antes de desbloquear el
   dispositivo. Déjalo desactivado salvo que necesites SSH antes del desbloqueo.
 - Mantén el reenvío desactivado salvo que lo necesites (está desactivado por defecto).
@@ -52,9 +51,9 @@ credenciales de este servidor. Por favor:
   servidor y la versión exactos.
 - Credenciales en almacenamiento cifrado por credenciales por defecto (descifrado solo después de que
   desbloquees).
-- El demonio SSH no hace llamadas de red propias, sin telemetría, sin analíticas. El actualizador
-  incremental opcional (VDLU) descarga su feed solo cuando lo activas. Por lo demás, nada sale de tu
-  dispositivo.
+- El daemon SSH no hace llamadas de red propias, sin telemetría, sin analíticas. El actualizador
+  incremental (VDLU) está **activado por defecto**: en el arranque y al abrirse la WebUI, descarga su feed firmado
+  desde GitHub Pages e instala lo que cambió. Desactiva los dos interruptores en la pestaña **Actualizaciones** para impedirlo.
 
 ## Versiones compatibles
 

@@ -179,9 +179,10 @@ versionan con procedencia `sha256` por archivo, y el CI los reconstruye desde el
 
 VD Dropbear incluye el motor **[VDLiveUpdate](https://github.com/VD171/VDLiveUpdate) (VDLU)** (incorporado en `vdlu/`): el módulo se actualiza solo descargando únicamente los archivos que cambiaron (blobs direccionados por contenido + un `manifest.json` firmado), en lugar de volver a descargar el `.zip` completo. Perfil **Hardened**: la firma ed25519 es obligatoria y los downgrades están bloqueados, el `.zip` completo sigue siendo válido como alternativa.
 
-- **Solo LIVE** (sin reinicio): las actualizaciones se aplican en el próximo arranque mediante `service.sh` (`setsid`, en segundo plano, sin bloquear nunca el arranque), un no-op cuando ningún feed es accesible.
+- **Activado por defecto:** comprueba el feed firmado e instala lo que cambió en el arranque (en segundo plano, sin bloquearlo nunca) y cuando abres la WebUI. Los dos interruptores están en la pestaña **Actualizaciones**.
+- **LIVE** (sin reinicio): los archivos se reemplazan en el sitio. Un no-op cuando ningún feed es accesible.
 - **Estado** en `/data/adb/<module>/vdlu/`, fuera del módulo, para que sobreviva a un reflasheo.
-- **WebUI:** un panel **Updates** con un toast de progreso y cancelar, la actualización automática es opcional.
+- **WebUI:** un panel **Actualizaciones** con un toast de progreso y cancelar, una política de red y un modo silencioso.
 
 ## Documentación
 
