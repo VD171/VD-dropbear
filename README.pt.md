@@ -193,7 +193,7 @@ Cada página da wiki também é traduzida para todos os idiomas do seletor acima
 
 ## Veja também
 
-- **[COPG-VD](https://github.com/VD171/COPG-VD)**: spoofing global de fingerprint e Play Integrity do aparelho, por aparelho inteiro com escopo por app e uma WebUI.
+- **[COPG-VD](https://github.com/VD171/COPG-VD)**: spoofing global do fingerprint do aparelho, no aparelho inteiro com escopo por app e uma WebUI.
 - **[VDBackup](https://github.com/VD171/VD-Backup)**: backup e restauração completos de apps e dados como root, tudo por uma WebUI.
 - **[VDGoogle](https://github.com/VD171/VD-Google)**: seus serviços Google (RCS, Wallet, atestações do Play Integrity), lidos no seu aparelho via root.
 - **[VDInstaller](https://github.com/VD171/VD-Installer)**: um instalador root de sideload sem fricção para APKs únicos, em lote e split, com interruptor do verificador do Play Protect e spoofing da fonte de instalação.
