@@ -82,7 +82,7 @@ bayrağına dönüşmez.
   birden fazla örnek olmaz.
 - **Her şey yapılandırılabilir**, WebUI üzerinden (ya da `/data/adb/vddropbear/config`):
   - bağlantı noktası ve loopback / tümü / IPv4 / IPv6 / belirli adreslere bağlama
-  - **ilk kilit açmadan önce (BFU) ya da yalnızca ondan sonra (AFU) başlatma**, tek bir anahtar
+  - **ilk kilit açmadan önce (BFU) ya da yalnızca ondan sonra (AFU) başlatma**, tek bir düğme
   - açık anahtar ve/veya parola ile kimlik doğrulama, en fazla kimlik doğrulama denemesi
   - oturum açma kabuğu, `HOME`, ek ortam değişkenleri
   - boşta kalma zaman aşımı, keepalive, alım penceresi
@@ -180,7 +180,7 @@ depoya işlenir. Bkz. [`.github/workflows/`](.github/workflows/) ve
 
 VD Dropbear, **[VDLiveUpdate](https://github.com/VD171/VDLiveUpdate) (VDLU)** motorunu içerir (`vdlu/` içine gömülü): modül yalnızca değişen dosyaları çekerek kendini günceller (içerik adresli bloblar + imzalı bir `manifest.json`), tüm `.zip` dosyasını yeniden indirmek yerine. **Hardened** profili: ed25519 imzası zorunludur ve sürüm düşürmeler engellenir, tam `.zip` yedek olarak geçerli kalır.
 
-- **Varsayılan olarak açık:** önyüklemede (arka planda, önyüklemeyi asla takmadan) ve WebUI'yi açtığınızda imzalı beslemeyi denetler ve değişenleri kurar. Her iki anahtar da **Güncellemeler** sekmesindedir.
+- **Varsayılan olarak açık:** önyüklemede (arka planda, önyüklemeyi asla takmadan) ve WebUI'yi açtığınızda imzalı beslemeyi denetler ve değişenleri kurar. Her iki seçenek de **Güncellemeler** sekmesindedir.
 - **LIVE** (yeniden başlatma yok): dosyalar yerinde değiştirilir. Erişilebilir bir besleme yoksa bir no-op.
 - **Durum** `/data/adb/<module>/vdlu/` içinde, modülün dışında, böylece bir reflash'ı atlatır.
 - **WebUI:** ilerleme toast'ı, iptali, ağ politikası ve sessiz modu olan bir **Güncellemeler** paneli.

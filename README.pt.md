@@ -70,7 +70,7 @@ não existe forma suportada de esconder que o ADB está, ou já esteve, ativado.
 mesmo num celular de fábrica, sem root: para conseguir um shell, você precisa anunciá-lo.
 
 O VD Dropbear é a alternativa privada. Num aparelho com root, ele te dá um servidor SSH de verdade: shell
-root, SFTP e rsync pela rede, sem o rastro do `adb_enabled`, sem flag de depuração USB, com um banner de
+root, SFTP e rsync pela rede, sem o tell do `adb_enabled`, sem flag de depuração USB, com um banner de
 versão que não revela nada e credenciais sob o seu controle. Seu acesso continua sendo seu, em vez de uma
 flag "estou sendo depurado", legível globalmente, que qualquer coisa no aparelho pode ler.
 

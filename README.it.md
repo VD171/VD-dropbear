@@ -77,7 +77,7 @@ flag "sto venendo sottoposto a debug" leggibile a livello globale che qualunque 
 ## Funzionalità
 
 - **Un solo daemon, sempre.** Si avvia al boot e dal pulsante **Action** del manager, e puoi
-  **avviarlo / fermarlo / riavviarlo** dalla WebUI in qualsiasi momento, mai più di un'istanza.
+  **avviarlo / arrestarlo / riavviarlo** dalla WebUI in qualsiasi momento, mai più di un'istanza.
 - **Tutto è configurabile** dalla WebUI (o da `/data/adb/vddropbear/config`):
   - porta, e bind su loopback / all / IPv4 / IPv6 / indirizzi specifici
   - **avvio prima del primo sblocco (BFU) o solo dopo di esso (AFU)**, un singolo interruttore
