@@ -70,7 +70,7 @@ VD-dropbear/
 │   └── screenshots/       # سازندهٔ اسکرین‌شات‌های WebUI
 ├── docs/                  # مستندات (همین پوشه) + زیرپوشه‌ها برای هر زبان
 ├── .github/scripts/       # بررسی‌ها و مولدهای مورد استفادهٔ CI
-├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, wiki-sync.yml
+├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, refresh-release-notes.yml, wiki-sync.yml
 └── UPSTREAM_VERSION       # تگ پین‌شدهٔ Dropbear upstream
 ```
 

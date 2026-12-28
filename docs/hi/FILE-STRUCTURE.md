@@ -70,7 +70,7 @@ VD-dropbear/
 │   └── screenshots/       # WebUI स्क्रीनशॉट जनरेटर
 ├── docs/                  # दस्तावेज़ीकरण (यह फ़ोल्डर) + प्रति-भाषा उपनिर्देशिकाएँ
 ├── .github/scripts/       # CI द्वारा उपयोग की जाने वाली जाँचें और जनरेटर
-├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, wiki-sync.yml
+├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, refresh-release-notes.yml, wiki-sync.yml
 └── UPSTREAM_VERSION       # पिन किया गया अपस्ट्रीम Dropbear टैग
 ```
 

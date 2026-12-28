@@ -70,7 +70,7 @@ VD-dropbear/
 │   └── screenshots/       # WebUI 스크린샷 생성기
 ├── docs/                  # 문서 (이 폴더) + 언어별 하위 디렉터리
 ├── .github/scripts/       # CI가 사용하는 검사와 생성기
-├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, wiki-sync.yml
+├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, refresh-release-notes.yml, wiki-sync.yml
 └── UPSTREAM_VERSION       # 고정된 upstream Dropbear 태그
 ```
 

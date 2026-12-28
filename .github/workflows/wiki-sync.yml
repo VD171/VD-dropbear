@@ -33,7 +33,7 @@ on:
     branches: [main, master]
     paths:
       - 'docs/**'
-      - '.github/scripts/gen_wiki.sh'
+      - '.github/scripts/*wiki*'
       - '.github/workflows/wiki-sync.yml'
   workflow_dispatch: {}
 

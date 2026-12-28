@@ -70,7 +70,7 @@ VD-dropbear/
 │   └── screenshots/       # WebUI スクリーンショットの生成ツール
 ├── docs/                  # ドキュメント (このフォルダ) + 言語ごとのサブディレクトリ
 ├── .github/scripts/       # CI が使うチェックと生成ツール
-├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, wiki-sync.yml
+├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, refresh-release-notes.yml, wiki-sync.yml
 └── UPSTREAM_VERSION       # 固定された upstream Dropbear のタグ
 ```
 

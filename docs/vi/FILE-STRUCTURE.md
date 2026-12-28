@@ -70,7 +70,7 @@ VD-dropbear/
 │   └── screenshots/       # trình tạo ảnh chụp màn hình WebUI
 ├── docs/                  # tài liệu (thư mục này) + thư mục con theo từng ngôn ngữ
 ├── .github/scripts/       # các kiểm tra và trình tạo mà CI dùng
-├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, wiki-sync.yml
+├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, refresh-release-notes.yml, wiki-sync.yml
 └── UPSTREAM_VERSION       # tag upstream Dropbear đã ghim
 ```
 

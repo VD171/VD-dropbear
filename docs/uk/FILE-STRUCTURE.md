@@ -70,7 +70,7 @@ VD-dropbear/
 │   └── screenshots/       # генератор знімків екрана WebUI
 ├── docs/                  # документація (ця папка) + підкаталоги за мовами
 ├── .github/scripts/       # перевірки та генератори, які використовує CI
-├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, wiki-sync.yml
+├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, refresh-release-notes.yml, wiki-sync.yml
 └── UPSTREAM_VERSION       # закріплений тег upstream Dropbear
 ```
 

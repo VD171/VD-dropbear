@@ -70,7 +70,7 @@ VD-dropbear/
 │   └── screenshots/       # ตัวสร้างภาพหน้าจอของ WebUI
 ├── docs/                  # เอกสาร (โฟลเดอร์นี้) + ไดเรกทอรีย่อยต่อภาษา
 ├── .github/scripts/       # การตรวจสอบและตัวสร้างที่ CI ใช้
-├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, wiki-sync.yml
+├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, refresh-release-notes.yml, wiki-sync.yml
 └── UPSTREAM_VERSION       # แท็ก upstream Dropbear ที่ปักหมุดไว้
 ```
 

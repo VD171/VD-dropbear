@@ -70,7 +70,7 @@ VD-dropbear/
 │   └── screenshots/       # generátor snímků obrazovky WebUI
 ├── docs/                  # dokumentace (tato složka) + podsložky podle jazyka
 ├── .github/scripts/       # kontroly a generátory používané v CI
-├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, wiki-sync.yml
+├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, refresh-release-notes.yml, wiki-sync.yml
 └── UPSTREAM_VERSION       # připnutý upstream tag Dropbearu
 ```
 

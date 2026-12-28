@@ -70,7 +70,7 @@ VD-dropbear/
 │   └── screenshots/       # WebUI 截图生成器
 ├── docs/                  # 文档（本文件夹）+ 按语言划分的子目录
 ├── .github/scripts/       # CI 使用的检查和生成器
-├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, wiki-sync.yml
+├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, refresh-release-notes.yml, wiki-sync.yml
 └── UPSTREAM_VERSION       # 固定的上游 Dropbear 标签
 ```
 

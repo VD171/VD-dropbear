@@ -70,7 +70,7 @@ VD-dropbear/
 │   └── screenshots/       # WebUI ekran görüntüsü üreticisi
 ├── docs/                  # belgeler (bu klasör) + dile göre alt dizinler
 ├── .github/scripts/       # CI'nin kullandığı denetimler ve üreticiler
-├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, wiki-sync.yml
+├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, refresh-release-notes.yml, wiki-sync.yml
 └── UPSTREAM_VERSION       # sabitlenmiş upstream Dropbear etiketi
 ```
 

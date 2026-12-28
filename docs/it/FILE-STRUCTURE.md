@@ -70,7 +70,7 @@ VD-dropbear/
 │   └── screenshots/       # generatore di schermate della WebUI
 ├── docs/                  # documentazione (questa cartella) + sottocartelle per lingua
 ├── .github/scripts/       # controlli e generatori usati dalla CI
-├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, wiki-sync.yml
+├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, refresh-release-notes.yml, wiki-sync.yml
 └── UPSTREAM_VERSION       # il tag fissato di Dropbear upstream
 ```
 

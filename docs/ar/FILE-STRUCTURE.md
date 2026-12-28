@@ -70,7 +70,7 @@ VD-dropbear/
 │   └── screenshots/       # مولّد لقطات شاشة WebUI
 ├── docs/                  # الوثائق (هذا المجلد) + مجلدات فرعية لكل لغة
 ├── .github/scripts/       # فحوص ومولّدات يستخدمها CI
-├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, wiki-sync.yml
+├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, refresh-release-notes.yml, wiki-sync.yml
 └── UPSTREAM_VERSION       # وسم Dropbear الأصلي المحدَّد بإصدار ثابت
 ```
 

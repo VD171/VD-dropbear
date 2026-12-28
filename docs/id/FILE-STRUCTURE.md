@@ -70,7 +70,7 @@ VD-dropbear/
 │   └── screenshots/       # pembuat tangkapan layar WebUI
 ├── docs/                  # dokumentasi (folder ini) + subdirektori per bahasa
 ├── .github/scripts/       # pemeriksaan dan generator yang dipakai CI
-├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, wiki-sync.yml
+├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, refresh-release-notes.yml, wiki-sync.yml
 └── UPSTREAM_VERSION       # tag Dropbear upstream yang disematkan
 ```
 
