@@ -33,47 +33,67 @@
 ## در مخزن
 
 ```
-module/                     the installable module
-  module.prop               id, name, version
-  service.sh                boot entry (BFU/AFU start policy)
-  action.sh                 manager Action: (re)launch the daemon
-  customize.sh              install-time setup
-  uninstall.sh              stop the daemon on removal
-  common/
-    vddropbear.sh           core library (config, secret store, daemon, argv)
-    vddb-webui.sh           WebUI backend (the verbs the page drives)
-    config.default          shipped default configuration (documented)
-  webroot/
-    index.html              the WebUI
-    assets/                 logos
-  bin/<abi>/                committed SSH binaries (CI rebuilds to prove reproducible)
-  META-INF/                 Magisk/KSU installer stub
-patches/                    auditable patches vs upstream Dropbear + localoptions.h
-scripts/
-  build.sh                  build the daemon for all ABIs
-  build-bundles.sh          build sftp-server, scp, rsync for all ABIs
-docs/                       documentation (this folder) + per-language subdirs
-.github/workflows/         ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, wiki-sync.yml
-UPSTREAM_VERSION            the pinned upstream Dropbear tag
+VD-dropbear/
+├── module/                # ماژول قابل نصب
+│   ├── module.prop        # id، نام، نسخه
+│   ├── service.sh         # ورودی بوت (سیاست آغاز BFU/AFU)
+│   ├── action.sh          # دکمهٔ Action مدیر: دیمون را راه‌اندازی می‌کند یا وضعیتش را گزارش می‌دهد
+│   ├── customize.sh       # راه‌اندازی در زمان نصب
+│   ├── uninstall.sh       # دیمون را هنگام حذف متوقف می‌کند
+│   ├── sepolicy.rule      # قواعد SELinux (نیازی به هیچ‌کدام نیست، مستندشده)
+│   ├── update.json        # اطلاعات نسخه برای بررسی به‌روزرسانی در مدیر
+│   ├── common/
+│   │   ├── vddropbear.sh  # کتابخانهٔ هسته (پیکربندی، انبار راز، دیمون، argv)
+│   │   ├── vddb-webui.sh  # بک‌اند WebUI (فرمان‌هایی که صفحه اجرا می‌کند)
+│   │   └── config.default # پیکربندی پیش‌فرض عرضه‌شده (مستندشده)
+│   ├── webroot/
+│   │   ├── index.html     # همان WebUI
+│   │   ├── scripts.js     # منطق صفحه
+│   │   ├── styles.css     # سبک‌های صفحه
+│   │   ├── lang/          # متن‌های رابط، یک فایل برای هر زبان
+│   │   ├── vdlu-i18n/     # متن‌های پنل به‌روزرسانی‌ها، یک فایل برای هر زبان
+│   │   └── assets/        # لوگوها
+│   ├── bin/<abi>/         # باینری‌های SSH کامیت‌شده (CI برای اثبات بازتولیدپذیری دوباره می‌سازد)
+│   ├── vdlu/              # موتور به‌روزرسان، راستی‌آزما و کلید مورداعتماد آن
+│   ├── licenses/          # مجوزهای باینری‌های همراه
+│   ├── .vd/               # بررسی یکپارچگی که هنگام فلش‌کردن زیپ اجرا می‌شود
+│   └── META-INF/          # استاب نصب‌کنندهٔ Magisk/KSU
+├── patches/               # وصله‌های قابل‌ممیزی در برابر Dropbear upstream + localoptions.h
+├── scripts/
+│   ├── build.sh           # ساخت دیمون برای همهٔ ABIها
+│   ├── build-bundles.sh   # ساخت sftp-server, scp, rsync برای همهٔ ABIها
+│   ├── preflight.sh       # بررسی‌هایی که پیش از ریلیز باید موفق شوند
+│   └── repack-baseline.sh # بسته‌بندی و امضای مانیفست به‌روزرسان
+├── tools/
+│   ├── webui-test.py      # آزمون‌های مرورگری WebUI
+│   ├── rollback-test.sh   # آزمون بازگردانی تنظیمات و تلاش دوباره هنگام بوت
+│   └── screenshots/       # سازندهٔ اسکرین‌شات‌های WebUI
+├── docs/                  # مستندات (همین پوشه) + زیرپوشه‌ها برای هر زبان
+├── .github/scripts/       # بررسی‌ها و مولدهای مورد استفادهٔ CI
+├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, wiki-sync.yml
+└── UPSTREAM_VERSION       # تگ پین‌شدهٔ Dropbear upstream
 ```
 
 ## در زمان اجرا (روی دستگاه، نه در مخزن)
 
 ```
 /data/adb/vddropbear/
-  config                    the live configuration you (or the WebUI) edit
-  state/daemon.log          the daemon log
-  secret/                   secrets, ONLY when START_IN_BFU=1 (device-encrypted)
+├── config              # پیکربندی زنده‌ای که شما (یا WebUI) ویرایش می‌کنید
+├── config.good         # آخرین پیکربندی‌ای که شروع شده
+├── bin/                # پیوندها به ابزارهای همراه برای این ABI
+├── state/daemon.log    # لاگ دیمون
+├── vdlu/               # تنظیمات و وضعیت به‌روزرسان
+└── secret/             # رازها، فقط وقتی START_IN_BFU=1 (رمزنگاری‌شده با دستگاه)
 
 /data/misc_ce/0/vddropbear/
-  secret/                   secrets by default (credential-encrypted, AFU only)
-    hostkey_<type>          the host key
-    authorized_keys         public keys
-    passwd                  password hashes (PBKDF2)
+└── secret/             # رازها به‌صورت پیش‌فرض (رمزنگاری‌شده با اعتبارنامه، فقط AFU)
+    ├── hostkey_<type>  # کلید میزبان
+    ├── authorized_keys # کلیدهای عمومی
+    └── passwd          # هش‌های رمز عبور (PBKDF2)
 ```
 
 پیکربندی و رازهای زمان اجرا عمداً هنگام حذف نصب نگه داشته می‌شوند، تا نصب مجدد تنظیمات و کلیدهای شما را حفظ
-کند. برای پاک‌کردن آن‌ها، آن دایرکتوری‌ها را دستی حذف کنید.
+کند. برای پاک‌کردن آن‌ها، آن دایرکتوری‌ها را دستی حذف کنید. لاگ دیمون و فایل‌های کاری به‌روزرسان (دانلودها، نسخه‌های بازگردانی) حذف می‌شوند. تنظیمات خودِ به‌روزرسان باقی می‌ماند.
 
 <!-- doc-footer -->
 

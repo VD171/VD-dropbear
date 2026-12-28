@@ -37,8 +37,9 @@
 ```
 module/     the installable KernelSU / APatch / Magisk module (scripts, WebUI, config, installer)
 patches/    the patch set applied on top of upstream Dropbear (the only changes to the SSH server)
-src/        where CI unpacks upstream Dropbear to build (not committed)
+build/      where the scripts unpack upstream sources to build (not committed)
 scripts/    build and maintenance helpers
+tools/      tests and developer tools
 .github/    CI workflows and issue/PR templates
 docs/       documentation (mirrored to the wiki)
 ```
@@ -51,13 +52,14 @@ docs/       documentation (mirrored to the wiki)
 scripts/build.sh            # fetches the tracked upstream, applies patches, builds all four ABIs
 ```
 
-패치 세트는 의도적으로 최소한이며 감사 가능하게 유지됩니다: 중립적/설정 가능한 신원 문자열, `authorized_keys` 와 비밀번호 파일의 설정 기반 경로, 그리고 세션 홈과 로그인 셸 패치입니다. 새 패치는 작게, 문서화하여, PR에서 정당화해 주십시오.
+패치 세트는 의도적으로 최소한이며 감사 가능하게 유지됩니다: 중립적/설정 가능한 식별자 문자열, `authorized_keys` 와 비밀번호 파일의 설정 기반 경로, 그리고 세션 홈과 로그인 셸 패치입니다. 새 패치는 작게, 문서화하여, PR에서 정당화해 주십시오.
 
 ## 풀 리퀘스트
 
 - PR 하나에 논리적 변경 하나, 동기와 보안 영향을 설명하십시오.
 - 기존 셸 스타일에 맞추십시오(POSIX `sh` / Android `mksh`, bashism 금지).
 - 모든 파일에 짧은 SPDX 헤더가 있습니다. 그대로 유지하십시오.
+- WebUI나 시작 로직을 변경했다면 `python3 tools/webui-test.py` 와 `sh tools/rollback-test.sh` 를 실행하고, 고친 내용에 대한 케이스를 추가하십시오.
 - 실제로 사용자에게 보이는 변경은 [`CHANGELOG.md`](../../CHANGELOG.md) 의 `[Unreleased]` 아래에 갱신하십시오.
 - PR을 제출함으로써, 귀하의 기여를 프로젝트의 [Apache-2.0](../../LICENSE) 라이선스로 제공하는 데 동의하게 됩니다.
 

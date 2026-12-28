@@ -33,48 +33,68 @@
 ## Trong kho mã
 
 ```
-module/                     the installable module
-  module.prop               id, name, version
-  service.sh                boot entry (BFU/AFU start policy)
-  action.sh                 manager Action: (re)launch the daemon
-  customize.sh              install-time setup
-  uninstall.sh              stop the daemon on removal
-  common/
-    vddropbear.sh           core library (config, secret store, daemon, argv)
-    vddb-webui.sh           WebUI backend (the verbs the page drives)
-    config.default          shipped default configuration (documented)
-  webroot/
-    index.html              the WebUI
-    assets/                 logos
-  bin/<abi>/                nhị phân SSH đã commit (CI dựng lại để chứng minh tái tạo được)
-  META-INF/                 Magisk/KSU installer stub
-patches/                    auditable patches vs upstream Dropbear + localoptions.h
-scripts/
-  build.sh                  build the daemon for all ABIs
-  build-bundles.sh          build sftp-server, scp, rsync for all ABIs
-docs/                       documentation (this folder) + per-language subdirs
-.github/workflows/         ci.yml (lint+preflight), release.yml (điều phối -> phát hành), reproducible-binaries.yml, wiki-sync.yml
-UPSTREAM_VERSION            the pinned upstream Dropbear tag
+VD-dropbear/
+├── module/                # mô-đun có thể cài đặt
+│   ├── module.prop        # id, tên, phiên bản
+│   ├── service.sh         # điểm vào khi khởi động (chính sách khởi động BFU/AFU)
+│   ├── action.sh          # Action của trình quản lý: khởi động daemon hoặc báo trạng thái của nó
+│   ├── customize.sh       # thiết lập lúc cài đặt
+│   ├── uninstall.sh       # dừng daemon khi gỡ bỏ
+│   ├── sepolicy.rule      # quy tắc SELinux (không cần quy tắc nào, có tài liệu)
+│   ├── update.json        # thông tin phiên bản cho việc kiểm tra cập nhật của trình quản lý
+│   ├── common/
+│   │   ├── vddropbear.sh  # thư viện lõi (config, kho bí mật, daemon, argv)
+│   │   ├── vddb-webui.sh  # backend WebUI (các lệnh mà trang gọi)
+│   │   └── config.default # cấu hình mặc định đi kèm (có tài liệu)
+│   ├── webroot/
+│   │   ├── index.html     # WebUI
+│   │   ├── scripts.js     # logic của trang
+│   │   ├── styles.css     # kiểu dáng của trang
+│   │   ├── lang/          # chuỗi giao diện, mỗi ngôn ngữ một tệp
+│   │   ├── vdlu-i18n/     # chuỗi của bảng Cập nhật, mỗi ngôn ngữ một tệp
+│   │   └── assets/        # logo
+│   ├── bin/<abi>/         # tệp nhị phân SSH đã commit (CI dựng lại để chứng minh khả năng tái tạo)
+│   ├── vdlu/              # engine cập nhật, bộ xác minh và khóa tin cậy của nó
+│   ├── licenses/          # giấy phép của các tệp nhị phân đóng gói kèm
+│   ├── .vd/               # kiểm tra tính toàn vẹn chạy khi flash tệp zip
+│   └── META-INF/          # stub trình cài đặt Magisk/KSU
+├── patches/               # các bản vá có thể kiểm tra so với upstream Dropbear + localoptions.h
+├── scripts/
+│   ├── build.sh           # build daemon cho mọi ABI
+│   ├── build-bundles.sh   # build sftp-server, scp, rsync cho mọi ABI
+│   ├── preflight.sh       # các kiểm tra phải đạt trước khi phát hành
+│   └── repack-baseline.sh # đóng gói và ký manifest của trình cập nhật
+├── tools/
+│   ├── webui-test.py      # kiểm thử WebUI trong trình duyệt
+│   ├── rollback-test.sh   # kiểm thử việc khôi phục cài đặt và việc thử lại khi khởi động
+│   └── screenshots/       # trình tạo ảnh chụp màn hình WebUI
+├── docs/                  # tài liệu (thư mục này) + thư mục con theo từng ngôn ngữ
+├── .github/scripts/       # các kiểm tra và trình tạo mà CI dùng
+├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, wiki-sync.yml
+└── UPSTREAM_VERSION       # tag upstream Dropbear đã ghim
 ```
 
 ## Khi chạy (trên thiết bị, không phải trong kho mã)
 
 ```
 /data/adb/vddropbear/
-  config                    the live configuration you (or the WebUI) edit
-  state/daemon.log          the daemon log
-  secret/                   secrets, ONLY when START_IN_BFU=1 (device-encrypted)
+├── config              # cấu hình đang hoạt động mà bạn (hoặc WebUI) chỉnh sửa
+├── config.good         # cấu hình cuối cùng đã khởi động được
+├── bin/                # liên kết tới các công cụ đóng gói kèm cho ABI này
+├── state/daemon.log    # nhật ký daemon
+├── vdlu/               # cài đặt và trạng thái của trình cập nhật
+└── secret/             # bí mật, CHỈ khi START_IN_BFU=1 (mã hóa theo thiết bị)
 
 /data/misc_ce/0/vddropbear/
-  secret/                   secrets by default (credential-encrypted, AFU only)
-    hostkey_<type>          the host key
-    authorized_keys         public keys
-    passwd                  password hashes (PBKDF2)
+└── secret/             # bí mật theo mặc định (mã hóa theo thông tin đăng nhập, chỉ AFU)
+    ├── hostkey_<type>  # host key
+    ├── authorized_keys # khóa công khai
+    └── passwd          # hash mật khẩu (PBKDF2)
 ```
 
-Cấu hình thời gian chạy và các secret được giữ lại một cách có chủ đích khi bạn gỡ cài đặt, nên việc
+Cấu hình thời gian chạy và các bí mật được giữ lại một cách có chủ đích khi bạn gỡ cài đặt, nên việc
 cài lại giữ nguyên các thiết lập và khóa của bạn. Để xóa sạch chúng, hãy tự tay gỡ bỏ những thư mục
-đó.
+đó. Nhật ký của daemon và các tệp làm việc của trình cập nhật (tệp tải về, bản sao khôi phục) sẽ bị xóa. Cài đặt riêng của trình cập nhật được giữ lại.
 
 <!-- doc-footer -->
 

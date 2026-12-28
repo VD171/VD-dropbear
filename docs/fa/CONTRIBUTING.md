@@ -38,8 +38,9 @@
 ```
 module/     the installable KernelSU / APatch / Magisk module (scripts, WebUI, config, installer)
 patches/    the patch set applied on top of upstream Dropbear (the only changes to the SSH server)
-src/        where CI unpacks upstream Dropbear to build (not committed)
+build/      where the scripts unpack upstream sources to build (not committed)
 scripts/    build and maintenance helpers
+tools/      tests and developer tools
 .github/    CI workflows and issue/PR templates
 docs/       documentation (mirrored to the wiki)
 ```
@@ -55,7 +56,7 @@ scripts/build.sh            # fetches the tracked upstream, applies patches, bui
 ```
 
 مجموعهٔ وصله‌ها عمداً حداقلی و قابل‌ممیزی است: یک رشتهٔ هویت خنثی/قابل‌پیکربندی، مسیرهای هدایت‌شده با
-پیکربندی برای `authorized_keys` و فایل رمز عبور، و یک وصلهٔ خانهٔ نشست و شل ورود. لطفاً
+پیکربندی برای `authorized_keys` و فایل رمز عبور، و یک وصله برای پوشهٔ خانگی نشست و شل ورود. لطفاً
 وصله‌های جدید را کوچک، مستند و توجیه‌شده در PR نگه دارید.
 
 ## Pull requestها
@@ -63,6 +64,7 @@ scripts/build.sh            # fetches the tracked upstream, applies patches, bui
 - یک تغییر منطقی در هر PR؛ انگیزه و تأثیر امنیتی را شرح دهید.
 - سبک شل موجود را رعایت کنید (POSIX `sh` / `mksh` اندروید؛ بدون bashism).
 - هر فایل یک سربرگ کوتاه SPDX دارد. آن را نگه دارید.
+- اگر WebUI یا منطق شروع را تغییر می‌دهید، `python3 tools/webui-test.py` و `sh tools/rollback-test.sh` را اجرا کنید و برای آنچه اصلاح کرده‌اید یک مورد اضافه کنید.
 - [`CHANGELOG.md`](../../CHANGELOG.md) را زیر `[Unreleased]` برای هر تغییر واقعی و قابل‌مشاهده برای کاربر به‌روز کنید.
 - با ارسال یک PR موافقت می‌کنید که مشارکت خود را تحت مجوز [Apache-2.0](../../LICENSE) پروژه منتشر کنید.
 

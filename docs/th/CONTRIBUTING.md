@@ -38,8 +38,9 @@
 ```
 module/     the installable KernelSU / APatch / Magisk module (scripts, WebUI, config, installer)
 patches/    the patch set applied on top of upstream Dropbear (the only changes to the SSH server)
-src/        where CI unpacks upstream Dropbear to build (not committed)
+build/      where the scripts unpack upstream sources to build (not committed)
 scripts/    build and maintenance helpers
+tools/      tests and developer tools
 .github/    CI workflows and issue/PR templates
 docs/       documentation (mirrored to the wiki)
 ```
@@ -63,6 +64,7 @@ scripts/build.sh            # fetches the tracked upstream, applies patches, bui
 - หนึ่งการเปลี่ยนแปลงเชิงตรรกะต่อหนึ่ง PR, อธิบายแรงจูงใจและผลกระทบด้านความปลอดภัย
 - ให้เข้ากับสไตล์เชลล์ที่มีอยู่ (POSIX `sh` / Android `mksh`, ห้ามใช้ bashism)
 - ทุกไฟล์มีส่วนหัว SPDX สั้น ๆ เก็บมันไว้
+- หากคุณแก้ไข WebUI หรือตรรกะการเริ่มทำงาน ให้รัน `python3 tools/webui-test.py` และ `sh tools/rollback-test.sh` แล้วเพิ่มกรณีทดสอบสำหรับสิ่งที่คุณแก้ไข
 - อัปเดต [`CHANGELOG.md`](../../CHANGELOG.md) ภายใต้ `[Unreleased]` สำหรับการเปลี่ยนแปลงจริงที่ผู้ใช้มองเห็นได้
 - การส่ง PR ถือว่าคุณยอมรับที่จะอนุญาตให้ใช้สิทธิ์การมีส่วนร่วมของคุณภายใต้สัญญาอนุญาต [Apache-2.0](../../LICENSE) ของโครงการ
 

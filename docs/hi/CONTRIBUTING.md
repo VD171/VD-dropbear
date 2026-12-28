@@ -38,8 +38,9 @@
 ```
 module/     the installable KernelSU / APatch / Magisk module (scripts, WebUI, config, installer)
 patches/    the patch set applied on top of upstream Dropbear (the only changes to the SSH server)
-src/        where CI unpacks upstream Dropbear to build (not committed)
+build/      where the scripts unpack upstream sources to build (not committed)
 scripts/    build and maintenance helpers
+tools/      tests and developer tools
 .github/    CI workflows and issue/PR templates
 docs/       documentation (mirrored to the wiki)
 ```
@@ -63,6 +64,7 @@ scripts/build.sh            # fetches the tracked upstream, applies patches, bui
 - प्रति PR एक तार्किक बदलाव, प्रेरणा और सुरक्षा प्रभाव का वर्णन करें।
 - मौजूदा शेल शैली से मेल खाएँ (POSIX `sh` / Android `mksh`, कोई bashism नहीं)।
 - हर फ़ाइल में एक छोटा SPDX हेडर होता है। उसे बनाए रखें।
+- यदि आप WebUI या शुरू करने का लॉजिक बदलते हैं, तो `python3 tools/webui-test.py` और `sh tools/rollback-test.sh` चलाएँ, और जो ठीक किया उसके लिए एक केस जोड़ें।
 - किसी भी असली, उपयोगकर्ता-दृश्य बदलाव के लिए [`CHANGELOG.md`](../../CHANGELOG.md) को `[Unreleased]` के अंतर्गत अद्यतन करें।
 - PR जमा करके आप अपने योगदान को परियोजना के [Apache-2.0](../../LICENSE) लाइसेंस के तहत लाइसेंस देने पर सहमत होते हैं।
 

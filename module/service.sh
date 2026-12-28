@@ -24,14 +24,19 @@
 # ======================================================================
 # Starts exactly one daemon, honouring the BFU/AFU start policy.
 
+umask 022
 MODDIR=${0%/*}
 . "$MODDIR/common/vddropbear.sh"
+
+# Older versions created files here with the umask 0 of the manager: close them.
+find "$MODDIR" "$VDDB_DATA" \( -type f -o -type d \) -perm /022 -exec chmod go-w {} + 2>/dev/null
 
 # First boot: materialise the persistent, editable config from the shipped default.
 if [ ! -f "$VDDB_CONFIG" ]; then
     mkdir -p "$VDDB_DATA" 2>/dev/null
     cp "$MODDIR/common/config.default" "$VDDB_CONFIG" 2>/dev/null
 fi
+chmod 600 "$VDDB_CONFIG" 2>/dev/null
 
 vddb_load_config
 
@@ -42,7 +47,20 @@ VDLU_DIR="$VDDB_DATA/vdlu"
 if [ -f "$MODDIR/vdlu/update.sh" ]; then
     mkdir -p "$VDLU_DIR" 2>/dev/null
     [ -f "$VDLU_DIR/config" ] || cp -f "$MODDIR/vdlu/config.default" "$VDLU_DIR/config" 2>/dev/null
-    if grep -q '^auto_on_reboot=1' "$VDLU_DIR/config" 2>/dev/null; then
+    # The config is created once: a key added to the default later never reaches an older
+    # install, and an earlier WebUI could rewrite the file with only the key it touched. Put
+    # back what the engine needs to update at all. The values live here and not in
+    # config.default, because the feed never updates vdlu/ and would leave that file old. A
+    # value already there is never changed, not even an empty one, and the auto_ switches are
+    # the user's choice.
+    [ -n "$(tail -c 1 "$VDLU_DIR/config" 2>/dev/null)" ] && echo >> "$VDLU_DIR/config"
+    for _kv in source=https://vd171.github.io/VD-Modules/VD-dropbear channel=stable boot_retry_minutes=1440; do
+        grep -q "^${_kv%%=*}=" "$VDLU_DIR/config" 2>/dev/null || echo "$_kv" >> "$VDLU_DIR/config" 2>/dev/null
+    done
+    # auto_on_reboot=0 only stops the search for updates. One already prepared (sepolicy.rule
+    # needs a reboot) is always finished, or it would wait forever. A failed one waits for the user.
+    if grep '"reboot_pending":true' "$VDLU_DIR/journal.json" 2>/dev/null | grep -qv '"state":"ERROR"' \
+       || grep -q '^auto_on_reboot=1' "$VDLU_DIR/config" 2>/dev/null; then
         (
             export VDLU_DIR MODULE_DIR="$MODDIR" MODID="$VDDB_NAME"
             export PATH="$VDDB_BIN_DIR:/system/bin:/system/xbin:$PATH"
@@ -54,17 +72,19 @@ fi
 [ "$ENABLED" = "1" ] || exit 0
 
 if [ "$START_IN_BFU" = "1" ]; then
-    # Secrets live on device-encrypted storage; readable now.
-    vddb_start
+    # Secrets live on device-encrypted storage, readable now.
+    vddb_boot_start
 else
     # AFU only: wait (in the background, so we never stall boot) for the user's
     # credential-encrypted storage to unlock, then start with CE secrets.
     (
-        i=0
-        while [ "$i" -lt 900 ] && ! vddb_ce_ready; do
-            "$VDDB_TOYBOX" sleep 1 2>/dev/null || sleep 1
-            i=$((i + 1))
+        # No upper limit: a device left locked for hours must still get its daemon.
+        # Check less often after the first minutes.
+        i=0; step=1
+        while ! vddb_ce_ready; do
+            sleep "$step"
+            i=$((i + 1)); [ "$i" -ge 300 ] && step=5
         done
-        vddb_ce_ready && vddb_start
+        vddb_boot_start
     ) &
 fi

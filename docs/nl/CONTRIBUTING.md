@@ -37,8 +37,9 @@ Bedankt voor je interesse. Dit is een klein, beveiligingsgevoelig project (het d
 ```
 module/     the installable KernelSU / APatch / Magisk module (scripts, WebUI, config, installer)
 patches/    the patch set applied on top of upstream Dropbear (the only changes to the SSH server)
-src/        where CI unpacks upstream Dropbear to build (not committed)
+build/      where the scripts unpack upstream sources to build (not committed)
 scripts/    build and maintenance helpers
+tools/      tests and developer tools
 .github/    CI workflows and issue/PR templates
 docs/       documentation (mirrored to the wiki)
 ```
@@ -57,7 +58,8 @@ De patchset is bewust minimaal en controleerbaar: een neutrale/configureerbare i
 
 - Eén logische wijziging per PR, beschrijf de motivatie en de beveiligingsimpact.
 - Sluit aan bij de bestaande shellstijl (POSIX `sh` / Android `mksh`, geen bashisms).
-- Elk bestand draagt een korte SPDX-header. Houd die.
+- Elk bestand draagt een korte SPDX-header. Behoud die.
+- Wijzig je de WebUI of de startlogica, voer dan `python3 tools/webui-test.py` en `sh tools/rollback-test.sh` uit en voeg een geval toe voor wat je hebt opgelost.
 - Werk [`CHANGELOG.md`](../../CHANGELOG.md) bij onder `[Unreleased]` voor elke echte, voor gebruikers zichtbare wijziging.
 - Door een PR in te dienen ga je ermee akkoord je bijdrage te licentiëren onder de [Apache-2.0](../../LICENSE)-licentie van het project.
 

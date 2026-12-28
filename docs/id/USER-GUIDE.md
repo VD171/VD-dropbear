@@ -31,7 +31,7 @@
 # Panduan pengguna
 
 VD Dropbear memberi perangkat ter-root Anda sebuah server SSH privat. Panduan ini membawa Anda dari
-pemasangan hingga koneksi yang berfungsi, termasuk transfer berkas dan mode before-first-unlock (BFU).
+pemasangan hingga koneksi yang berfungsi, termasuk transfer berkas dan mode sebelum buka kunci pertama (BFU).
 
 > **Sebuah login secara default adalah shell root penuh.** Utamakan kunci daripada kata sandi,
 > lakukan bind hanya ke jaringan yang Anda percayai, dan jangan pernah memaparkan port ke Internet terbuka tanpa alasan.
@@ -39,12 +39,13 @@ pemasangan hingga koneksi yang berfungsi, termasuk transfer berkas dan mode befo
 ## 1. Pasang
 
 Flash zip modul di manajer **KernelSU**, **APatch** atau **Magisk** (atau dari shell dengan
-`ksud module install` / `apd module install`), lalu buka **WebUI** modul tersebut.
+`ksud module install` / `apd module install`) lalu reboot, karena saat itulah manajer mengaktifkan modul. Kemudian
+buka **WebUI** modul tersebut.
 
 ## 2. Tambahkan kunci (disarankan)
 
-Di WebUI, pada **Authorized keys**, tempel kunci publik Anda (`ssh-ed25519 AAAA... you@host`) dan tekan
-**Add key**. Kunci adalah default dan cara masuk yang paling aman.
+Di WebUI, pada **Kunci yang diizinkan**, tempel kunci publik Anda (`ssh-ed25519 AAAA... you@host`) dan tekan
+**Tambah kunci**. Kunci adalah default dan cara masuk yang paling aman.
 
 Untuk membuat kunci di komputer Anda, jika belum punya:
 
@@ -56,17 +57,19 @@ cat ~/.ssh/id_ed25519.pub     # paste this into the WebUI
 ## 3. Atau atur kata sandi
 
 Login kata sandi mati secara default (login secara default adalah root, jadi kunci lebih diutamakan). Untuk
-mengaktifkannya, nyalakan **Password login** di pengaturan, lalu pada **Password accounts** atur kata
+mengaktifkannya, nyalakan **Login kata sandi** di pengaturan, lalu pada **Akun kata sandi** atur kata
 sandi untuk pengguna login. Hash dihitung di browser Anda dengan PBKDF2, kata sandinya sendiri tidak
 pernah keluar dari halaman.
 
 ## 4. Pilih port dan tempat mendengarkan
 
-Pada **Settings**, atur **Port** dan pilih bind-nya. Secara default VD Dropbear hanya mendengarkan di
+Di tab **Pengaturan**, atur **Port** dan pilih bind-nya. Secara default VD Dropbear hanya mendengarkan di
 **loopback**, untuk menjangkaunya dari LAN atau VPN Anda, aktifkan antarmuka yang Anda inginkan. Hindari
-**Listen on all interfaces** kecuali Anda memahami paparannya.
+**Dengarkan di semua antarmuka** kecuali Anda memahami paparannya.
 
-Tekan **Save & restart** untuk menerapkan, lalu **Start** jika belum berjalan.
+Tekan **Simpan & mulai ulang** untuk menerapkan. Sesi SSH yang terbuka tetap bertahan saat daemon dimulai ulang. Jika daemon tidak dapat
+dimulai dengan port atau alamat baru, ia kembali mendengarkan di yang terakhir berfungsi, dengan opsi login yang lebih ketat
+di antara yang lama dan yang baru, dan WebUI memberitahukannya.
 
 ## 5. Sambungkan
 
@@ -86,7 +89,7 @@ Untuk transfer yang lebih cepat dan stabil tanpa jaringan sama sekali, jangkau d
 
 1. Colok kabelnya, lalu di ponsel nyalakan **tethering USB** (Setelan -> Jaringan -> Hotspot dan tethering).
 2. Ponsel masuk ke jaringan kecil khusus USB, biasanya di `192.168.42.129`.
-3. Di langkah 4 di atas, tambahkan alamat itu ke **bind spesifik** (`LISTEN_ADDRESSES`) dan biarkan **semua antarmuka** mati, agar daemon hanya menjawab lewat kabel.
+3. Dengan tethering masih menyala, di langkah 4 di atas, tambahkan alamat itu ke kolom **Ikatan tambahan** (`LISTEN_ADDRESSES`) dan biarkan **semua antarmuka** mati, agar daemon hanya menjawab lewat kabel.
 
 Lalu sambungkan ke alamat USB alih-alih yang nirkabel:
 
@@ -95,26 +98,25 @@ ssh -p 2222 root@192.168.42.129
 scp -P 2222 file root@192.168.42.129:/sdcard/
 ```
 
-Kalau `192.168.42.129` bukan alamat di perangkatmu, lihat antarmuka USB ponsel dengan `ip addr`.
+Kalau `192.168.42.129` bukan alamat di perangkat Anda, lihat antarmuka USB ponsel dengan `ip addr`.
 
 
-## 6. Sebelum first unlock (BFU)
+## 6. Sebelum buka kunci pertama (BFU)
 
 Secara default daemon hanya mulai **setelah** Anda membuka kunci perangkat sekali (AFU), karena
-secret-nya berada di penyimpanan credential-encrypted. Jika Anda butuh SSH **sebelum** first unlock
-(misalnya untuk membuka kunci perangkat dari jarak jauh setelah reboot), nyalakan **Start before first
-unlock (BFU)**. Secret kemudian berpindah ke penyimpanan device-encrypted, yang dapat dibaca sebelum
-unlock: sebuah trade-off yang disengaja dan terdokumentasi. Lihat [Model keamanan](../../README.id.md#model-keamanan) di README.
+rahasianya berada di penyimpanan terenkripsi kredensial. Jika Anda butuh SSH **sebelum** buka kunci pertama
+(misalnya untuk membuka kunci perangkat dari jarak jauh setelah reboot), nyalakan **Mulai sebelum buka kunci pertama (BFU)**. WebUI kemudian memindahkan kunci, kata sandi, dan host key ke penyimpanan terenkripsi perangkat, yang
+dapat dibaca sebelum buka kunci: sebuah kompromi yang disengaja dan terdokumentasi. Mematikannya memindahkan semuanya kembali. Lihat [Model keamanan](../../README.id.md#model-keamanan) di README.
 
 ## 7. Mengendalikan daemon
 
-- **WebUI:** Start / Stop / Restart, dan status langsung (berjalan, PID, port, mode, fingerprint host key).
-- **Tombol Action manajer:** (men)jalankan ulang daemon.
+- **WebUI:** **Mulai**, **Mulai ulang** (sesi yang terbuka tetap bertahan), **Hentikan** (menutupnya juga), dan status langsung (berjalan, PID, port, mode, fingerprint host key).
+- **Tombol Action manajer:** memulai daemon, atau melaporkan statusnya jika sudah berjalan.
 - Ia juga mulai otomatis saat boot (kecuali Anda menonaktifkannya).
 
 ## 8. Personalisasi antarmuka
 
-Tab **Antarmuka** menyesuaikan WebUI dengan Anda, tanpa menyentuh daemon:
+Bagian **Antarmuka**, di bagian atas tab **Pengaturan**, menyesuaikan WebUI dengan Anda tanpa menyentuh daemon:
 
 - **Bahasa.** Pilih dari 22 bahasa. Tata letak mengikuti aksara kanan-ke-kiri (Arab, Persia) secara
   otomatis.
@@ -124,16 +126,23 @@ Tab **Antarmuka** menyesuaikan WebUI dengan Anda, tanpa menyentuh daemon:
 Setiap pilihan disimpan di perangkat dan diterapkan saat Anda membuka WebUI berikutnya. Tidak ada satu
 pun di antaranya yang mengubah cara daemon SSH berjalan.
 
+## 9. Pembaruan
+
+Modul memperbarui dirinya dari feed yang ditandatangani, dan ini **aktif secara default**: ia memeriksa dan memasang
+saat boot dan saat Anda membuka WebUI. Tab **Pembaruan** memuat kedua sakelar, pemeriksaan manual, kebijakan
+jaringan (apa saja, hanya Wi-Fi, hanya seluler), dan mode senyap. Lihat
+[Konfigurasi](CONFIGURATION.md) untuk semua kunci.
+
 ## Pemecahan masalah
 
-- **Tidak mau mulai.** Periksa `/data/adb/vddropbear/state/daemon.log`. Pastikan **Enabled** menyala
-  dan sebuah host key dapat dibuat.
+- **Tidak mau mulai.** Periksa `/data/adb/vddropbear/state/daemon.log`. Pastikan opsi **Aktif** menyala
+  dan sebuah host key dapat dibuat. Jika alamat tempat ia mendengarkan belum ada saat boot, ia akan mulai sendiri begitu salah satunya muncul.
 - **Kunci ditolak.** Pastikan baris kunci publik persis seperti yang ditawarkan klien Anda, dan bahwa
-  nama pengguna yang Anda gunakan untuk login adalah yang dapat dikenali sistem (biasanya `root`).
+  nama penggunanya adalah `root`: login dengan kunci hanya berlaku untuk root.
 - **Tidak bisa tersambung dari mesin lain.** Anda mungkin masih melakukan bind hanya ke loopback:
   aktifkan antarmuka yang Anda perlukan dan mulai ulang.
-- **SFTP/scp gagal tetapi shell berfungsi.** Pastikan `sftp-server` yang disertakan dikirim untuk ABI
-  Anda, status WebUI menampilkan ABI yang terdeteksi.
+- **SFTP/scp gagal tetapi shell berfungsi.** Alat transfer berkas dibangun untuk Android 9 dan yang lebih baru,
+  dan hanya tersedia untuk `root`. Status WebUI menampilkan ABI yang terdeteksi.
 
 <!-- doc-footer -->
 

@@ -33,47 +33,67 @@
 ## في المستودع
 
 ```
-module/                     the installable module
-  module.prop               id, name, version
-  service.sh                boot entry (BFU/AFU start policy)
-  action.sh                 manager Action: (re)launch the daemon
-  customize.sh              install-time setup
-  uninstall.sh              stop the daemon on removal
-  common/
-    vddropbear.sh           core library (config, secret store, daemon, argv)
-    vddb-webui.sh           WebUI backend (the verbs the page drives)
-    config.default          shipped default configuration (documented)
-  webroot/
-    index.html              the WebUI
-    assets/                 logos
-  bin/<abi>/                committed SSH binaries (CI rebuilds to prove reproducible)
-  META-INF/                 Magisk/KSU installer stub
-patches/                    auditable patches vs upstream Dropbear + localoptions.h
-scripts/
-  build.sh                  build the daemon for all ABIs
-  build-bundles.sh          build sftp-server, scp, rsync for all ABIs
-docs/                       documentation (this folder) + per-language subdirs
-.github/workflows/         ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, wiki-sync.yml
-UPSTREAM_VERSION            the pinned upstream Dropbear tag
+VD-dropbear/
+├── module/                # الوحدة القابلة للتثبيت
+│   ├── module.prop        # id، الاسم، الإصدار
+│   ├── service.sh         # مدخل الإقلاع (سياسة بدء BFU/AFU)
+│   ├── action.sh          # زر Action في المدير: يشغّل الخادم الخفي أو يعرض حالته
+│   ├── customize.sh       # الإعداد وقت التثبيت
+│   ├── uninstall.sh       # يوقف الخادم الخفي عند الإزالة
+│   ├── sepolicy.rule      # قواعد SELinux (لا حاجة لأي منها، موثَّق)
+│   ├── update.json        # معلومات الإصدار لفحص التحديثات في المدير
+│   ├── common/
+│   │   ├── vddropbear.sh  # المكتبة الأساسية (الإعدادات، مخزن الأسرار، الخادم الخفي، argv)
+│   │   ├── vddb-webui.sh  # خلفية WebUI (الأوامر التي تستدعيها الصفحة)
+│   │   └── config.default # الإعدادات الافتراضية المُضمَّنة (موثَّقة)
+│   ├── webroot/
+│   │   ├── index.html     # الـ WebUI
+│   │   ├── scripts.js     # منطق الصفحة
+│   │   ├── styles.css     # أنماط الصفحة
+│   │   ├── lang/          # نصوص الواجهة، ملف لكل لغة
+│   │   ├── vdlu-i18n/     # نصوص لوحة التحديثات، ملف لكل لغة
+│   │   └── assets/        # الشعارات
+│   ├── bin/<abi>/         # ثنائيات SSH مُضمَّنة في المستودع (CI يعيد بناءها لإثبات قابلية إعادة الإنتاج)
+│   ├── vdlu/              # محرّك المُحدِّث وأداة التحقق والمفتاح الموثوق
+│   ├── licenses/          # تراخيص الملفات الثنائية المُضمَّنة
+│   ├── .vd/               # فحص السلامة الذي يعمل عند تثبيت ملف zip
+│   └── META-INF/          # ملف تثبيت أوّلي (stub) لـ Magisk/KSU
+├── patches/               # تصحيحات قابلة للتدقيق مقابل Dropbear الأصلي + localoptions.h
+├── scripts/
+│   ├── build.sh           # بناء الخادم الخفي لجميع معماريات ABI
+│   ├── build-bundles.sh   # بناء sftp-server, scp, rsync لجميع معماريات ABI
+│   ├── preflight.sh       # فحوص يجب اجتيازها قبل الإصدار
+│   └── repack-baseline.sh # تجميع بيان المُحدِّث وتوقيعه
+├── tools/
+│   ├── webui-test.py      # اختبارات WebUI في المتصفح
+│   ├── rollback-test.sh   # اختبار استعادة الإعدادات السابقة وإعادة المحاولة عند الإقلاع
+│   └── screenshots/       # مولّد لقطات شاشة WebUI
+├── docs/                  # الوثائق (هذا المجلد) + مجلدات فرعية لكل لغة
+├── .github/scripts/       # فحوص ومولّدات يستخدمها CI
+├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, wiki-sync.yml
+└── UPSTREAM_VERSION       # وسم Dropbear الأصلي المحدَّد بإصدار ثابت
 ```
 
 ## وقت التشغيل (على الجهاز، لا في المستودع)
 
 ```
 /data/adb/vddropbear/
-  config                    the live configuration you (or the WebUI) edit
-  state/daemon.log          the daemon log
-  secret/                   secrets, ONLY when START_IN_BFU=1 (device-encrypted)
+├── config              # الإعدادات الحيّة التي تحرّرها أنت (أو الـ WebUI)
+├── config.good         # آخر إعدادات بدأ بها الخادم
+├── bin/                # روابط إلى الأدوات المُضمَّنة لهذا الـ ABI
+├── state/daemon.log    # سجلّ الخادم الخفي
+├── vdlu/               # إعدادات المُحدِّث وحالته
+└── secret/             # الأسرار، فقط عندما START_IN_BFU=1 (مشفَّرة بالجهاز)
 
 /data/misc_ce/0/vddropbear/
-  secret/                   secrets by default (credential-encrypted, AFU only)
-    hostkey_<type>          the host key
-    authorized_keys         public keys
-    passwd                  password hashes (PBKDF2)
+└── secret/             # الأسرار افتراضيًا (مشفَّرة ببيانات الاعتماد، AFU فقط)
+    ├── hostkey_<type>  # مفتاح المضيف
+    ├── authorized_keys # المفاتيح العامة
+    └── passwd          # تجزئات كلمة المرور (PBKDF2)
 ```
 
 يُحتفَظ عمداً بإعدادات وقت التشغيل والأسرار عند إلغاء التثبيت، فتحافظ إعادة التثبيت على إعداداتك
-ومفاتيحك. ولمسحها، احذف تلك الأدلة يدوياً.
+ومفاتيحك. ولمسحها، احذف تلك الأدلة يدوياً. يُحذف سجل الخادم وملفات عمل المحدِّث (التنزيلات ونسخ الاستعادة). أما إعدادات المحدِّث نفسه فتبقى.
 
 <!-- doc-footer -->
 

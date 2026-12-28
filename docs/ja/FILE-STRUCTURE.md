@@ -33,46 +33,66 @@
 ## リポジトリ内
 
 ```
-module/                     the installable module
-  module.prop               id, name, version
-  service.sh                boot entry (BFU/AFU start policy)
-  action.sh                 manager Action: (re)launch the daemon
-  customize.sh              install-time setup
-  uninstall.sh              stop the daemon on removal
-  common/
-    vddropbear.sh           core library (config, secret store, daemon, argv)
-    vddb-webui.sh           WebUI backend (the verbs the page drives)
-    config.default          shipped default configuration (documented)
-  webroot/
-    index.html              the WebUI
-    assets/                 logos
-  bin/<abi>/                committed SSH binaries (CI rebuilds to prove reproducible)
-  META-INF/                 Magisk/KSU installer stub
-patches/                    auditable patches vs upstream Dropbear + localoptions.h
-scripts/
-  build.sh                  build the daemon for all ABIs
-  build-bundles.sh          build sftp-server, scp, rsync for all ABIs
-docs/                       documentation (this folder) + per-language subdirs
-.github/workflows/         ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, wiki-sync.yml
-UPSTREAM_VERSION            the pinned upstream Dropbear tag
+VD-dropbear/
+├── module/                # インストール可能なモジュール
+│   ├── module.prop        # id、名前、バージョン
+│   ├── service.sh         # ブートエントリ (BFU/AFU の起動ポリシー)
+│   ├── action.sh          # マネージャーの Action ボタン: デーモンを起動するか、その状態を報告する
+│   ├── customize.sh       # インストール時のセットアップ
+│   ├── uninstall.sh       # 削除時にデーモンを停止する
+│   ├── sepolicy.rule      # SELinux ルール (必要なものはなし、ドキュメント化済み)
+│   ├── update.json        # マネージャーの更新確認用のバージョン情報
+│   ├── common/
+│   │   ├── vddropbear.sh  # コアライブラリ (設定、シークレットストア、デーモン、argv)
+│   │   ├── vddb-webui.sh  # WebUI バックエンド (ページが呼び出すコマンド)
+│   │   └── config.default # 同梱のデフォルト設定 (ドキュメント化済み)
+│   ├── webroot/
+│   │   ├── index.html     # WebUI
+│   │   ├── scripts.js     # ページのロジック
+│   │   ├── styles.css     # ページのスタイル
+│   │   ├── lang/          # インターフェースの文字列、言語ごとに 1 ファイル
+│   │   ├── vdlu-i18n/     # アップデートパネルの文字列、言語ごとに 1 ファイル
+│   │   └── assets/        # ロゴ
+│   ├── bin/<abi>/         # コミット済みの SSH バイナリ (再現可能であることを証明するため CI が再ビルドする)
+│   ├── vdlu/              # アップデーターのエンジン、検証ツール、信頼済みの鍵
+│   ├── licenses/          # 同梱バイナリのライセンス
+│   ├── .vd/               # zip をフラッシュするときに実行される整合性チェック
+│   └── META-INF/          # Magisk/KSU インストーラースタブ
+├── patches/               # upstream Dropbear に対する監査可能なパッチ + localoptions.h
+├── scripts/
+│   ├── build.sh           # すべての ABI 向けにデーモンをビルドする
+│   ├── build-bundles.sh   # すべての ABI 向けに sftp-server, scp, rsync をビルドする
+│   ├── preflight.sh       # リリース前に合格すべきチェック
+│   └── repack-baseline.sh # アップデーターのマニフェストをまとめて署名する
+├── tools/
+│   ├── webui-test.py      # WebUI のブラウザテスト
+│   ├── rollback-test.sh   # 設定ロールバックと起動時の再試行のテスト
+│   └── screenshots/       # WebUI スクリーンショットの生成ツール
+├── docs/                  # ドキュメント (このフォルダ) + 言語ごとのサブディレクトリ
+├── .github/scripts/       # CI が使うチェックと生成ツール
+├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, wiki-sync.yml
+└── UPSTREAM_VERSION       # 固定された upstream Dropbear のタグ
 ```
 
 ## 実行時（デバイス上、リポジトリ内ではない）
 
 ```
 /data/adb/vddropbear/
-  config                    the live configuration you (or the WebUI) edit
-  state/daemon.log          the daemon log
-  secret/                   secrets, ONLY when START_IN_BFU=1 (device-encrypted)
+├── config              # あなた (または WebUI) が編集するライブ設定
+├── config.good         # 最後に起動した設定
+├── bin/                # この ABI 向け同梱ツールへのリンク
+├── state/daemon.log    # デーモンのログ
+├── vdlu/               # アップデーターの設定と状態
+└── secret/             # シークレット、START_IN_BFU=1 の場合のみ (デバイス暗号化)
 
 /data/misc_ce/0/vddropbear/
-  secret/                   secrets by default (credential-encrypted, AFU only)
-    hostkey_<type>          the host key
-    authorized_keys         public keys
-    passwd                  password hashes (PBKDF2)
+└── secret/             # デフォルトのシークレット (認証情報で暗号化、AFU のみ)
+    ├── hostkey_<type>  # ホスト鍵
+    ├── authorized_keys # 公開鍵
+    └── passwd          # パスワードハッシュ (PBKDF2)
 ```
 
-ランタイムの設定とシークレットは、アンインストールしても意図的に保持されるため、再インストールしても設定と鍵はそのまま残ります。消去するには、それらのディレクトリを手で削除してください。
+ランタイムの設定とシークレットは、アンインストールしても意図的に保持されるため、再インストールしても設定と鍵はそのまま残ります。消去するには、それらのディレクトリを手で削除してください。デーモンのログとアップデーターの作業ファイル（ダウンロード、ロールバック用のコピー）は削除されます。アップデーター自体の設定は残ります。
 
 <!-- doc-footer -->
 

@@ -38,15 +38,16 @@ root), jadi perubahan ditinjau dengan mempertimbangkan hal itu.
 ```
 module/     the installable KernelSU / APatch / Magisk module (scripts, WebUI, config, installer)
 patches/    the patch set applied on top of upstream Dropbear (the only changes to the SSH server)
-src/        where CI unpacks upstream Dropbear to build (not committed)
+build/      where the scripts unpack upstream sources to build (not committed)
 scripts/    build and maintenance helpers
+tools/      tests and developer tools
 .github/    CI workflows and issue/PR templates
 docs/       documentation (mirrored to the wiki)
 ```
 
 ## Membangun
 
-Binary dibangun dari **upstream [mkj/dropbear](https://github.com/mkj/dropbear)** ditambah patch di
+Biner dibangun dari **upstream [mkj/dropbear](https://github.com/mkj/dropbear)** ditambah patch di
 `patches/`, di-commit di `module/bin/` dan dibangun ulang oleh CI hanya untuk membuktikan
 reprodusibilitas. Untuk membangun secara lokal Anda memerlukan Android NDK:
 
@@ -56,13 +57,14 @@ scripts/build.sh            # fetches the tracked upstream, applies patches, bui
 
 Kumpulan patch sengaja dibuat minimal dan dapat diaudit: string identitas netral/dapat dikonfigurasi,
 jalur berbasis konfigurasi untuk `authorized_keys` dan berkas kata sandi, serta sebuah patch home sesi
-dan shell login. Mohon jaga patch baru tetap kecil, terdokumentasi, dan dibenarkan di PR.
+dan shell login. Mohon jaga patch baru tetap kecil, terdokumentasi, dan diberi alasan di PR.
 
 ## Pull request
 
 - Satu perubahan logis per PR, jelaskan motivasi dan dampak keamanannya.
 - Sesuaikan dengan gaya shell yang ada (POSIX `sh` / `mksh` Android, tanpa bashism).
 - Setiap berkas memuat header SPDX singkat. Pertahankan.
+- Jika Anda mengubah WebUI atau logika start, jalankan `python3 tools/webui-test.py` dan `sh tools/rollback-test.sh`, lalu tambahkan satu kasus untuk hal yang Anda perbaiki.
 - Perbarui [`CHANGELOG.md`](../../CHANGELOG.md) di bawah `[Unreleased]` untuk setiap perubahan nyata yang terlihat pengguna.
 - Dengan mengirimkan PR, Anda setuju melisensikan kontribusi Anda di bawah lisensi [Apache-2.0](../../LICENSE) proyek ini.
 

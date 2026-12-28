@@ -32,12 +32,12 @@
 
 VD Dropbear поставляет **[Dropbear](https://github.com/mkj/dropbear) upstream** (тег, закреплённый в
 [`UPSTREAM_VERSION`](../../UPSTREAM_VERSION)) плюс небольшой проверяемый набор патчей в
-[`patches/`](../../patches/). CI собирает его, вы можете воспроизвести это локально.
+[`patches/`](../../patches/). CI подтверждает закоммиченные бинарники, вы можете воспроизвести их локально.
 
 ## Быстрый старт
 
 ```sh
-# один раз: Android NDK (r27 или новее)
+# один раз: Android NDK (r27 или новее собирает, r29 воспроизводит закоммиченные байты)
 export NDK=/path/to/android-ndk
 
 # собрать каждый ABI (arm64-v8a armeabi-v7a x86 x86_64)
@@ -74,7 +74,7 @@ Android **нет ни того, ни другого**, и это сталкив�
 предоставляет никакого `<crypt.h>`. Поэтому стандартный путь пароля в Dropbear, который вызывает
 `crypt(password, salt)` и сравнивает с `/etc/shadow`, просто невозможно собрать или запустить на Android.
 Нет также никакой `libcrypt` для линковки, а тянуть `libcrypto` из OpenSSL только ради хеша пароля было
-бы крупной, неуклюжей зависимостью для статического бинарника.
+бы крупной, неуклюжей зависимостью для небольшого бинарника.
 
 **Наш ответ:** вообще не использовать `crypt()`. Аутентификация по паролю проверяет предъявленный пароль
 с помощью **PBKDF2-HMAC-SHA256** против файла хешей (`DROPBEAR_PASSWD_FILE`), публичной, стандартной, с
@@ -115,22 +115,23 @@ Dropbear встраивает урезанный **libtomcrypt**, который
 llvm-nm build/dropbear-*/libtomcrypt/src/misc/pkcs5/pkcs_5_2.o
 # -> только маркер данных, нет pkcs_5_alg2
 
-# HMAC, напротив, скомпилирован полностью (Dropbear использует его для MAC в SSH):
-llvm-nm build/dropbear-*/libtomcrypt/src/mac/hmac/hmac_memory.o
-# -> определяет hmac_memory
+# SHA-256, напротив, скомпилирован полностью (Dropbear использует его для MAC в SSH):
+llvm-nm build/dropbear-*/libtomcrypt/src/hashes/sha2/sha256.o
+# -> определяет sha256_process
 ```
 
-**Наш ответ:** собрать PBKDF2 самим поверх примитивов, которые Dropbear *действительно* компилирует.
-`hmac_memory` и зарегистрированный хеш `sha256` оба присутствуют и линкуются, поэтому патч `0003`
-реализует PBKDF2-HMAC-SHA256 напрямую (RFC 2898, один 32-байтовый выходной блок, поскольку `dkLen ==
-hLen` для SHA-256). Мы объявляем `hmac_memory` сами (та же проблема скрытого прототипа, что и выше), и
-объект вытягивается из `libtomcrypt.a` при линковке. Результат это стандартный PBKDF2, а значит
-совместимый: хеш, который WebUI вычисляет с помощью **WebCrypto** `deriveBits` браузера, побайтово
-идентичен тому, что вычисляет сервер, проверено против `hashlib.pbkdf2_hmac` из Python как третьей,
-независимой реализации.
+**Наш ответ:** собрать PBKDF2 самим поверх примитива, который Dropbear *действительно* компилирует.
+Его SHA-256 (`sha256_init`, `sha256_process`, `sha256_done`) присутствует и линкуется, поэтому патч
+`0003` реализует PBKDF2-HMAC-SHA256 напрямую (RFC 2898, один 32-байтовый выходной блок, так как
+`dkLen == hLen` для SHA-256). Два дополнения HMAC зависят только от пароля, поэтому они хешируются
+один раз, а их состояние используется повторно в каждой итерации. Так пароль проверяется как минимум
+вдвое быстрее, чем при вызове функции HMAC в цикле, с тем же результатом. Результат это стандартный
+PBKDF2, а значит совместимый: хеш, который WebUI вычисляет с помощью **WebCrypto** `deriveBits`
+браузера, побайтово идентичен тому, что вычисляет сервер, проверено против `hashlib.pbkdf2_hmac` из
+Python как третьей, независимой реализации.
 
 > **Коротко:** Android не даёт вам никакого `crypt()`, а встроенный PBKDF2 Dropbear компилируется в
-> ничто. Аутентификация по паролю здесь это PBKDF2-HMAC-SHA256 с нуля поверх HMAC из libtomcrypt, с
+> ничто. Аутентификация по паролю здесь это PBKDF2-HMAC-SHA256 с нуля поверх SHA-256 из libtomcrypt, с
 > удалённой защитой сборки crypt(). Без OpenSSL/`libcrypto`, без обфускации, без системного shadow.
 
 ---
@@ -186,8 +187,7 @@ OpenSSH на Android так же капризен, как история crypt()
 части таковы:
 
 1. **Seed кеша функций, которых нет в bionic**, но которые configure считает имеющимися, чтобы вместо
-   них компилировались compat-версии: `recallocarray`, `close_range`, `getentropy`, `getrandom`,
-   `nl_langinfo`, `setpwent`/`getpwent`/`endpwent`, `crypt`, `futimes`, `lutimes`, `strtonum`, `pledge`,
+   них компилировались compat-версии: `recallocarray`, `close_range`, `reallocarray`, `setpwent`/`getpwent`/`endpwent`, `crypt`, `futimes`, `lutimes`, `strtonum`, `pledge`,
    `explicit_bzero`.
 2. **`-DHAVE_ATTRIBUTE__SENTINEL__=1 -DHAVE_ATTRIBUTE__NONNULL__=1`.** Без них `defines.h` OpenSSH делает
    `#define __sentinel__` (пусто), что затем портит собственный `__attribute__((__sentinel__(1)))`
@@ -200,7 +200,7 @@ OpenSSH на Android так же капризен, как история crypt()
    части резолвера, которые bionic не предоставляет. Ни то, ни другое не используется `sftp-server` или
    `scp`.
 5. **`-Wl,--allow-multiple-definition`.** `reallocarray` это зеркальное отражение функций из (1): bionic
-   не *объявляет* её в API 24, поэтому OpenSSH компилирует собственный compat, но **символ** всё же есть
+   не *объявляет* её в API 28, поэтому OpenSSH компилирует собственный compat, но **символ** всё же есть
    в `libc.a`, так что при линковке они сталкиваются. Разрешение дубликата берёт вариант из bionic, что
    нормально.
 6. **Защита `pw_gecos` от NULL в `pwcopy()`.** `getpwuid()` из bionic возвращает `NULL`-овый `pw_gecos`
@@ -212,7 +212,10 @@ OpenSSH на Android так же капризен, как история crypt()
 Закреплённые версии находятся вверху `scripts/build-bundles.sh` (`ZLIB_VERSION`, `RSYNC_VERSION`,
 `OPENSSH_VERSION`).
 
-## Воспроизведение одного ABI вручную
+## Сборка одного ABI вручную
+
+Здесь показаны сами шаги. Чтобы получить закоммиченные байты, используйте `ABIS=arm64-v8a ./scripts/build.sh`:
+он добавляет флаги воспроизводимости.
 
 ```sh
 git clone --depth 1 --branch "$(cat UPSTREAM_VERSION)" https://github.com/mkj/dropbear /tmp/db

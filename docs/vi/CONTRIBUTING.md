@@ -38,8 +38,9 @@ Cảm ơn bạn đã quan tâm. Đây là một dự án nhỏ, nhạy cảm v�
 ```
 module/     the installable KernelSU / APatch / Magisk module (scripts, WebUI, config, installer)
 patches/    the patch set applied on top of upstream Dropbear (the only changes to the SSH server)
-src/        where CI unpacks upstream Dropbear to build (not committed)
+build/      where the scripts unpack upstream sources to build (not committed)
 scripts/    build and maintenance helpers
+tools/      tests and developer tools
 .github/    CI workflows and issue/PR templates
 docs/       documentation (mirrored to the wiki)
 ```
@@ -51,18 +52,18 @@ bản vá trong `patches/`, được commit trong `module/bin/` và chỉ đư�
 tái tạo. Để build cục bộ bạn cần Android NDK:
 
 ```sh
-scripts/build.sh            # fetches the tracked upstream, applies patches, dựng tất cả bốn ABI
+scripts/build.sh            # fetches the tracked upstream, applies patches, builds all four ABIs
 ```
 
 Bộ bản vá được giữ tối thiểu và có thể kiểm tra một cách có chủ đích: một chuỗi nhận dạng trung tính/cấu
-hình được, các đường dẫn do cấu hình điều khiển cho `authorized_keys` và tệp mật khẩu, và một bản vá home
-phiên cùng login shell. Vui lòng giữ các bản vá mới nhỏ, có tài liệu, và được biện giải trong PR.
+hình được, các đường dẫn do cấu hình điều khiển cho `authorized_keys` và tệp mật khẩu, và một bản vá cho thư mục home của phiên và shell đăng nhập. Vui lòng giữ các bản vá mới nhỏ, có tài liệu, và được biện giải trong PR.
 
 ## Pull request
 
 - Mỗi PR một thay đổi logic, mô tả động cơ và tác động bảo mật.
 - Khớp với phong cách shell hiện có (POSIX `sh` / Android `mksh`, không dùng bashisms).
 - Mỗi tệp mang một header SPDX ngắn. Hãy giữ nó.
+- Nếu bạn thay đổi WebUI hoặc logic khởi chạy, hãy chạy `python3 tools/webui-test.py` và `sh tools/rollback-test.sh`, rồi thêm một trường hợp cho điều bạn đã sửa.
 - Cập nhật [`CHANGELOG.md`](../../CHANGELOG.md) dưới mục `[Unreleased]` cho bất kỳ thay đổi thực sự, hữu
   hình với người dùng nào.
 - Khi gửi một PR, bạn đồng ý cấp phép đóng góp của mình theo giấy phép [Apache-2.0](../../LICENSE) của

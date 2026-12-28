@@ -43,8 +43,8 @@ The producer tools live in the VDLiveUpdate repo (https://github.com/VD171/VDLiv
 
 ## Steps
 
-Bump the version first with the canonical bumper. VD-dropbear uses the **fleet scheme** (`major*10000 +
-counter*100 + patch`, e.g. v1.15 = 11500 -> v1.16 = 11600, patch v1.15.1 = 11501), the same as the rest
+Bump the version first with the canonical bumper. VD-dropbear uses the **fleet scheme** (`major*100000 +
+counter*100 + patch`, e.g. v1.16 = 101600, patch v1.15.2 = 101502), the same as the rest
 of the fleet, so the default scheme applies (no `SCHEME` override):
 
 ```sh
@@ -52,8 +52,11 @@ of the fleet, so the default scheme applies (no `SCHEME` override):
 .github/scripts/version.sh patch   # patch bump (patch+1), e.g. a catalog-only immutable re-release
 ```
 
-> Note: v1.15 shipped as versionCode `10015` under the earlier `minor` scheme. v1.15.1 (`11501`) is the
-> first release on the fleet scheme. The one-time jump is expected and stays monotonic.
+> Note: v1.15 shipped as versionCode `10015` under the earlier `minor` scheme, and v1.15.1 (`11501`)
+> under an intermediate `major*10000` scheme. v1.15.2 (`101502`) is the first on the current base-100000
+> fleet scheme. The one-time jumps are expected and stay monotonic.
+
+0. Write the CHANGELOG section of the new version (rename `[Unreleased]`).
 
 1. Build the module exactly as for a normal release so `module/` is the final flashable tree (same tree
    the `.zip` carries, bins included):
@@ -63,7 +66,7 @@ of the fleet, so the default scheme applies (no `SCHEME` override):
    NDK=/path/to/ndk bash scripts/build-bundles.sh
    ```
 
-2. Pack and sign the tree. **Preferred: `scripts/repack-baseline.sh`** does steps 2-3 in one command -
+2. Pack and sign the tree. **Preferred: `scripts/repack-baseline.sh`** does the pack and the sign in one command:
    it exports the tree with git's canonical modes, copies the license notices and forces them back to
    0644 (a recurring umask bug otherwise shipped them 0664 and drifted the baseline from the zip), packs,
    signs, verifies the signature on the PC, and writes `module/vdlu/baseline.json`:
@@ -73,11 +76,14 @@ of the fleet, so the default scheme applies (no `SCHEME` override):
    ```
 
    It reads the version from `module/module.prop`. `--out` also stages the feed (`manifest.json` + `blobs/`),
-and when a baseline for this versionCode is already committed it pins the feed `manifest.json` to that
-committed baseline (a re-pack stamps a new build time, so its canon would otherwise diverge the live feed
-from the released zip). Blobs are content-addressed, so they are identical either way.
+   and when a baseline for this versionCode is already committed it pins the feed `manifest.json` to that
+   committed baseline (a re-pack stamps a new build time, so its canon would otherwise diverge the live feed
+   from the released zip). Blobs are content-addressed, so they are identical either way. **`--out` empties the
+   directory first**: give it a fresh staging dir, never the persistent feed (its `manifests/` history is what
+   `vdlu-gc` relies on).
 
-   The manual equivalent (`<versionCode>` is `versionCode` from `module.prop`, monotonic, hardened blocks
+   The two commands it wraps, for reference (they skip the notices, the mode fix and the signature check,
+   so do not release from them. `<versionCode>` is `versionCode` from `module.prop`, monotonic, hardened blocks
    downgrades, `--prev` is the previous release manifest so paths gone since then land in `delete[]`):
 
    ```sh
@@ -88,7 +94,11 @@ from the released zip). Blobs are content-addressed, so they are identical eithe
    vdlu-sign  out/manifest.json  /path/to/keys/vd-2026.pem  vd-2026
    ```
 
-4. Publish `out/manifest.json` and `out/blobs/` to the feed, which is the `source` seeded in
+   Then run `bash scripts/preflight.sh` until it passes, commit the version, the CHANGELOG and
+   `baseline.json`, push `main`, and dispatch the release workflow (`release.yml`). Do this before the feed:
+   step 4 also checks `module/update.json` on GitHub `main`.
+
+3. Publish `out/manifest.json` and `out/blobs/` to the feed, which is the `source` seeded in
    `config.default`:
 
    ```
@@ -99,7 +109,7 @@ from the released zip). Blobs are content-addressed, so they are identical eithe
    at a missing blob. Push to the VD-Modules Pages repo in one spaced batch, never a burst (GitHub spam
    flag).
 
-5. **MANDATORY after the push (HARD, STANDARDS 7.2):** prove the LIVE feed head actually advanced, else a
+4. **MANDATORY after the push:** prove the LIVE feed head actually advanced, else a
    stale feed downgrades devices on boot. Run:
 
    ```
@@ -134,10 +144,17 @@ resetting the feed branch loses nothing.
 
 ## Key rotation
 
-The keyring is a directory of `<key_id>.pub` PEM files. To rotate, generate a new key
-(`vdlu-keygen vd-2027 keys`), add `vd-2027.pub` next to `vd-2026.pub` in `module/vdlu/keyring/` (keep the
-old one so installs that predate the rotation still verify), and sign new manifests with the new
-`key_id`. No engine change.
+The keyring is a directory of `<key_id>.pub` files, each the RAW 32-byte key (`vdlu-keygen` writes it as
+`<key_id>.pub.raw`). It is trust root, so it never travels over the feed: a device gets a new key only by
+flashing a zip. Two rules follow, and breaking either one stops updates on every install:
+
+1. With more than one key present the engine refuses every manifest unless the device config pins
+   `key_id` (comma-separated). So the release that adds the key must also put
+   `key_id=vd-2026,vd-2027` in `vdlu/config.default` (new installs) and in the list `service.sh` adds to an
+   existing config. A config that already has a `key_id` is left alone, so a later rotation needs its own
+   migration.
+2. Keep signing the feed with the OLD key until installs have been reflashed. An install without the new
+   key cannot verify a manifest signed by it.
 
 ## Device runtime tools (hardened)
 
@@ -149,13 +166,13 @@ leans on one tiny vendored verifier, the system toybox, and a static `curl` fetc
 | `ed25519-mini` | ed25519 signature verify (mandatory under hardened) | **vendored**: `module/vdlu/verify/<abi>/ed25519-mini` (committed, TweetNaCl, provenance in `module/vdlu/verify/PROVENANCE.json`) |
 | `gzip` | decompress a blob when `enc=gz` | system `toybox gzip` |
 | `sha256sum` / `toybox` | per blob hash (always) | system toybox |
-| `curl` | fetch over the `https://` source | fetched once from the signed tools-feed (fetch-bootstrap), cached in `vdlu-tools/<abi>/` |
+| `curl` | fetch over the `https://` source | downloaded once by the WebUI from the signed `vdlu-tools` feed, installed in `/data/adb/vddropbear/vdlu/tools/<abi>/` |
 
 The verifier is vendored, so hardened verify always runs on device with no build-time toolchain. If it is
 ever missing, hardened verify is unavailable and the update aborts cleanly (it never applies anything
 unverified), so the failure mode is a no op, never a corrupted module. The static `curl` is not in the
-`.zip`: the engine fetches it once from the signed, content-addressed tools-feed (same ed25519 trust root)
-and caches it under `vdlu-tools/<abi>/`. Covers `arm64-v8a`, `armeabi-v7a`, `x86_64` and `x86`.
+`.zip`: the WebUI downloads it once from the signed tools-feed, and the engine's `install-tool` adopts it
+only after verifying the signature (same ed25519 trust root) and the hash. Covers `arm64-v8a`, `armeabi-v7a`, `x86_64` and `x86`.
 
 > The slim release also seeds `module/vdlu/baseline.json` (a copy of the signed manifest, so a fresh
 > install is born "current" and never phantom-regresses to a full download), the packer excludes
@@ -164,7 +181,8 @@ and caches it under `vdlu-tools/<abi>/`. Covers `arm64-v8a`, `armeabi-v7a`, `x86
 
 ## Packaging
 
-Nothing to wire: the release zip is the whole `module/` tree (`.github/workflows/release.yml`), so
+Nothing to wire: the release zip is the `module/` tree plus the license notices and a `.sha256` beside each
+file, without this document (`.github/workflows/release.yml`), so
 `vdlu/` and `webroot/vdlu.js` + `webroot/vdlu.css` ship automatically.
 
 ---

@@ -38,8 +38,9 @@ root), quindi le modifiche vengono esaminate tenendo conto di questo.
 ```
 module/     the installable KernelSU / APatch / Magisk module (scripts, WebUI, config, installer)
 patches/    the patch set applied on top of upstream Dropbear (the only changes to the SSH server)
-src/        where CI unpacks upstream Dropbear to build (not committed)
+build/      where the scripts unpack upstream sources to build (not committed)
 scripts/    build and maintenance helpers
+tools/      tests and developer tools
 .github/    CI workflows and issue/PR templates
 docs/       documentation (mirrored to the wiki)
 ```
@@ -64,6 +65,7 @@ nella PR.
 - Una modifica logica per PR, descrivi la motivazione e l'impatto sulla sicurezza.
 - Rispetta lo stile shell esistente (POSIX `sh` / `mksh` di Android, niente bashism).
 - Ogni file reca un breve header SPDX. Mantienilo.
+- Se modifichi la WebUI o la logica di avvio, esegui `python3 tools/webui-test.py` e `sh tools/rollback-test.sh`, e aggiungi un caso per ciò che hai corretto.
 - Aggiorna [`CHANGELOG.md`](../../CHANGELOG.md) sotto `[Unreleased]` per ogni modifica reale e visibile all'utente.
 - Inviando una PR accetti di licenziare il tuo contributo sotto la licenza [Apache-2.0](../../LICENSE) del progetto.
 

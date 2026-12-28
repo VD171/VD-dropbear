@@ -33,13 +33,14 @@
 Tack för ditt intresse. Det här är ett litet, säkerhetskänsligt projekt (det delar ut root), så
 ändringar granskas med det i åtanke.
 
-## Förvarets struktur
+## Repots struktur
 
 ```
 module/     the installable KernelSU / APatch / Magisk module (scripts, WebUI, config, installer)
 patches/    the patch set applied on top of upstream Dropbear (the only changes to the SSH server)
-src/        where CI unpacks upstream Dropbear to build (not committed)
+build/      where the scripts unpack upstream sources to build (not committed)
 scripts/    build and maintenance helpers
+tools/      tests and developer tools
 .github/    CI workflows and issue/PR templates
 docs/       documentation (mirrored to the wiki)
 ```
@@ -50,7 +51,7 @@ Binären byggs från **upstream [mkj/dropbear](https://github.com/mkj/dropbear)*
 `patches/`, checkas in under `module/bin/` och byggs om av CI bara för att bevisa reproducerbarhet. För att bygga lokalt behöver du Android NDK:
 
 ```sh
-scripts/build.sh            # hämtar den spårade upstream, applicerar patchar, bygger alla fyra ABI:er
+scripts/build.sh            # fetches the tracked upstream, applies patches, builds all four ABIs
 ```
 
 Patchuppsättningen är avsiktligt minimal och granskningsbar: en neutral/konfigurerbar identitetssträng,
@@ -62,6 +63,7 @@ och inloggningsskal. Håll gärna nya patchar små, dokumenterade och motiverade
 - En logisk ändring per PR, beskriv motivet och säkerhetspåverkan.
 - Följ den befintliga skalstilen (POSIX `sh` / Android `mksh`, inga bashismer).
 - Varje fil bär en kort SPDX-header. Behåll den.
+- Om du ändrar WebUI:t eller startlogiken, kör `python3 tools/webui-test.py` och `sh tools/rollback-test.sh` och lägg till ett fall för det du rättade.
 - Uppdatera [`CHANGELOG.md`](../../CHANGELOG.md) under `[Unreleased]` för varje verklig, användarsynlig ändring.
 - Genom att skicka in en PR godkänner du att licensiera ditt bidrag under projektets [Apache-2.0](../../LICENSE)-licens.
 

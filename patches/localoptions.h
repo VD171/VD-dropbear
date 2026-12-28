@@ -43,8 +43,8 @@
  * module's stable bin dir, where vddropbear.sh symlinks the bundled tools
  * (scp, rsync, sftp-server) for the running ABI, so scp/rsync work remotely. */
 #define DEFAULT_PATH "/data/adb/vddropbear/bin:/system/bin:/system/xbin:/data/adb/ksu/bin:/sbin"
-/* Root logins use DEFAULT_ROOT_PATH, not DEFAULT_PATH, and on this module every
- * login is root, so this is the one that actually applies. Without it the session
+/* Root logins use DEFAULT_ROOT_PATH, not DEFAULT_PATH, and a
+ * login here defaults to root, so this is the one that usually applies. Without it the session
  * keeps upstream's /usr/sbin:/usr/bin:... (nonexistent on Android) and scp/rsync
  * are not found. */
 #define DEFAULT_ROOT_PATH "/data/adb/vddropbear/bin:/system/bin:/system/xbin:/data/adb/ksu/bin:/sbin"
@@ -54,6 +54,5 @@
 #define DROPBEAR_SFTPSERVER 1
 #define SFTPSERVER_PATH "/data/adb/vddropbear/bin/sftp-server"
 
-/* openpty() is forced on at build time (build.sh / CI) because the
- * cross-compile configure cannot probe the Android target for it; bionic
- * provides openpty() from API 23. Without it, interactive PTY sessions fail. */
+/* openpty() needs nothing here: bionic declares it in <pty.h> and the cross-compile
+ * configure detects it with the NDK. Without it, interactive PTY sessions would fail. */

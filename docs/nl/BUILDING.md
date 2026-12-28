@@ -32,12 +32,12 @@
 
 VD Dropbear levert de **[Dropbear](https://github.com/mkj/dropbear) upstream** (de tag vastgezet in
 [`UPSTREAM_VERSION`](../../UPSTREAM_VERSION)) plus de kleine, controleerbare patchset in
-[`patches/`](../../patches/). De CI bouwt het, je kunt het lokaal reproduceren.
+[`patches/`](../../patches/). De CI bewijst de gecommitte binaries, je kunt ze lokaal reproduceren.
 
 ## Snel starten
 
 ```sh
-# eenmalig: een Android NDK (r27 of nieuwer)
+# eenmalig: een Android NDK (r27 of nieuwer bouwt, r29 reproduceert de gecommitte bytes)
 export NDK=/path/to/android-ndk
 
 # bouw elke ABI (arm64-v8a armeabi-v7a x86 x86_64)
@@ -50,7 +50,7 @@ ABIS="arm64-v8a" ./scripts/build.sh
 `scripts/build.sh` kloont de vastgezette upstream-tag, past `patches/*.patch` en `localoptions.h` toe, en
 cross-compileert dan `vddropbear` en `dropbearkey` naar `module/bin/<abi>/`. De uitvoer is een
 **dynamische** ELF (`file` meldt `dynamically linked, interpreter /system/bin/linker64 … for Android
-24`), gelinkt tegen de bionic-libc die elk Android-toestel al heeft. libtomcrypt blijft ingebed in het
+24`), gelinkt tegen de bionic-libc die elk Android-toestel al heeft. libtomcrypt blijft ingebed in de
 binary, alleen de C-bibliotheek is dynamisch. Zie [Dynamisch, geen static-PIE](#dynamisch-geen-static-pie).
 
 De binaries **worden** gecommit onder `module/bin/<abi>/`, met per-bestand-`sha256`-herkomst in
@@ -75,7 +75,7 @@ De C-bibliotheek van Android (bionic) biedt geen `crypt()`, `crypt_r()`, noch ee
 NDK stelt geen `<crypt.h>` beschikbaar. Dus het standaard wachtwoordpad van Dropbear, dat `crypt(password,
 salt)` aanroept en vergelijkt met `/etc/shadow`, kan simpelweg niet gebouwd of uitgevoerd worden op
 Android. Er is ook geen `libcrypt` om tegen te linken, en OpenSSL's `libcrypto` binnenhalen enkel voor
-een wachtwoord-hash zou een grote, onhandige afhankelijkheid zijn voor een statisch binary.
+een wachtwoord-hash zou een grote, onhandige afhankelijkheid zijn voor een kleine binary.
 
 **Ons antwoord:** `crypt()` helemaal niet gebruiken. Wachtwoord-auth verifieert het aangeboden
 wachtwoord met **PBKDF2-HMAC-SHA256** tegen een hash-bestand (`DROPBEAR_PASSWD_FILE`), een publieke,
@@ -118,22 +118,23 @@ Je kunt dit zelf zien:
 llvm-nm build/dropbear-*/libtomcrypt/src/misc/pkcs5/pkcs_5_2.o
 # -> alleen een datamarkering, geen pkcs_5_alg2
 
-# HMAC daarentegen is volledig gecompileerd (Dropbear gebruikt het voor SSH-MAC's):
-llvm-nm build/dropbear-*/libtomcrypt/src/mac/hmac/hmac_memory.o
-# -> definieert hmac_memory
+# SHA-256 daarentegen is volledig gecompileerd (Dropbear gebruikt het voor SSH-MAC's):
+llvm-nm build/dropbear-*/libtomcrypt/src/hashes/sha2/sha256.o
+# -> definieert sha256_process
 ```
 
-**Ons antwoord:** PBKDF2 zelf bouwen op de primitieven die Dropbear *wel* compileert. `hmac_memory` en
-de geregistreerde `sha256`-hash zijn beide aanwezig en linkbaar, dus patch `0003` implementeert
-PBKDF2-HMAC-SHA256 rechtstreeks (RFC 2898, een enkel uitvoerblok van 32 bytes, aangezien `dkLen ==
-hLen` voor SHA-256). We declareren `hmac_memory` zelf (zelfde probleem van verborgen prototype als
-hierboven) en het object wordt bij het linken uit `libtomcrypt.a` gehaald. Het resultaat is standaard
-PBKDF2 en dus interoperabel: de hash die de WebUI berekent met de **WebCrypto** `deriveBits` van de
-browser is byte voor byte identiek aan wat de server berekent, geverifieerd tegen Pythons
-`hashlib.pbkdf2_hmac` als een derde, onafhankelijke implementatie.
+**Ons antwoord:** PBKDF2 zelf bouwen op de primitieve die Dropbear *wel* compileert. De SHA-256
+ervan (`sha256_init`, `sha256_process`, `sha256_done`) is aanwezig en linkbaar, dus patch `0003`
+implementeert PBKDF2-HMAC-SHA256 rechtstreeks (RFC 2898, één uitvoerblok van 32 bytes, omdat `dkLen
+== hLen` voor SHA-256). De twee HMAC-pads hangen alleen van het wachtwoord af, dus ze worden één
+keer gehasht en hun toestand wordt in elke iteratie hergebruikt. Zo wordt een wachtwoord minstens
+twee keer zo snel gecontroleerd als met een HMAC-functie in een lus, met hetzelfde resultaat. Het
+resultaat is standaard PBKDF2 en dus interoperabel: de hash die de WebUI berekent met de
+**WebCrypto** `deriveBits` van de browser is byte voor byte identiek aan wat de server berekent,
+geverifieerd tegen Pythons `hashlib.pbkdf2_hmac` als een derde, onafhankelijke implementatie.
 
 > **Kort gezegd:** Android geeft je geen `crypt()`, en Dropbears ingebedde PBKDF2 wordt tot niets
-> gecompileerd. Wachtwoord-auth is hier een PBKDF2-HMAC-SHA256 vanaf nul boven op libtomcrypts HMAC, met
+> gecompileerd. Wachtwoord-auth is hier een PBKDF2-HMAC-SHA256 vanaf nul boven op libtomcrypts SHA-256, met
 > de crypt()-build-guard verwijderd. Geen OpenSSL/`libcrypto`, geen obfuscatie, geen systeem-shadow.
 
 ---
@@ -147,16 +148,16 @@ de CI:
 - Een **static-PIE**-build *lijkt* in orde (`file` meldt een schone `static-pie executable`) en linkt
   foutloos, maar **doet een SIGSEGV op het moment dat hij op het toestel draait** (geverifieerd op een
   arm64 Android 16-telefoon, exit 139, geen bruikbare tombstone). Statische executables op Android zijn
-  broos, de betrouwbare vorm is een normaal dynamisch binary, wat ook de manier is waarop elke gevestigde
+  broos, de betrouwbare vorm is een normale dynamische binary, wat ook de manier is waarop elke gevestigde
   Android-dropbear wordt geleverd.
 - Een **statische, non-PIE**-build start niet eens: bionic weigert hem met
   `executable's TLS segment is underaligned … needs to be at least 64 for ARM64 Bionic`.
 - Dus de build is **dynamisch** (`make` zonder `STATIC=1`, `-pie`), en linkt alleen de bionic-libc, op
-  elk toestel aanwezig. libtomcrypt blijft statisch in het binary ingebed, dus er is geen extra
+  elk toestel aanwezig. libtomcrypt blijft statisch in de binary ingebed, dus er is geen extra
   bibliotheek om te leveren.
 
 Les voor het testen: **`qemu-aarch64` (qemu-user) is hier geen geldige smoke test** (het geeft ook een
-segfault op deze binaries), en een geslaagde compile+link evenmin. **Draai het binary op een echt arm64
+segfault op deze binaries), en een geslaagde compile+link evenmin. **Draai de binary op een echt arm64
 Android-toestel.** (Dit is op precies deze manier gevalideerd: de
 daemon werd op een alternatieve poort op een live toestel gestart en een wachtwoord-login werd bevestigd
 als geslaagd, met een fout wachtwoord afgewezen.)
@@ -164,7 +165,7 @@ als geslaagd, met een fout wachtwoord afgewezen.)
 ## Geen `-E`-flag
 
 De server wordt met `--disable-syslog` gebouwd, dus logt hij altijd naar stderr en de upstream-optie
-`-E` ("log to stderr") **bestaat niet** in dit binary, hem meegeven print `Invalid option -E` en de
+`-E` ("log to stderr") **bestaat niet** in deze binary, hem meegeven print `Invalid option -E` en de
 daemon start nooit. De argumentenbouwer van de module geeft `-E` daarom niet mee.
 
 ## openpty
@@ -191,8 +192,7 @@ verscheidene libc-functies verkeerd detecteert bij cross-compileren. Het script 
 de volledigheid zijn de onderdelen:
 
 1. **Een cache-seed van functies die bionic mist** maar die configure denkt te hebben, zodat in plaats
-   daarvan de compat-versies gecompileerd worden: `recallocarray`, `close_range`, `getentropy`,
-   `getrandom`, `nl_langinfo`, `setpwent`/`getpwent`/`endpwent`, `crypt`, `futimes`, `lutimes`,
+   daarvan de compat-versies gecompileerd worden: `recallocarray`, `close_range`, `reallocarray`, `setpwent`/`getpwent`/`endpwent`, `crypt`, `futimes`, `lutimes`,
    `strtonum`, `pledge`, `explicit_bzero`.
 2. **`-DHAVE_ATTRIBUTE__SENTINEL__=1 -DHAVE_ATTRIBUTE__NONNULL__=1`.** Zonder deze doet OpenSSH's
    `defines.h` een `#define __sentinel__` (leeg), wat vervolgens bionics eigen
@@ -206,7 +206,7 @@ de volledigheid zijn de onderdelen:
    gebruikt resolver-interna die bionic niet blootstelt. Geen van beide wordt gebruikt door
    `sftp-server` of `scp`.
 5. **`-Wl,--allow-multiple-definition`.** `reallocarray` is het spiegelbeeld van de functies in (1):
-   bionic *declareert* het niet in API 24, dus OpenSSH compileert zijn eigen compat, maar het **symbool**
+   bionic *declareert* het niet in API 28, dus OpenSSH compileert zijn eigen compat, maar het **symbool**
    bestaat wel degelijk in `libc.a`, dus de twee botsen bij het linken. Het duplicaat toestaan neemt dat
    van bionic, wat prima is.
 6. **`pw_gecos` tegen NULL beschermen in `pwcopy()`.** bionics `getpwuid()` geeft een `NULL`-`pw_gecos`
@@ -219,7 +219,10 @@ de volledigheid zijn de onderdelen:
 De vastgezette versies staan bovenaan `scripts/build-bundles.sh` (`ZLIB_VERSION`, `RSYNC_VERSION`,
 `OPENSSH_VERSION`).
 
-## Eén enkele ABI met de hand reproduceren
+## Eén enkele ABI met de hand bouwen
+
+Dit toont de stappen. Gebruik voor de gecommitte bytes `ABIS=arm64-v8a ./scripts/build.sh`, dat de vlaggen voor
+reproduceerbaarheid toevoegt.
 
 ```sh
 git clone --depth 1 --branch "$(cat UPSTREAM_VERSION)" https://github.com/mkj/dropbear /tmp/db

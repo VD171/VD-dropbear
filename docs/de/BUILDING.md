@@ -32,12 +32,12 @@
 
 VD Dropbear liefert das **[Dropbear](https://github.com/mkj/dropbear)-Upstream** (das in
 [`UPSTREAM_VERSION`](../../UPSTREAM_VERSION) fixierte Tag) plus das kleine, prüfbare Patch-Set in
-[`patches/`](../../patches/). Die CI baut es, du kannst es lokal reproduzieren.
+[`patches/`](../../patches/). Die CI belegt die committeten Binaries, du kannst sie lokal reproduzieren.
 
 ## Schnellstart
 
 ```sh
-# einmalig: ein Android NDK (r27 oder neuer)
+# einmalig: ein Android NDK (r27 oder neuer baut, r29 reproduziert die committeten Bytes)
 export NDK=/path/to/android-ndk
 
 # baue jede ABI (arm64-v8a armeabi-v7a x86 x86_64)
@@ -54,7 +54,7 @@ cross-kompiliert dann `vddropbear` und `dropbearkey` nach `module/bin/<abi>/`. D
 eingebettet, nur die C-Bibliothek ist dynamisch. Siehe [Dynamisch, nicht static-PIE](#dynamisch-nicht-static-pie).
 
 Die Binaries **werden committet** unter `module/bin/<abi>/`, mit `sha256`-Provenienz pro Datei in
-`module/bin/PROVENANCE.json`. Die CI baut sie nicht bei jedem Tag. Sie baut sie mit einem fixierten NDK
+`module/bin/PROVENANCE.json`. Die CI baut sie nicht bei jedem Git-Tag. Sie baut sie mit einem fixierten NDK
 aus dem Quellcode neu und stellt sicher, dass die Ausgabe Byte für Byte identisch mit den committeten
 Bytes ist, sodass das Release reproduzierbar ist. Upstream-Aktualisierungen werden von Hand neu gebaut
 und committet.
@@ -76,7 +76,7 @@ Die C-Bibliothek von Android (bionic) bietet weder `crypt()`, `crypt_r()` noch e
 Das NDK stellt kein `<crypt.h>` bereit. Der Standard-Passwortpfad von Dropbear, der `crypt(password,
 salt)` aufruft und gegen `/etc/shadow` vergleicht, lässt sich also auf Android schlicht nicht bauen
 oder ausführen. Es gibt auch kein `libcrypt` zum Linken, und OpenSSLs `libcrypto` nur für einen
-Passwort-Hash hereinzuziehen wäre eine große, unhandliche Abhängigkeit für ein statisches Binary.
+Passwort-Hash hereinzuziehen wäre eine große, unhandliche Abhängigkeit für ein kleines Binary.
 
 **Unsere Antwort:** `crypt()` gar nicht verwenden. Die Passwort-Auth prüft das vorgelegte Passwort mit
 **PBKDF2-HMAC-SHA256** gegen eine Hash-Datei (`DROPBEAR_PASSWD_FILE`), eine öffentliche, standardisierte,
@@ -119,23 +119,24 @@ Du kannst das selbst sehen:
 llvm-nm build/dropbear-*/libtomcrypt/src/misc/pkcs5/pkcs_5_2.o
 # -> nur ein Datenmarker, kein pkcs_5_alg2
 
-# HMAC dagegen ist voll kompiliert (Dropbear nutzt es für SSH-MACs):
-llvm-nm build/dropbear-*/libtomcrypt/src/mac/hmac/hmac_memory.o
-# -> definiert hmac_memory
+# SHA-256 dagegen ist voll kompiliert (Dropbear nutzt es für SSH-MACs):
+llvm-nm build/dropbear-*/libtomcrypt/src/hashes/sha2/sha256.o
+# -> definiert sha256_process
 ```
 
-**Unsere Antwort:** PBKDF2 selbst auf den Primitiven bauen, die Dropbear *tatsächlich* kompiliert.
-`hmac_memory` und der registrierte `sha256`-Hash sind beide vorhanden und linkbar, also implementiert
-der Patch `0003` PBKDF2-HMAC-SHA256 direkt (RFC 2898, ein einzelner 32-Byte-Ausgabeblock, da `dkLen ==
-hLen` für SHA-256). Wir deklarieren `hmac_memory` selbst (dasselbe Problem mit verstecktem Prototyp wie
-oben) und das Objekt wird beim Linken aus `libtomcrypt.a` gezogen. Das Ergebnis ist Standard-PBKDF2 und
-damit interoperabel: der Hash, den die WebUI mit dem **WebCrypto**-`deriveBits` des Browsers berechnet,
-ist byteidentisch mit dem, den der Server berechnet, verifiziert gegen Pythons `hashlib.pbkdf2_hmac` als
-dritte, unabhängige Implementierung.
+**Unsere Antwort:** PBKDF2 selbst auf der Primitive aufbauen, die Dropbear *tatsächlich* kompiliert.
+Sein SHA-256 (`sha256_init`, `sha256_process`, `sha256_done`) ist vorhanden und linkbar, also
+implementiert Patch `0003` PBKDF2-HMAC-SHA256 direkt (RFC 2898, ein einzelner 32-Byte-Ausgabeblock,
+da `dkLen == hLen` für SHA-256). Die beiden HMAC-Pads hängen nur vom Passwort ab, sie werden deshalb
+einmal gehasht und ihr Zustand wird in jeder Iteration wiederverwendet. So wird ein Passwort
+mindestens doppelt so schnell geprüft wie mit einer HMAC-Funktion in einer Schleife, bei gleichem
+Ergebnis. Das Ergebnis ist Standard-PBKDF2 und damit interoperabel: der Hash, den die WebUI mit dem
+**WebCrypto**-`deriveBits` des Browsers berechnet, ist byteidentisch mit dem, den der Server
+berechnet, verifiziert gegen Pythons `hashlib.pbkdf2_hmac` als dritte, unabhängige Implementierung.
 
 > **Kurz gesagt:** Android gibt dir kein `crypt()`, und Dropbears eingebettetes PBKDF2 wird zu nichts
 > kompiliert. Die Passwort-Auth ist hier ein von Grund auf neues PBKDF2-HMAC-SHA256 über libtomcrypts
-> HMAC, mit entferntem crypt()-Build-Guard. Kein OpenSSL/`libcrypto`, keine Verschleierung, kein
+> SHA-256, mit entferntem crypt()-Build-Guard. Kein OpenSSL/`libcrypto`, keine Verschleierung, kein
 > System-Shadow.
 
 ---
@@ -162,7 +163,7 @@ diesen Binaries ebenfalls einen Segfault), und ein erfolgreiches Compile+Link au
 Binary auf einem echten arm64-Android-Gerät aus.** (Das wurde genau so validiert: der Daemon wurde auf einem alternativen Port auf einem Live-Gerät
 gestartet und ein Passwort-Login als erfolgreich bestätigt, ein falsches Passwort abgewiesen.)
 
-## Keine `-E`-Flag
+## Kein `-E`-Flag
 
 Der Server wird mit `--disable-syslog` gebaut, loggt also immer nach stderr, und die Upstream-Option
 `-E` („log to stderr") **existiert nicht** in diesem Binary, sie zu übergeben gibt `Invalid option -E`
@@ -183,7 +184,7 @@ reproduzierbar sind.
 
 - **rsync** (mit eingebettetem popt + zlib) kompiliert sauber, sobald du seinem configure sagst, dass
   bionic kein `lutimes` hat (`ac_cv_func_lutimes=no`).
-- **sftp-server** und **scp** stammen aus **OpenSSH portable**, gebaut mit `--without-openssl` (OpenSSLs
+- **sftp-server** und **scp** stammen aus **OpenSSH portable**, gebaut mit `--without-openssl` (OpenSSHs
   eingebaute Krypto reicht für diese beiden), mit einem kleinen statischen **zlib**, das dieses Skript
   zuerst baut.
 
@@ -192,10 +193,9 @@ Cross-Kompilieren mehrere libc-Funktionen falsch erkennt. Das Skript kodiert die
 Protokoll sind die Teile:
 
 1. **Ein Cache-Seed der Funktionen, die bionic fehlen**, die configure aber zu haben glaubt, damit
-   stattdessen die Compat-Versionen kompiliert werden: `recallocarray`, `close_range`, `getentropy`,
-   `getrandom`, `nl_langinfo`, `setpwent`/`getpwent`/`endpwent`, `crypt`, `futimes`, `lutimes`,
+   stattdessen die Compat-Versionen kompiliert werden: `recallocarray`, `close_range`, `reallocarray`, `setpwent`/`getpwent`/`endpwent`, `crypt`, `futimes`, `lutimes`,
    `strtonum`, `pledge`, `explicit_bzero`.
-2. **`-DHAVE_ATTRIBUTE__SENTINEL__=1 -DHAVE_ATTRIBUTE__NONNULL__=1`.** Ohne sie macht OpenSSLs
+2. **`-DHAVE_ATTRIBUTE__SENTINEL__=1 -DHAVE_ATTRIBUTE__NONNULL__=1`.** Ohne sie macht OpenSSHs
    `defines.h` ein `#define __sentinel__` (leer), was dann bionics eigenes
    `__attribute__((__sentinel__(1)))` in `<unistd.h>` verstümmelt und jede Kompilierung mit
    `expected ')'` scheitern lässt.
@@ -207,7 +207,7 @@ Protokoll sind die Teile:
    Resolver-Interna, die bionic nicht offenlegt. Keines von beiden wird von `sftp-server` oder `scp`
    genutzt.
 5. **`-Wl,--allow-multiple-definition`.** `reallocarray` ist das Spiegelbild der Funktionen in (1):
-   bionic *deklariert* es in API 24 nicht, also kompiliert OpenSSH sein eigenes Compat, aber das
+   bionic *deklariert* es in API 28 nicht, also kompiliert OpenSSH sein eigenes Compat, aber das
    **Symbol** existiert sehr wohl in `libc.a`, sodass die beiden beim Linken kollidieren. Das Duplikat
    zuzulassen nimmt bionics, was in Ordnung ist.
 6. **`pw_gecos` in `pwcopy()` gegen NULL absichern.** bionics `getpwuid()` gibt ein `NULL`-`pw_gecos`
@@ -220,7 +220,10 @@ Protokoll sind die Teile:
 Die fixierten Versionen stehen oben in `scripts/build-bundles.sh` (`ZLIB_VERSION`, `RSYNC_VERSION`,
 `OPENSSH_VERSION`).
 
-## Eine einzelne ABI von Hand reproduzieren
+## Eine einzelne ABI von Hand bauen
+
+Das zeigt die einzelnen Schritte. Für die committeten Bytes nimm `ABIS=arm64-v8a ./scripts/build.sh`, das die
+Flags für die Reproduzierbarkeit ergänzt.
 
 ```sh
 git clone --depth 1 --branch "$(cat UPSTREAM_VERSION)" https://github.com/mkj/dropbear /tmp/db

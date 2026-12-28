@@ -30,19 +30,22 @@
 
 # Configuration
 
-Settings live in `/data/adb/vddropbear/config` (seeded from `module/common/config.default` on first
-boot). The **WebUI** edits this file for you, you can also edit it by hand. It is sourced as shell, so
-use `KEY=value` with no spaces around `=`. Settings are not secret and live on device-encrypted
+Settings live in `/data/adb/vddropbear/config` (seeded from `module/common/config.default` at
+install). The **WebUI** edits this file for you, you can also edit it by hand. It is sourced as shell, so
+use `KEY=value` with no spaces around `=`, and quote a value that contains spaces or `;`. Settings are not secret and live on device-encrypted
 storage, secrets (host keys, authorized keys, password hashes) live in the secret store, never here.
 
-Apply changes by restarting the daemon (the WebUI's **Save & restart** does this).
+Apply changes by restarting the daemon (the WebUI's **Save & restart** does this). The last configuration
+that really started is kept in `config.good`: when a new one cannot start, its port, binds, receive window,
+host-key type and `START_IN_BFU` come back from there. Those may be
+wider than the new ones, so a login or forwarding permission then stays on only if both configurations grant it.
 
 ## General
 
 | Key | Default | Meaning |
 |-----|---------|---------|
-| `ENABLED` | `1` | Start the daemon at boot. `0` disables it entirely. |
-| `START_IN_BFU` | `0` | `0`: start only after first unlock (AFU), secrets stay on credential-encrypted (CE) storage. `1`: also start before first unlock (BFU), secrets move to device-encrypted (DE) storage, readable before unlock. |
+| `ENABLED` | `1` | Allow the daemon to run. `0` blocks every start (boot, Action, WebUI), and applying it stops a running daemon and its sessions. |
+| `START_IN_BFU` | `0` | `0`: start only after first unlock (AFU), secrets stay on credential-encrypted (CE) storage. `1`: also start before first unlock (BFU), secrets live on device-encrypted (DE) storage, readable before unlock. Changing it in the WebUI moves the secrets, a hand edit does not. |
 | `PORT` | `2222` | Default listening port (per-bind ports can override it in `LISTEN_ADDRESSES`). |
 
 ## Listening / binds (composable)
@@ -58,26 +61,29 @@ loopback rather than every interface.
 | `LISTEN_IPV6` | `1` | Include IPv6 binds. |
 | `LISTEN_ADDRESSES` | `""` | Extra specific binds, comma-separated: `addr` (uses `PORT`) or `addr:port`, IPv4 or IPv6. |
 
+At boot, an address that does not exist yet (Wi-Fi still connecting, for example) is bound by the daemon itself once it appears, whether the daemon was waiting for it to start or was already running on its other addresses. After a start by hand, the status shows the addresses it could not listen on: restart the daemon once they exist.
+
 > **SSH over USB (no wifi, no ADB).** Turn on the phone's **USB tethering** and add its USB address
 > (usually `192.168.42.129`) to `LISTEN_ADDRESSES`, with `LISTEN_ALL` off. The daemon is then reachable
 > only through the cable, which is typically faster and steadier than wireless for large transfers.
+> The address is bound when the daemon starts, so turn tethering on first, then **Save & restart**.
 
 ## Identity
 
 | Key | Default | Meaning |
 |-----|---------|---------|
-| `HIDE_IDENT` | `1` | Send a neutral SSH identity banner so scanners cannot fingerprint the exact server/version. |
-| `IDENT_STRING` | `""` | A custom identity string. Empty uses the neutral built-in default. |
+| `HIDE_IDENT` | `1` | Use `IDENT_STRING` when it is valid. The banner is neutral (`SSH-2.0-ssh`) in every other case, `0` never reveals the version. |
+| `IDENT_STRING` | `""` | A custom identity: `SSH-2.0-` plus a name, under 64 characters, no space or further `-`. Empty or invalid uses the neutral default. |
 
 ## Authentication
 
-A login runs as the account you authenticate as: **root** by default, or a lower-privilege account (`shell`, `system`). Keys are the default, passwords are opt-in.
+A login runs as the account you authenticate as: **root** by default, or a lower-privilege account (`shell`, `system`). Keys are the default and log in as root only, `shell` and `system` need a password. Passwords are opt-in.
 
 | Key | Default | Meaning |
 |-----|---------|---------|
 | `PUBKEY_AUTH` | `1` | Allow public-key login (reads the authorized keys in the secret store). |
 | `PASSWORD_AUTH` | `0` | Allow password login. When off, the daemon is started with password auth disabled. |
-| `MAX_AUTH_TRIES` | `3` | Maximum authentication attempts per connection. |
+| `MAX_AUTH_TRIES` | `3` | Failed attempts allowed per connection. `0`, blank or invalid means `3`. |
 
 ## Session / environment
 
@@ -86,7 +92,7 @@ A login runs as the account you authenticate as: **root** by default, or a lower
 | `LOGIN_SHELL` | `""` | Login shell (absolute path). Blank = account default. |
 | `HOME_DIR` | `/data/adb` | Session `HOME` and starting directory (absolute path). Blank = root's home (`/`). |
 | `PASS_ENV` | `1` | Pass the daemon's platform environment (`BOOTCLASSPATH` etc.) to login sessions, needed by root-ops tools run over SSH that shell out to the Android framework (`am`, `content`, `pm`). |
-| `EXTRA_ENV` | `""` | Extra environment, `K=V;K2=V2` (needs `PASS_ENV` on). |
+| `EXTRA_ENV` | `""` | Extra environment, `'K=V;K2=V2'` (needs `PASS_ENV` on). An entry that is not `NAME=value` is skipped. Names starting with `DROPBEAR_` are ignored. |
 | `IDLE_TIMEOUT` | `0` | Disconnect after N idle seconds. `0` disables. |
 | `KEEPALIVE` | `0` | Send a keepalive every N seconds. `0` disables. |
 | `RECEIVE_WINDOW` | `""` | Dropbear receive window size. Empty uses the default. |
@@ -97,7 +103,7 @@ A login runs as the account you authenticate as: **root** by default, or a lower
 |-----|---------|---------|
 | `ALLOW_LOCAL_FORWARD` | `0` | Allow local (`-L`) port forwarding. |
 | `ALLOW_REMOTE_FORWARD` | `0` | Allow remote (`-R`) port forwarding. |
-| `GATEWAY_PORTS` | `0` | Let forwarded remote ports bind to all interfaces. |
+| `GATEWAY_PORTS` | `0` | Let forwarded remote ports bind to all interfaces (needs `ALLOW_REMOTE_FORWARD`). |
 
 ## Host key
 
@@ -118,10 +124,26 @@ Not configured here, resolved from `START_IN_BFU`:
 It holds the host key, `authorized_keys`, and the `passwd` hash file. See
 [BUILDING.md](BUILDING.md) for the password hash format.
 
+## Updater
+
+The **Updates** tab keeps its own settings in `/data/adb/vddropbear/vdlu/config`:
+
+| Key | Default | Meaning |
+|-----|---------|---------|
+| `auto_on_webui_open` | `1` | Check for updates, and install them, when the WebUI opens. |
+| `auto_on_reboot` | `1` | The same at every boot, even when the daemon is disabled. With `0`, an update that already waits for a reboot is still finished. |
+| `silent_update` | `0` | Do not show the reboot bar. |
+| `boot_retry_interval` | `30` | Seconds between tries when the device boots offline. |
+| `boot_retry_minutes` | `1440` | How long to keep trying. `0` disables the retry. |
+| `net_policy` | `any` | Network allowed for downloads: `any`, `wifi` or `mobile`. |
+| `source` | the public feed | Where the signed feed is read from. |
+
+Set both `auto_` keys to `0` and the module makes no network request unless you press a button.
+
 ## Interface preferences
 
 The WebUI's language, theme and interface scale are **not** part of this configuration. They are
-personal display settings, kept by the WebUI on the device and chosen in its **Interface** tab, with
+personal display settings, kept by the WebUI on the device and chosen under **Interface** in its **Settings** tab, with
 no effect on the daemon or the config file. See the [user guide](USER-GUIDE.md).
 
 <!-- doc-footer -->

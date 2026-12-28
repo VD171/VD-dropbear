@@ -38,8 +38,9 @@
 ```
 module/     the installable KernelSU / APatch / Magisk module (scripts, WebUI, config, installer)
 patches/    the patch set applied on top of upstream Dropbear (the only changes to the SSH server)
-src/        where CI unpacks upstream Dropbear to build (not committed)
+build/      where the scripts unpack upstream sources to build (not committed)
 scripts/    build and maintenance helpers
+tools/      tests and developer tools
 .github/    CI workflows and issue/PR templates
 docs/       documentation (mirrored to the wiki)
 ```
@@ -60,9 +61,10 @@ scripts/build.sh            # fetches the tracked upstream, applies patches, bui
 
 ## طلبات الدمج
 
-- تغيير منطقي واحد لكل PR؛ واوصف الدافع والأثر الأمني.
+- تغيير منطقي واحد لكل PR، وصِف الدافع والأثر الأمني.
 - التزم بأسلوب الصدفة القائم (POSIX `sh` / Android `mksh`؛ دون bashisms).
 - كل ملف يحمل ترويسة SPDX قصيرة. أبقِها.
+- إذا غيّرت WebUI أو منطق البدء، فشغّل `python3 tools/webui-test.py` و`sh tools/rollback-test.sh`، وأضف حالة لما أصلحته.
 - حدّث [`CHANGELOG.md`](../../CHANGELOG.md) تحت `[Unreleased]` عند أي تغيير حقيقي يراه المستخدم.
 - بتقديمك PR فإنك توافق على ترخيص مساهمتك بموجب رخصة [Apache-2.0](../../LICENSE) الخاصة بالمشروع.
 

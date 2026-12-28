@@ -41,12 +41,13 @@ connexion fonctionnelle, y compris le transfert de fichiers et le mode avant le 
 ## 1. Installer
 
 Flashez le zip du module dans le gestionnaire **KernelSU**, **APatch** ou **Magisk** (ou depuis un shell
-avec `ksud module install` / `apd module install`), puis ouvrez la **WebUI** du module.
+avec `ksud module install` / `apd module install`) et redémarrez, car c'est à ce moment que le gestionnaire l'active.
+Ouvrez ensuite la **WebUI** du module.
 
 ## 2. Ajouter une clé (recommandé)
 
-Dans la WebUI, sous **Authorized keys**, collez votre clé publique (`ssh-ed25519 AAAA... you@host`) et
-appuyez sur **Add key**. Les clés sont la valeur par défaut et la façon la plus sûre d'entrer.
+Dans la WebUI, sous **Clés autorisées**, collez votre clé publique (`ssh-ed25519 AAAA... you@host`) et
+appuyez sur **Ajouter une clé**. Les clés sont la valeur par défaut et la façon la plus sûre d'entrer.
 
 Pour générer une clé sur votre ordinateur, si vous n'en avez pas :
 
@@ -58,17 +59,20 @@ cat ~/.ssh/id_ed25519.pub     # paste this into the WebUI
 ## 3. Ou définir un mot de passe
 
 La connexion par mot de passe est désactivée par défaut (une connexion est root par défaut, donc les clés sont
-préférées). Pour l'activer, activez **Password login** dans les réglages, puis sous **Password accounts**
+préférées). Pour l'activer, activez **Connexion par mot de passe** dans les réglages, puis sous **Comptes avec mot de passe**
 définissez un mot de passe pour l'utilisateur de connexion. Le hachage est calculé dans votre navigateur
 avec PBKDF2, le mot de passe lui-même ne quitte jamais la page.
 
 ## 4. Choisir un port et où écouter
 
-Sous **Settings**, définissez le **Port** et choisissez les binds. Par défaut, VD Dropbear écoute
+Sous **Paramètres**, définissez le **Port** et choisissez les binds. Par défaut, VD Dropbear écoute
 uniquement sur **loopback**, pour l'atteindre depuis votre LAN ou un VPN, activez les interfaces
-voulues. Évitez **Listen on all interfaces** sauf si vous comprenez l'exposition que cela implique.
+voulues. Évitez **Écouter sur toutes les interfaces** sauf si vous comprenez l'exposition que cela implique.
 
-Appuyez sur **Save & restart** pour appliquer, puis sur **Start** s'il n'est pas déjà en marche.
+Appuyez sur **Enregistrer et redémarrer** pour appliquer. Les sessions SSH ouvertes survivent à un redémarrage du démon. Si
+le démon ne peut pas démarrer avec le nouveau port ou les nouvelles adresses, il écoute de nouveau sur les derniers qui
+fonctionnaient, avec les options de connexion les plus strictes entre les anciennes et les nouvelles, et la WebUI le
+signale.
 
 ## 5. Se connecter
 
@@ -88,7 +92,7 @@ Pour des transferts plus rapides et plus stables, sans aucun réseau, atteignez 
 
 1. Branchez le câble, puis sur le téléphone activez le **partage de connexion USB** (Paramètres -> Réseau -> Point d'accès et partage de connexion).
 2. Le téléphone rejoint un petit réseau USB uniquement, en général à `192.168.42.129`.
-3. À l'étape 4 ci-dessus, ajoutez cette adresse aux **binds spécifiques** (`LISTEN_ADDRESSES`) et laissez **toutes les interfaces** désactivé, pour que le démon ne réponde que par le câble.
+3. Le partage de connexion toujours actif, revenez à l'étape 4 ci-dessus, ajoutez cette adresse au champ **Binds supplémentaires** (`LISTEN_ADDRESSES`) et laissez **toutes les interfaces** désactivé, pour que le démon ne réponde que par le câble.
 
 Connectez-vous ensuite à l'adresse USB plutôt qu'à l'adresse sans fil :
 
@@ -105,20 +109,20 @@ Si `192.168.42.129` n'est pas l'adresse sur votre appareil, vérifiez l'interfac
 Par défaut, le démon démarre uniquement **après** que vous avez déverrouillé l'appareil une fois (AFU),
 car ses secrets résident sur un stockage chiffré par identifiants. Si vous avez besoin de SSH **avant**
 le premier déverrouillage (par exemple pour déverrouiller un appareil à distance après un redémarrage),
-activez **Start before first unlock (BFU)**. Les secrets passent alors sur un stockage chiffré par
-appareil, lisible avant le déverrouillage : un compromis délibéré et documenté. Voir
+activez **Démarrer avant le premier déverrouillage (BFU)**. La WebUI déplace alors les clés, les mots de
+passe et la clé d'hôte vers le stockage chiffré par appareil, lisible avant le déverrouillage : un compromis
+délibéré et documenté. Le désactiver les ramène à leur place. Voir
 [Modèle de sécurité](../../README.fr.md#modèle-de-sécurité) dans le README.
 
 ## 7. Contrôler le démon
 
-- **WebUI :** Start / Stop / Restart, et état en direct (en marche, PID, port, mode, empreinte de la host
-  key).
-- **Bouton Action du gestionnaire :** (re)lance le démon.
+- **WebUI :** **Démarrer**, **Redémarrer** (les sessions ouvertes survivent), **Arrêter** (les ferme aussi), et état en direct (en marche, PID, port, mode, empreinte de la clé d'hôte).
+- **Bouton Action du gestionnaire :** démarre le démon, ou indique son état s'il est déjà en marche.
 - Il démarre aussi automatiquement au boot (sauf si vous le désactivez).
 
 ## 8. Personnaliser l'interface
 
-L'onglet **Interface** adapte la WebUI à vous, sans toucher au démon :
+La section **Interface**, en haut de **Paramètres**, adapte la WebUI à vous sans toucher au démon :
 
 - **Langue.** Choisissez parmi 22 langues. La disposition suit automatiquement les écritures de droite
   à gauche (arabe, persan).
@@ -128,16 +132,23 @@ L'onglet **Interface** adapte la WebUI à vous, sans toucher au démon :
 Chaque choix est enregistré sur l'appareil et appliqué à la prochaine ouverture de la WebUI. Rien de
 tout cela ne change la façon dont le démon SSH fonctionne.
 
+## 9. Mises à jour
+
+Le module se met à jour lui-même depuis un flux signé, et c'est **activé par défaut** : il vérifie et installe au
+démarrage et quand vous ouvrez la WebUI. L'onglet **Mises à jour** contient les deux interrupteurs, une
+vérification manuelle, une politique réseau (tous, Wi-Fi uniquement, mobile uniquement) et un mode silencieux.
+Voir la [Configuration](CONFIGURATION.md) pour toutes les clés.
+
 ## Dépannage
 
-- **Il ne démarre pas.** Vérifiez `/data/adb/vddropbear/state/daemon.log`. Assurez-vous que **Enabled**
-  est activé et qu'une host key a pu être générée.
+- **Il ne démarre pas.** Vérifiez `/data/adb/vddropbear/state/daemon.log`. Assurez-vous que **Activé**
+  est activé et qu'une clé d'hôte a pu être générée. Si les adresses sur lesquelles il écoute n'existent pas encore au démarrage, il démarre de lui-même dès qu'une d'elles apparaît.
 - **Clé rejetée.** Confirmez que la ligne de la clé publique est exactement celle que propose votre
-  client, et que le nom d'utilisateur avec lequel vous vous connectez est un compte que le système résout (généralement `root`).
+  client, et que le nom d'utilisateur est `root` : la connexion par clé ne fonctionne que pour root.
 - **Impossible de se connecter depuis une autre machine.** Vous êtes probablement encore en bind
   uniquement sur loopback : activez l'interface voulue et redémarrez.
-- **SFTP/scp échoue mais le shell fonctionne.** Assurez-vous que le `sftp-server` inclus a été livré pour
-  votre ABI, l'état de la WebUI montre l'ABI détectée.
+- **SFTP/scp échoue mais le shell fonctionne.** Les outils de transfert de fichiers sont compilés pour Android 9 et
+  versions ultérieures, et ne sont disponibles que pour `root`. L'état de la WebUI montre l'ABI détectée.
 
 <!-- doc-footer -->
 

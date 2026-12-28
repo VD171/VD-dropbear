@@ -38,8 +38,9 @@ değişiklikler bu göz önünde bulundurularak incelenir.
 ```
 module/     the installable KernelSU / APatch / Magisk module (scripts, WebUI, config, installer)
 patches/    the patch set applied on top of upstream Dropbear (the only changes to the SSH server)
-src/        where CI unpacks upstream Dropbear to build (not committed)
+build/      where the scripts unpack upstream sources to build (not committed)
 scripts/    build and maintenance helpers
+tools/      tests and developer tools
 .github/    CI workflows and issue/PR templates
 docs/       documentation (mirrored to the wiki)
 ```
@@ -55,7 +56,7 @@ scripts/build.sh            # fetches the tracked upstream, applies patches, bui
 ```
 
 Yama kümesi bilinçli olarak asgari ve denetlenebilirdir: nötr/yapılandırılabilir bir kimlik dizesi,
-`authorized_keys` ve parola dosyası için yapılandırmayla sürülen yollar ve oturumun ev dizini ile oturum
+`authorized_keys` ve parola dosyası için yapılandırmadan okunan yollar ve oturumun ev dizini ile oturum
 açma kabuğu için bir yama. Lütfen yeni yamaları küçük, belgelenmiş ve PR'de gerekçelendirilmiş
 tutun.
 
@@ -64,19 +65,20 @@ tutun.
 - PR başına bir mantıksal değişiklik, motivasyonu ve güvenlik etkisini açıklayın.
 - Mevcut kabuk stiline uyun (POSIX `sh` / Android `mksh`, bashism yok).
 - Her dosya kısa bir SPDX başlığı taşır. Onu koruyun.
+- WebUI'yi veya başlatma mantığını değiştirirseniz `python3 tools/webui-test.py` ve `sh tools/rollback-test.sh` komutlarını çalıştırın ve düzelttiğiniz şey için bir durum ekleyin.
 - Gerçek, kullanıcıya görünür her değişiklik için [`CHANGELOG.md`](../../CHANGELOG.md)'yi `[Unreleased]` altında güncelleyin.
 - Bir PR göndererek, katkınızı projenin [Apache-2.0](../../LICENSE) lisansı altında lisanslamayı kabul edersiniz.
 
 ## Çeviriler
 
 README ve belgeler birçok dilde tutulur (`README.<lang>.md`). İngilizce gerçeğin kaynağıdır, çeviriler
-onu izler. Bir çeviriyi geliştirir veya bir dil eklerseniz, yapıyı ve bölüm bağlantı noktalarını
+onu izler. Bir çeviriyi geliştirir veya bir dil eklerseniz, yapıyı ve bölüm bağlantılarını (anchor)
 İngilizce sürümle aynı tutun.
 
 ## Hataları ve güvenlik sorunlarını bildirme
 
-Hatalar ve özellik istekleri için sorun şablonlarını kullanın. Bir cihazı tehlikeye atabilecek her şey
-için, [`SECURITY.md`](SECURITY.md)'yi izleyin ve kamuya açık bir sorun açmak yerine özel olarak
+Hatalar ve özellik istekleri için issue şablonlarını kullanın. Bir cihazı tehlikeye atabilecek her şey
+için, [`SECURITY.md`](SECURITY.md)'yi izleyin ve herkese açık bir issue açmak yerine özel olarak
 bildirin.
 
 <!-- doc-footer -->

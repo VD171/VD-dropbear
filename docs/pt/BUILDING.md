@@ -32,18 +32,18 @@
 
 O VD Dropbear entrega o **[Dropbear](https://github.com/mkj/dropbear) upstream** (a tag fixada em
 [`UPSTREAM_VERSION`](../../UPSTREAM_VERSION)) mais o conjunto de patches pequeno e auditável em
-[`patches/`](../../patches/). A CI o compila, você pode reproduzi-lo localmente.
+[`patches/`](../../patches/). A CI comprova os binários commitados, você pode reproduzi-los localmente.
 
 ## Início rápido
 
 ```sh
-# uma vez: um Android NDK (r27 ou mais novo)
+# uma vez: um Android NDK (r27 ou mais novo compila, o r29 reproduz os bytes commitados)
 export NDK=/path/to/android-ndk
 
-# compila todos os ABIs (arm64-v8a armeabi-v7a x86 x86_64)
+# compila todas as ABIs (arm64-v8a armeabi-v7a x86 x86_64)
 ./scripts/build.sh
 
-# ou só um, para iterar rápido
+# ou só uma, para iterar rápido
 ABIS="arm64-v8a" ./scripts/build.sh
 ```
 
@@ -75,7 +75,7 @@ A biblioteca C do Android (bionic) não fornece `crypt()`, `crypt_r()`, nem um b
 NDK não expõe nenhum `<crypt.h>`. Então o caminho padrão de senha do Dropbear, que chama
 `crypt(password, salt)` e compara contra `/etc/shadow`, simplesmente não pode ser compilado nem
 executado no Android. Também não há nenhum `libcrypt` para ligar, e puxar o `libcrypto` do OpenSSL só
-para um hash de senha seria uma dependência grande e desajeitada para um binário estático.
+para um hash de senha seria uma dependência grande e desajeitada para um binário pequeno.
 
 **Nossa resposta:** não usar `crypt()` de jeito nenhum. A autenticação por senha verifica a senha
 apresentada com **PBKDF2-HMAC-SHA256** contra um arquivo de hash (`DROPBEAR_PASSWD_FILE`), uma KDF
@@ -96,7 +96,7 @@ Com `HAVE_CRYPT` não definido (sempre, na bionic) e a autenticação por senha 
 `#error` rígido. Como nosso verificador nunca chama `crypt()`, o patch `0003` **remove esse guard**.
 (Ele deixa intacta a checagem de "pelo menos um método de autenticação deve estar habilitado".)
 
-### 3. a armadilha do libtomcrypt: o PBKDF2 é compilado *para fora*
+### 3. a armadilha do libtomcrypt: o PBKDF2 fica *fora* da compilação
 
 O Dropbear embute um **libtomcrypt** enxuto, que *de fato* contém o PBKDF2 (`pkcs_5_alg2`,
 `src/misc/pkcs5/pkcs_5_2.c`). A correção óbvia é chamá-lo. Ela não funciona, por duas razões que se
@@ -118,22 +118,23 @@ Você pode ver isso por si mesmo:
 llvm-nm build/dropbear-*/libtomcrypt/src/misc/pkcs5/pkcs_5_2.o
 # -> só um marcador de dados, sem pkcs_5_alg2
 
-# o HMAC, por outro lado, é totalmente compilado (o Dropbear o usa para os MACs do SSH):
-llvm-nm build/dropbear-*/libtomcrypt/src/mac/hmac/hmac_memory.o
-# -> define hmac_memory
+# o SHA-256, por outro lado, é totalmente compilado (o Dropbear o usa para os MACs do SSH):
+llvm-nm build/dropbear-*/libtomcrypt/src/hashes/sha2/sha256.o
+# -> define sha256_process
 ```
 
-**Nossa resposta:** construir o PBKDF2 nós mesmos sobre as primitivas que o Dropbear *de fato*
-compila. `hmac_memory` e o hash `sha256` registrado estão ambos presentes e linkáveis, então o patch
-`0003` implementa o PBKDF2-HMAC-SHA256 diretamente (RFC 2898, um único bloco de saída de 32 bytes, já
-que `dkLen == hLen` para SHA-256). Declaramos `hmac_memory` nós mesmos (mesmo problema de protótipo
-escondido de cima) e o objeto é puxado de `libtomcrypt.a` na ligação. O resultado é PBKDF2 padrão e,
-portanto, interoperável: o hash que a WebUI calcula com o **WebCrypto** `deriveBits` do navegador é
-byte a byte idêntico ao que o servidor calcula, verificado contra o `hashlib.pbkdf2_hmac` do Python
-como uma terceira implementação independente.
+**Nossa resposta:** construir o PBKDF2 nós mesmos sobre a primitiva que o Dropbear *de fato*
+compila. O SHA-256 dele (`sha256_init`, `sha256_process`, `sha256_done`) está presente e é linkável,
+então o patch `0003` implementa o PBKDF2-HMAC-SHA256 diretamente (RFC 2898, um único bloco de saída
+de 32 bytes, já que `dkLen == hLen` para SHA-256). Os dois preenchimentos do HMAC dependem só da
+senha, então são processados uma vez e o estado deles é reaproveitado em cada iteração. Isso confere
+uma senha pelo menos duas vezes mais rápido do que chamar uma função HMAC em laço, com o mesmo
+resultado. O resultado é PBKDF2 padrão e, portanto, interoperável: o hash que a WebUI calcula com o
+**WebCrypto** `deriveBits` do navegador é byte a byte idêntico ao que o servidor calcula, verificado
+contra o `hashlib.pbkdf2_hmac` do Python como uma terceira implementação independente.
 
-> **Em resumo:** o Android não te dá nenhum `crypt()`, e o PBKDF2 embutido do Dropbear é compilado
-> para nada. A autenticação por senha aqui é um PBKDF2-HMAC-SHA256 do zero sobre o HMAC do
+> **Em resumo:** o Android não te dá nenhum `crypt()`, e o PBKDF2 embutido do Dropbear não gera nada
+> na compilação. A autenticação por senha aqui é um PBKDF2-HMAC-SHA256 do zero sobre o SHA-256 do
 > libtomcrypt, com o guard de compilação do crypt() removido. Sem OpenSSL/`libcrypto`, sem ofuscação,
 > sem shadow do sistema.
 
@@ -190,8 +191,7 @@ detecta errado várias funções da libc ao compilar cruzado. O script codifica 
 registro, as peças são:
 
 1. **Um seed de cache das funções que a bionic não tem** mas que o configure acha que tem, para que as
-   versões compat sejam compiladas no lugar: `recallocarray`, `close_range`, `getentropy`,
-   `getrandom`, `nl_langinfo`, `setpwent`/`getpwent`/`endpwent`, `crypt`, `futimes`, `lutimes`,
+   versões compat sejam compiladas no lugar: `recallocarray`, `close_range`, `reallocarray`, `setpwent`/`getpwent`/`endpwent`, `crypt`, `futimes`, `lutimes`,
    `strtonum`, `pledge`, `explicit_bzero`.
 2. **`-DHAVE_ATTRIBUTE__SENTINEL__=1 -DHAVE_ATTRIBUTE__NONNULL__=1`.** Sem eles, o `defines.h` do
    OpenSSH faz `#define __sentinel__` (vazio), o que então estraga o próprio
@@ -205,7 +205,7 @@ registro, as peças são:
    `getrrsetbyname.c` usa internos do resolver que a bionic não expõe. Nenhum dos dois é usado pelo
    `sftp-server` ou pelo `scp`.
 5. **`-Wl,--allow-multiple-definition`.** `reallocarray` é o espelho das funções em (1): a bionic não
-   a *declara* na API 24, então o OpenSSH compila o próprio compat, mas o **símbolo** de fato existe
+   a *declara* na API 28, então o OpenSSH compila o próprio compat, mas o **símbolo** de fato existe
    em `libc.a`, então os dois colidem na ligação. Permitir a duplicata pega o da bionic, o que é
    ok.
 6. **Proteger `pw_gecos` contra NULL em `pwcopy()`.** O `getpwuid()` da bionic retorna um `pw_gecos`
@@ -218,7 +218,10 @@ registro, as peças são:
 As versões fixadas ficam no topo do `scripts/build-bundles.sh` (`ZLIB_VERSION`, `RSYNC_VERSION`,
 `OPENSSH_VERSION`).
 
-## Reproduzindo um único ABI à mão
+## Compilando uma única ABI à mão
+
+Isto mostra as etapas. Para obter os bytes commitados use `ABIS=arm64-v8a ./scripts/build.sh`, que adiciona as
+flags de reprodutibilidade.
 
 ```sh
 git clone --depth 1 --branch "$(cat UPSTREAM_VERSION)" https://github.com/mkj/dropbear /tmp/db

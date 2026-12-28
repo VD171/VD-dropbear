@@ -33,47 +33,67 @@
 ## W repozytorium
 
 ```
-module/                     the installable module
-  module.prop               id, name, version
-  service.sh                boot entry (BFU/AFU start policy)
-  action.sh                 manager Action: (re)launch the daemon
-  customize.sh              install-time setup
-  uninstall.sh              stop the daemon on removal
-  common/
-    vddropbear.sh           core library (config, secret store, daemon, argv)
-    vddb-webui.sh           WebUI backend (the verbs the page drives)
-    config.default          shipped default configuration (documented)
-  webroot/
-    index.html              the WebUI
-    assets/                 logos
-  bin/<abi>/                committed SSH binaries (CI rebuilds to prove reproducible)
-  META-INF/                 Magisk/KSU installer stub
-patches/                    auditable patches vs upstream Dropbear + localoptions.h
-scripts/
-  build.sh                  build the daemon for all ABIs
-  build-bundles.sh          build sftp-server, scp, rsync for all ABIs
-docs/                       documentation (this folder) + per-language subdirs
-.github/workflows/         ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, wiki-sync.yml
-UPSTREAM_VERSION            the pinned upstream Dropbear tag
+VD-dropbear/
+├── module/                # moduł instalowalny
+│   ├── module.prop        # id, nazwa, wersja
+│   ├── service.sh         # punkt wejścia przy rozruchu (polityka startu BFU/AFU)
+│   ├── action.sh          # Action menedżera: uruchamia demona albo podaje jego stan
+│   ├── customize.sh       # konfiguracja w czasie instalacji
+│   ├── uninstall.sh       # zatrzymuje demona przy usuwaniu
+│   ├── sepolicy.rule      # reguły SELinux (żadne nie są potrzebne, udokumentowane)
+│   ├── update.json        # informacje o wersji do sprawdzania aktualizacji przez menedżera
+│   ├── common/
+│   │   ├── vddropbear.sh  # biblioteka główna (config, magazyn sekretów, demon, argv)
+│   │   ├── vddb-webui.sh  # backend WebUI (polecenia, które wywołuje strona)
+│   │   └── config.default # dostarczona konfiguracja domyślna (udokumentowana)
+│   ├── webroot/
+│   │   ├── index.html     # WebUI
+│   │   ├── scripts.js     # logika strony
+│   │   ├── styles.css     # style strony
+│   │   ├── lang/          # teksty interfejsu, jeden plik na język
+│   │   ├── vdlu-i18n/     # teksty panelu Aktualizacje, jeden plik na język
+│   │   └── assets/        # logo
+│   ├── bin/<abi>/         # commitowane binarki SSH (CI przebudowuje je, aby udowodnić odtwarzalność)
+│   ├── vdlu/              # silnik aktualizacji, jego weryfikator i zaufany klucz
+│   ├── licenses/          # licencje dołączonych binarek
+│   ├── .vd/               # kontrola integralności uruchamiana przy wgrywaniu zipa
+│   └── META-INF/          # stub instalatora Magisk/KSU
+├── patches/               # audytowalne łatki względem upstream Dropbear + localoptions.h
+├── scripts/
+│   ├── build.sh           # buduje demona dla wszystkich ABI
+│   ├── build-bundles.sh   # buduje sftp-server, scp, rsync dla wszystkich ABI
+│   ├── preflight.sh       # kontrole do przejścia przed wydaniem
+│   └── repack-baseline.sh # pakuje i podpisuje manifest aktualizacji
+├── tools/
+│   ├── webui-test.py      # testy WebUI w przeglądarce
+│   ├── rollback-test.sh   # testy przywracania ustawień i ponawiania startu przy rozruchu
+│   └── screenshots/       # generator zrzutów ekranu WebUI
+├── docs/                  # dokumentacja (ten folder) + podkatalogi na język
+├── .github/scripts/       # kontrole i generatory używane przez CI
+├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, wiki-sync.yml
+└── UPSTREAM_VERSION       # przypięty tag upstream Dropbear
 ```
 
 ## W czasie działania (na urządzeniu, nie w repozytorium)
 
 ```
 /data/adb/vddropbear/
-  config                    the live configuration you (or the WebUI) edit
-  state/daemon.log          the daemon log
-  secret/                   secrets, ONLY when START_IN_BFU=1 (device-encrypted)
+├── config              # aktywna konfiguracja, którą edytujesz ty (lub WebUI)
+├── config.good         # ostatnia konfiguracja, która wystartowała
+├── bin/                # dowiązania do dołączonych narzędzi dla tego ABI
+├── state/daemon.log    # log demona
+├── vdlu/               # ustawienia i stan mechanizmu aktualizacji
+└── secret/             # sekrety, TYLKO gdy START_IN_BFU=1 (szyfrowane na poziomie urządzenia)
 
 /data/misc_ce/0/vddropbear/
-  secret/                   secrets by default (credential-encrypted, AFU only)
-    hostkey_<type>          the host key
-    authorized_keys         public keys
-    passwd                  password hashes (PBKDF2)
+└── secret/             # sekrety domyślnie (szyfrowane poświadczeniami, tylko AFU)
+    ├── hostkey_<type>  # klucz hosta
+    ├── authorized_keys # klucze publiczne
+    └── passwd          # hashe haseł (PBKDF2)
 ```
 
 Konfiguracja uruchomieniowa i sekrety są celowo zachowywane przy odinstalowaniu, więc ponowna
-instalacja zachowuje Twoje ustawienia i klucze. Aby je usunąć, skasuj te katalogi ręcznie.
+instalacja zachowuje Twoje ustawienia i klucze. Aby je usunąć, skasuj te katalogi ręcznie. Log demona i pliki robocze aktualizatora (pobrane pliki, kopie do przywrócenia) są usuwane. Ustawienia samego aktualizatora zostają.
 
 <!-- doc-footer -->
 

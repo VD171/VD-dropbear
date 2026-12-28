@@ -41,17 +41,22 @@ specific is runtime config or a secret.
   daemon instance (start / stop / status / restart).
 - `module/service.sh`: boot entry. Honours the BFU/AFU start policy, in AFU mode it waits for
   credential-encrypted storage to unlock without stalling boot.
-- `module/action.sh` is the manager's **Action** button: (re)launch the daemon. It never reads stdin
+- `module/action.sh` is the manager's **Action** button: start the daemon, or report its status if it is already running. It never reads stdin
   and detaches the daemon into its own session, so the manager does not hang.
 - `module/common/vddb-webui.sh` + `module/webroot/index.html`: the WebUI backend and page.
 - `patches/`: small, auditable patches applied to upstream Dropbear at build time.
 - `scripts/build.sh`, `scripts/build-bundles.sh`: the build. `.github/workflows/release.yml`: a manual
-  dispatch that zips the committed tree and publishes the release.
+  dispatch that rebuilds the binaries, proves they match the committed ones, zips the tree and publishes
+  the release.
 
 ## Daemon lifecycle (single instance)
 
-`vddb_start` loads the config, stops any running instance, ensures a host key exists, then spawns one
-daemon. The binary is shipped as `vddropbear`, so its process name matches `pgrep -x` exactly (Android
+`vddb_start` loads the config, ensures a host key exists, stops any running listener, spawns one daemon
+and waits for it to come up. Every open session is a fork of the listener with the same process name, so
+the listener is identified by its pid file. A restart replaces only the listener and open sessions
+survive, while `vddb_stop_all` (the WebUI's **Stop**, or `ENABLED=0`) closes them too.
+A configuration that never started and fails is started again with the launch settings of the last one that
+worked (`config.good`), at boot, from Action and from the WebUI alike. The binary is shipped as `vddropbear`, so its process name matches `pgrep -x` exactly (Android
 `mksh` has no `exec -a`). It is launched with `setsid` so it detaches from the caller's process group,
 which is what keeps the manager's Action from blocking.
 
@@ -66,14 +71,16 @@ the root cgroup (which the freezer never touches) before the fork, so the daemon
 is a no-op at boot (already at `/`) and on platforms without the freezer, do not "simplify" the spawn
 back to a bare `setsid`.
 
+A start at boot that fails, or that leaves an address of `LISTEN_ADDRESSES` unbound, is retried in the background, less and less often, until every address is bound or someone stops the daemon. Starts and stops never overlap: one lock puts the boot retry, the Action button and the WebUI in line. The daemon log is cut back to its newest part once it passes 1 MiB.
+
 ## The secret store (CE vs DE, BFU vs AFU)
 
 Settings are not secret and live on device-encrypted storage (`/data/adb/vddropbear`), readable at
 boot. Secrets (host key, `authorized_keys`, password hashes) default to **credential-encrypted**
 storage (`/data/misc_ce/0/vddropbear`), which only unlocks after the user authenticates. Turning on
 `START_IN_BFU` moves the secrets to device-encrypted storage so the daemon can run before first
-unlock, at the cost of those secrets being readable earlier. The module computes which store to use at
-each boot stage.
+unlock, at the cost of those secrets being readable earlier. When the
+WebUI changes the setting it carries the secrets to the new store and removes the old copy.
 
 ## The patch set
 
@@ -91,8 +98,8 @@ The SSH server stays upstream Dropbear, our changes are a few reviewable patches
 
 A static page in the manager's WebUI (KernelSU / APatch / WebUI-X). It drives
 `module/common/vddb-webui.sh` through the `ksu.exec` bridge: status, start/stop/restart, config
-read/write, and management of keys and password accounts. All data crosses the bridge base64-encoded,
-so the shell never interprets it, password hashes are computed in the browser with WebCrypto, so the
+read/write, and management of keys and password accounts. Data crosses the bridge base64-encoded
+or shell-quoted, so the shell never interprets it, password hashes are computed in the browser with WebCrypto, so the
 clear-text password never leaves the page.
 
 <!-- doc-footer -->

@@ -38,8 +38,9 @@ então as mudanças são revisadas com isso em mente.
 ```
 module/     the installable KernelSU / APatch / Magisk module (scripts, WebUI, config, installer)
 patches/    the patch set applied on top of upstream Dropbear (the only changes to the SSH server)
-src/        where CI unpacks upstream Dropbear to build (not committed)
+build/      where the scripts unpack upstream sources to build (not committed)
 scripts/    build and maintenance helpers
+tools/      tests and developer tools
 .github/    CI workflows and issue/PR templates
 docs/       documentation (mirrored to the wiki)
 ```
@@ -47,7 +48,7 @@ docs/       documentation (mirrored to the wiki)
 ## Compilação
 
 O binário é compilado a partir do **upstream [mkj/dropbear](https://github.com/mkj/dropbear)**
-mais os patches em `patches/`, commitado em `module/bin/` e recompilado pelo CI apenas para provar a
+mais os patches em `patches/`, commitado em `module/bin/` e recompilado pela CI apenas para provar a
 reprodutibilidade. Para compilar localmente você precisa do Android NDK:
 
 ```sh
@@ -64,6 +65,7 @@ documentados e justificados no PR.
 - Uma mudança lógica por PR, descreva a motivação e o impacto na segurança.
 - Siga o estilo de shell existente (POSIX `sh` / Android `mksh`, sem bashisms).
 - Todo arquivo carrega um cabeçalho SPDX curto. Mantenha-o.
+- Se você mudar a WebUI ou a lógica de início, rode `python3 tools/webui-test.py` e `sh tools/rollback-test.sh`, e acrescente um caso para o que corrigiu.
 - Atualize o [`CHANGELOG.md`](../../CHANGELOG.md) sob `[Unreleased]` para qualquer mudança real e visível ao usuário.
 - Ao enviar um PR você concorda em licenciar sua contribuição sob a licença [Apache-2.0](../../LICENSE) do projeto.
 

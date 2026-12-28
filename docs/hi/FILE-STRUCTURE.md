@@ -33,47 +33,67 @@
 ## रिपॉज़िटरी में
 
 ```
-module/                     the installable module
-  module.prop               id, name, version
-  service.sh                boot entry (BFU/AFU start policy)
-  action.sh                 manager Action: (re)launch the daemon
-  customize.sh              install-time setup
-  uninstall.sh              stop the daemon on removal
-  common/
-    vddropbear.sh           core library (config, secret store, daemon, argv)
-    vddb-webui.sh           WebUI backend (the verbs the page drives)
-    config.default          shipped default configuration (documented)
-  webroot/
-    index.html              the WebUI
-    assets/                 logos
-  bin/<abi>/                committed SSH binaries (CI rebuilds to prove reproducible)
-  META-INF/                 Magisk/KSU installer stub
-patches/                    auditable patches vs upstream Dropbear + localoptions.h
-scripts/
-  build.sh                  build the daemon for all ABIs
-  build-bundles.sh          build sftp-server, scp, rsync for all ABIs
-docs/                       documentation (this folder) + per-language subdirs
-.github/workflows/         ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, wiki-sync.yml
-UPSTREAM_VERSION            the pinned upstream Dropbear tag
+VD-dropbear/
+├── module/                # इंस्टॉल करने योग्य मॉड्यूल
+│   ├── module.prop        # id, नाम, संस्करण
+│   ├── service.sh         # बूट एंट्री (BFU/AFU स्टार्ट नीति)
+│   ├── action.sh          # मैनेजर का Action बटन: डेमॉन शुरू करता है या उसकी स्थिति बताता है
+│   ├── customize.sh       # इंस्टॉल के समय का सेटअप
+│   ├── uninstall.sh       # हटाने पर डेमॉन को रोकता है
+│   ├── sepolicy.rule      # SELinux नियम (किसी की ज़रूरत नहीं, प्रलेखित)
+│   ├── update.json        # मैनेजर की अपडेट जाँच के लिए संस्करण जानकारी
+│   ├── common/
+│   │   ├── vddropbear.sh  # कोर लाइब्रेरी (कॉन्फ़िग, सीक्रेट स्टोर, डेमॉन, argv)
+│   │   ├── vddb-webui.sh  # WebUI बैकएंड (वे कमांड जिन्हें पेज चलाता है)
+│   │   └── config.default # शिप की गई डिफ़ॉल्ट कॉन्फ़िगरेशन (प्रलेखित)
+│   ├── webroot/
+│   │   ├── index.html     # WebUI
+│   │   ├── scripts.js     # पेज का लॉजिक
+│   │   ├── styles.css     # पेज की स्टाइल
+│   │   ├── lang/          # इंटरफ़ेस के टेक्स्ट, हर भाषा की एक फ़ाइल
+│   │   ├── vdlu-i18n/     # अपडेट पैनल के टेक्स्ट, हर भाषा की एक फ़ाइल
+│   │   └── assets/        # लोगो
+│   ├── bin/<abi>/         # कमिट की गई SSH बाइनरियाँ (CI पुनरुत्पादनीयता साबित करने के लिए दोबारा बिल्ड करता है)
+│   ├── vdlu/              # अपडेटर इंजन, उसका सत्यापनकर्ता और विश्वसनीय कुंजी
+│   ├── licenses/          # बंडल की गई बाइनरियों के लाइसेंस
+│   ├── .vd/               # zip फ़्लैश करते समय चलने वाली अखंडता जाँच
+│   └── META-INF/          # Magisk/KSU इंस्टॉलर स्टब
+├── patches/               # अपस्ट्रीम Dropbear की तुलना में ऑडिट-योग्य पैच + localoptions.h
+├── scripts/
+│   ├── build.sh           # सभी ABIs के लिए डेमॉन बिल्ड करें
+│   ├── build-bundles.sh   # सभी ABIs के लिए sftp-server, scp, rsync बिल्ड करें
+│   ├── preflight.sh       # रिलीज़ से पहले पास होने वाली जाँचें
+│   └── repack-baseline.sh # अपडेटर मैनिफ़ेस्ट को पैक और हस्ताक्षरित करता है
+├── tools/
+│   ├── webui-test.py      # WebUI के ब्राउज़र टेस्ट
+│   ├── rollback-test.sh   # सेटिंग्स रोलबैक और बूट पर पुनः प्रयास के टेस्ट
+│   └── screenshots/       # WebUI स्क्रीनशॉट जनरेटर
+├── docs/                  # दस्तावेज़ीकरण (यह फ़ोल्डर) + प्रति-भाषा उपनिर्देशिकाएँ
+├── .github/scripts/       # CI द्वारा उपयोग की जाने वाली जाँचें और जनरेटर
+├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, wiki-sync.yml
+└── UPSTREAM_VERSION       # पिन किया गया अपस्ट्रीम Dropbear टैग
 ```
 
 ## रनटाइम पर (डिवाइस पर, रिपॉज़िटरी में नहीं)
 
 ```
 /data/adb/vddropbear/
-  config                    the live configuration you (or the WebUI) edit
-  state/daemon.log          the daemon log
-  secret/                   secrets, ONLY when START_IN_BFU=1 (device-encrypted)
+├── config              # लाइव कॉन्फ़िगरेशन जिसे आप (या WebUI) संपादित करते हैं
+├── config.good         # आखिरी कॉन्फ़िगरेशन जो शुरू हुआ
+├── bin/                # इस ABI के बंडल किए गए टूल के लिंक
+├── state/daemon.log    # डेमॉन लॉग
+├── vdlu/               # अपडेटर की सेटिंग्स और स्थिति
+└── secret/             # सीक्रेट्स, केवल तभी जब START_IN_BFU=1 (डिवाइस-एन्क्रिप्टेड)
 
 /data/misc_ce/0/vddropbear/
-  secret/                   secrets by default (credential-encrypted, AFU only)
-    hostkey_<type>          the host key
-    authorized_keys         public keys
-    passwd                  password hashes (PBKDF2)
+└── secret/             # डिफ़ॉल्ट रूप से सीक्रेट्स (क्रेडेंशियल-एन्क्रिप्टेड, केवल AFU)
+    ├── hostkey_<type>  # होस्ट कुंजी
+    ├── authorized_keys # सार्वजनिक कुंजियाँ
+    └── passwd          # पासवर्ड हैश (PBKDF2)
 ```
 
 रनटाइम कॉन्फ़िग और सीक्रेट को जानबूझकर तब भी रखा जाता है जब आप अनइंस्टॉल करते हैं, ताकि पुनः इंस्टॉल करने
-पर आपकी सेटिंग्स और कुंजियाँ बनी रहें। इन्हें मिटाने के लिए, उन डायरेक्टरियों को हाथ से हटाएँ।
+पर आपकी सेटिंग्स और कुंजियाँ बनी रहें। इन्हें मिटाने के लिए, उन डायरेक्टरियों को हाथ से हटाएँ। डेमॉन का लॉग और अपडेटर की कार्य फ़ाइलें (डाउनलोड, रोलबैक की प्रतियाँ) हटा दी जाती हैं। अपडेटर की अपनी सेटिंग्स बनी रहती हैं।
 
 <!-- doc-footer -->
 

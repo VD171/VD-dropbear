@@ -1,18 +1,18 @@
 {
-  "_comment": "Per-ABI provenance for ed25519-mini beside this file (STANDARDS.md 8, HARD). tooling/provenance-check.sh enforces that binaries[].file names the binary. The aggregate vdlu/verify/PROVENANCE.json carries the shared crypto/build context.",
-  "module": "vddropbear",
+  "_comment": "Provenance for the bundled pre-compiled binary in this ABI dir. tooling/provenance-check.sh verifies the binary's name appears under binaries[].file.",
+  "module": "VDLiveUpdate",
   "abi": "arm64-v8a",
   "binaries": [
     {
       "file": "ed25519-mini",
       "source": "https://tweetnacl.cr.yp.to/20140427/tweetnacl.c",
-      "version": "TweetNaCl 20140427",
-      "license": "public domain",
-      "sha256": "a05deda8f50671b899f9ae4adaf64e28be5a7242c76e0a3273852f415180e0f7",
-      "bytes": 18152,
-      "build_flags": "-O2 -ffunction-sections -fdata-sections -Wl,--gc-sections, then llvm-strip",
-      "toolchain": "Android NDK r29 clang, API 28",
-      "reproduce": "build.sh (wrapper main.c over TweetNaCl crypto_sign_open)"
+      "version": "TweetNaCl 20140427 (VDLU verify-only wrapper main.c)",
+      "commit": "n/a (dated upstream release, not a git repo)",
+      "license": "public-domain (TweetNaCl)",
+      "sha256": "e1162dab26b6cfb6dfe5dd144ef7d03c767c22b9ed97bbaedcf502bdb9e0cf30",
+      "build_flags": "-O2 -ffunction-sections -fdata-sections -Wl,--gc-sections; then llvm-strip",
+      "toolchain": "Android NDK r29 clang, api 26",
+      "reproduce": "verify/ed25519-mini/build.sh"
     }
   ]
 }

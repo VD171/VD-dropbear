@@ -33,48 +33,68 @@
 ## Di dalam repositori
 
 ```
-module/                     the installable module
-  module.prop               id, name, version
-  service.sh                boot entry (BFU/AFU start policy)
-  action.sh                 manager Action: (re)launch the daemon
-  customize.sh              install-time setup
-  uninstall.sh              stop the daemon on removal
-  common/
-    vddropbear.sh           core library (config, secret store, daemon, argv)
-    vddb-webui.sh           WebUI backend (the verbs the page drives)
-    config.default          shipped default configuration (documented)
-  webroot/
-    index.html              the WebUI
-    assets/                 logos
-  bin/<abi>/                committed SSH binaries (CI rebuilds to prove reproducible)
-  META-INF/                 Magisk/KSU installer stub
-patches/                    auditable patches vs upstream Dropbear + localoptions.h
-scripts/
-  build.sh                  build the daemon for all ABIs
-  build-bundles.sh          build sftp-server, scp, rsync for all ABIs
-docs/                       documentation (this folder) + per-language subdirs
-.github/workflows/         ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, wiki-sync.yml
-UPSTREAM_VERSION            the pinned upstream Dropbear tag
+VD-dropbear/
+├── module/                # modul yang dapat dipasang
+│   ├── module.prop        # id, nama, versi
+│   ├── service.sh         # titik masuk saat boot (kebijakan mulai BFU/AFU)
+│   ├── action.sh          # Action manajer: memulai daemon atau melaporkan statusnya
+│   ├── customize.sh       # penyiapan saat instalasi
+│   ├── uninstall.sh       # menghentikan daemon saat dihapus
+│   ├── sepolicy.rule      # aturan SELinux (tidak ada yang diperlukan, terdokumentasi)
+│   ├── update.json        # informasi versi untuk pemeriksaan pembaruan oleh manajer
+│   ├── common/
+│   │   ├── vddropbear.sh  # pustaka inti (config, penyimpanan rahasia, daemon, argv)
+│   │   ├── vddb-webui.sh  # backend WebUI (perintah yang dijalankan oleh halaman)
+│   │   └── config.default # konfigurasi default bawaan (terdokumentasi)
+│   ├── webroot/
+│   │   ├── index.html     # WebUI
+│   │   ├── scripts.js     # logika halaman
+│   │   ├── styles.css     # gaya halaman
+│   │   ├── lang/          # teks antarmuka, satu berkas per bahasa
+│   │   ├── vdlu-i18n/     # teks panel Pembaruan, satu berkas per bahasa
+│   │   └── assets/        # logo
+│   ├── bin/<abi>/         # biner SSH yang di-commit (CI membangun ulang untuk membuktikan bahwa biner dapat direproduksi)
+│   ├── vdlu/              # mesin pembaru, verifikator, dan kunci tepercayanya
+│   ├── licenses/          # lisensi biner yang disertakan
+│   ├── .vd/               # pemeriksaan integritas yang dijalankan saat zip di-flash
+│   └── META-INF/          # stub pemasang Magisk/KSU
+├── patches/               # patch yang dapat diaudit terhadap Dropbear upstream + localoptions.h
+├── scripts/
+│   ├── build.sh           # membangun daemon untuk semua ABI
+│   ├── build-bundles.sh   # membangun sftp-server, scp, rsync untuk semua ABI
+│   ├── preflight.sh       # pemeriksaan yang harus lulus sebelum rilis
+│   └── repack-baseline.sh # mengemas dan menandatangani manifes pembaru
+├── tools/
+│   ├── webui-test.py      # pengujian WebUI di browser
+│   ├── rollback-test.sh   # pengujian pengembalian pengaturan dan percobaan ulang saat boot
+│   └── screenshots/       # pembuat tangkapan layar WebUI
+├── docs/                  # dokumentasi (folder ini) + subdirektori per bahasa
+├── .github/scripts/       # pemeriksaan dan generator yang dipakai CI
+├── .github/workflows/     # ci.yml (lint+preflight), release.yml (dispatch -> publish), reproducible-binaries.yml, wiki-sync.yml
+└── UPSTREAM_VERSION       # tag Dropbear upstream yang disematkan
 ```
 
 ## Saat runtime (di perangkat, bukan di repo)
 
 ```
 /data/adb/vddropbear/
-  config                    the live configuration you (or the WebUI) edit
-  state/daemon.log          the daemon log
-  secret/                   secrets, ONLY when START_IN_BFU=1 (device-encrypted)
+├── config              # konfigurasi aktif yang Anda (atau WebUI) edit
+├── config.good         # konfigurasi terakhir yang berhasil dimulai
+├── bin/                # tautan ke alat yang disertakan untuk ABI ini
+├── state/daemon.log    # log daemon
+├── vdlu/               # pengaturan dan status pembaru
+└── secret/             # rahasia, HANYA saat START_IN_BFU=1 (terenkripsi perangkat)
 
 /data/misc_ce/0/vddropbear/
-  secret/                   secrets by default (credential-encrypted, AFU only)
-    hostkey_<type>          the host key
-    authorized_keys         public keys
-    passwd                  password hashes (PBKDF2)
+└── secret/             # rahasia secara default (terenkripsi kredensial, hanya AFU)
+    ├── hostkey_<type>  # host key
+    ├── authorized_keys # kunci publik
+    └── passwd          # hash kata sandi (PBKDF2)
 ```
 
-Konfigurasi runtime dan secret sengaja dipertahankan ketika Anda meng-uninstall, sehingga pemasangan
+Konfigurasi runtime dan rahasia sengaja dipertahankan ketika Anda meng-uninstall, sehingga pemasangan
 ulang mempertahankan pengaturan dan kunci Anda. Untuk menghapusnya, singkirkan direktori-direktori itu
-secara manual.
+secara manual. Log daemon dan berkas kerja pembaru (unduhan, salinan pemulihan) dihapus. Pengaturan pembaru sendiri tetap ada.
 
 <!-- doc-footer -->
 

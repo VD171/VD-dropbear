@@ -30,16 +30,20 @@
 #   status                 -> k=v lines (running/pid/port/mode/ce_ready/abi/...)
 #   get-config             -> KEY<TAB>base64(value) lines
 #   set-config   < b64     -> write whitelisted KEY=VALUE pairs (values re-quoted)
-#   start | stop | restart -> act, then print status
+#   start | restart        -> (re)start the listener, then print status. Open sessions survive.
+#                             "err: disabled" / "err: start failed" when it is not up,
+#                             "err: previous settings restored" when it only starts without the last save
+#   stop                   -> stop the listener and close every open session, then print status
 #   list-keys              -> idx<TAB>base64(authorized_keys line)
 #   add-key      < b64     -> append one public key
-#   del-key <idx>          -> remove the key at that 1-based index
+#   del-key <idx> <b64>    -> remove the key at that 1-based index, only if it is still that key
 #   list-pw                -> base64(username) lines
 #   set-pw  <user> < b64   -> upsert "<user>:<pbkdf2 spec>" (spec made by the WebUI)
 #   del-pw  <user>         -> remove that account's line
 
 MODDIR=${0%/*/*}
 . "$MODDIR/common/vddropbear.sh"
+umask 077   # what is written here is configuration and credentials
 vddb_load_config
 
 b64()   { printf '%s' "$1" | base64 2>/dev/null | tr -d '\n'; }
@@ -82,8 +86,9 @@ case "$1" in
     echo "secret_dir=$(vddb_secret_dir)"
     echo "password_auth=$PASSWORD_AUTH"
     echo "pubkey_auth=$PUBKEY_AUTH"
+    echo "listen_missing=$([ "$_run" = 1 ] && vddb_missing_binds)"
     echo "version=$(grep '^version=' "$MODDIR/module.prop" 2>/dev/null | cut -d= -f2)"
-    # host-key fingerprint (informational; empty if not generated yet)
+    # host-key fingerprint (informational, empty if not generated yet)
     _hk="$(vddb_hostkey_path)"
     if [ -s "$_hk" ]; then
       echo "hostkey_fp=$("$VDDB_KEYGEN" -y -f "$_hk" 2>/dev/null | grep -i fingerprint | sed 's/^[^:]*: *//')"
@@ -115,15 +120,38 @@ case "$1" in
       done
     } > "$_new" 2>/dev/null || die "write failed"
     # must contain at least one real key or we refuse to clobber the config
+    _port="$(sed -n "s/^PORT='\(.*\)'$/\1/p" "$_new")"
+    if grep -q '^PORT=' "$_new"; then
+      case "$_port" in ''|*[!0-9]*|??????*) _port=0 ;; esac
+      { [ "$_port" -ge 1 ] && [ "$_port" -le 65535 ]; } || { rm -f "$_new"; die "bad port"; }
+    fi
     grep -q '^[A-Z]' "$_new" || { rm -f "$_new"; die "no valid keys"; }
-    mv "$_new" "$VDDB_CONFIG" 2>/dev/null || die "install failed"
-    chmod 600 "$VDDB_CONFIG" 2>/dev/null
+    chmod 600 "$_new" 2>/dev/null
+    # not while a start is half way through: it may be rolling this very file back
+    vddb_lock || { rm -f "$_new"; die "busy"; }
+    vddb_install_config "$_new"; _rc=$?
+    [ "$_rc" = 0 ] && rm -f "$VDDB_DATA/config.failed"   # a save replaces what a roll back had set aside
+    vddb_unlock
+    case "$_rc" in
+      0) : ;;
+      2) rm -f "$_new"; die "unlock the device first" ;;
+      3) rm -f "$_new"; die "could not move the secrets" ;;
+      *) rm -f "$_new"; die "install failed" ;;
+    esac
     echo "ok"
     ;;
 # ----------------------------------------------------- daemon lifecycle ----
-  start)   vddb_start   >/dev/null 2>&1; exec sh "$0" status ;;
-  stop)    vddb_stop    >/dev/null 2>&1; exec sh "$0" status ;;
-  restart) vddb_restart >/dev/null 2>&1; exec sh "$0" status ;;
+  start|restart)
+    vddb_start >/dev/null 2>&1
+    case "$?" in
+      0) : ;;
+      2) [ "$1" = restart ] || die "disabled" ;;   # a restart with ENABLED=0 is how the UI switches it off
+      3) die "previous settings restored" ;;
+      *) die "start failed" ;;
+    esac
+    exec sh "$0" status
+    ;;
+  stop)    vddb_boot_retry_off; vddb_stop_all >/dev/null 2>&1; exec sh "$0" status ;;
 # -------------------------------------------------------- authorized keys ----
   list-keys)
     _f="$(vddb_secret_dir)/authorized_keys"
@@ -145,6 +173,11 @@ case "$1" in
       ssh-ed25519\ *|ssh-rsa\ *|ecdsa-sha2-*\ *|sk-ssh-*\ *|sk-ecdsa-*\ *) : ;;
       *) die "not a public key" ;;
     esac
+    # the blob must decode, repeat the type inside, and be whole for the fixed-size kind
+    _t="${_key%% *}"; _b="${_key#* }"; _b="${_b%% *}"
+    case "$_b" in ''|*[!A-Za-z0-9+/=]*) die "not a public key" ;; esac
+    [ "$(printf '%s' "$_b" | base64 -d 2>/dev/null | tail -c +5 | head -c "${#_t}")" = "$_t" ] || die "not a public key"
+    [ "$_t" != ssh-ed25519 ] || [ "$(printf '%s' "$_b" | base64 -d 2>/dev/null | wc -c)" -eq 51 ] || die "not a public key"
     # no duplicates
     if [ -f "$_f" ] && grep -qxF "$_key" "$_f" 2>/dev/null; then echo "ok"; exit 0; fi
     # ensure the file ends in a newline (headless seeding may omit it) so the new key
@@ -157,12 +190,14 @@ case "$1" in
   del-key)
     _f="$(vddb_secret_dir)/authorized_keys"
     _idx="$2"
-    case "$_idx" in ''|*[!0-9]*) die "bad index" ;; esac
+    case "$_idx" in ''|0*|*[!0-9]*) die "bad index" ;; esac
     [ -f "$_f" ] || die "no keys"
+    # the index comes from a list the UI read earlier: refuse if that line changed since
+    [ "$(b64 "$(sed -n "${_idx}p" "$_f")")" = "$3" ] || die "list changed"
     _tmp="$_f.tmp.$$"; _i=0
     while IFS= read -r _line || [ -n "$_line" ]; do
       _i=$((_i+1)); [ "$_i" = "$_idx" ] && continue
-      printf '%s\n' "$_line"
+      printf '%s\n' "$_line" || { rm -f "$_tmp"; die "write failed"; }
     done < "$_f" > "$_tmp"
     mv "$_tmp" "$_f" 2>/dev/null || { rm -f "$_tmp"; die "write failed"; }
     chmod 600 "$_f" 2>/dev/null
@@ -196,12 +231,12 @@ case "$1" in
     if [ -f "$_f" ]; then
       while IFS= read -r _line || [ -n "$_line" ]; do
         case "$_line" in "$_user":*) continue ;; esac
-        printf '%s\n' "$_line"
+        printf '%s\n' "$_line" || { rm -f "$_tmp"; die "write failed"; }
       done < "$_f" > "$_tmp"
     else
       : > "$_tmp"
     fi
-    printf '%s:%s\n' "$_user" "$_spec" >> "$_tmp"
+    printf '%s:%s\n' "$_user" "$_spec" >> "$_tmp" || { rm -f "$_tmp"; die "write failed"; }
     mv "$_tmp" "$_f" 2>/dev/null || { rm -f "$_tmp"; die "write failed"; }
     chmod 600 "$_f" 2>/dev/null
     echo "ok"
@@ -213,7 +248,7 @@ case "$1" in
     _tmp="$_f.tmp.$$"
     while IFS= read -r _line || [ -n "$_line" ]; do
       case "$_line" in "$_user":*) continue ;; esac
-      printf '%s\n' "$_line"
+      printf '%s\n' "$_line" || { rm -f "$_tmp"; die "write failed"; }
     done < "$_f" > "$_tmp"
     mv "$_tmp" "$_f" 2>/dev/null || { rm -f "$_tmp"; die "write failed"; }
     chmod 600 "$_f" 2>/dev/null

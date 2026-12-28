@@ -53,17 +53,17 @@ ABIS="${ABIS:-arm64-v8a armeabi-v7a x86 x86_64}"
 : "${SOURCE_DATE_EPOCH:=1735689600}"; export SOURCE_DATE_EPOCH   # 2025-01-01 UTC, fixed
 REPRO_FLAGS="-ffile-prefix-map=$ROOT=. -ffile-prefix-map=$NDK=/ndk -Wl,--build-id=none"
 
-ZLIB_VERSION="${ZLIB_VERSION:-1.3.1}"
-RSYNC_VERSION="${RSYNC_VERSION:-3.4.1}"
-OPENSSH_VERSION="${OPENSSH_VERSION:-9.9p2}"
-OPENSSH_TAG="V_$(echo "$OPENSSH_VERSION" | sed 's/\./_/g; s/[pP]/_P/' | tr '[:lower:]' '[:upper:]')"  # 9.9p2 -> V_9_9_P2
+ZLIB_VERSION="${ZLIB_VERSION:-1.4}"
+RSYNC_VERSION="${RSYNC_VERSION:-3.5.2}"
+OPENSSH_VERSION="${OPENSSH_VERSION:-10.7p1}"
+OPENSSH_TAG="V_$(echo "$OPENSSH_VERSION" | sed 's/\./_/g; s/[pP]/_P/' | tr '[:lower:]' '[:upper:]')"  # 10.7p1 -> V_10_7_P1
 
 # Pinned source checksums (supply-chain safety). Override these alongside the version vars.
-ZLIB_SHA256="${ZLIB_SHA256:-9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23}"
-RSYNC_SHA256="${RSYNC_SHA256:-2924bcb3a1ed8b551fc101f740b9f0fe0a202b115027647cf69850d65fd88c52}"
-OPENSSH_SHA256="${OPENSSH_SHA256:-91aadb603e08cc285eddf965e1199d02585fa94d994d6cae5b41e1721e215673}"
+ZLIB_SHA256="${ZLIB_SHA256:-02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584}"
+RSYNC_SHA256="${RSYNC_SHA256:-a10d591825251e070f74c98df3daad195def4ed81b4a2de16169026aea33f6c8}"
+OPENSSH_SHA256="${OPENSSH_SHA256:-16f91007ae0b9730bafaa2d5f2ecf085e03e815d2c4283c325b4bfbb20d12460}"
 # GitHub re-generates tag archives, so this fallback digest can drift. Re-pin if the fallback is ever used.
-OPENSSH_FALLBACK_SHA256="${OPENSSH_FALLBACK_SHA256:-082dffcf651b9db762ddbe56ca25cc75a0355a7bea41960b47f3c139974c5e3e}"
+OPENSSH_FALLBACK_SHA256="${OPENSSH_FALLBACK_SHA256:-4623c1801019ccf1b6bcb85970eb774dbd76c39800af15aafa01dc377864acf0}"
 
 WORK="$ROOT/build/bundles"
 TOOLCHAIN="$NDK/toolchains/llvm/prebuilt/$(uname | tr '[:upper:]' '[:lower:]')-x86_64/bin"
@@ -162,7 +162,7 @@ for ABI in $ABIS; do
   ( cd "$RSRC"
     ./configure --host="$TGT" \
       --disable-openssl --disable-xxhash --disable-zstd --disable-lz4 \
-      --disable-iconv --disable-iconv-open --disable-acl-support --disable-xattr-support \
+      --disable-idn --disable-iconv --disable-iconv-open --disable-acl-support --disable-xattr-support \
       --disable-md2man --disable-roll-simd --disable-roll-asm \
       --with-included-popt --with-included-zlib \
       ac_cv_func_lutimes=no ac_cv_func_utimensat=yes \

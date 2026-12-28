@@ -39,12 +39,13 @@ fungerande anslutning, inklusive filöverföring och läget före första upplå
 ## 1. Installera
 
 Flasha modulens zip i **KernelSU**-, **APatch**- eller **Magisk**-hanteraren (eller från ett skal med
-`ksud module install` / `apd module install`), öppna sedan modulens **WebUI**.
+`ksud module install` / `apd module install`) och starta om enheten, för det är då hanteraren aktiverar modulen. Öppna
+sedan modulens **WebUI**.
 
 ## 2. Lägg till en nyckel (rekommenderas)
 
-I WebUI:n, under **Authorized keys**, klistra in din publika nyckel (`ssh-ed25519 AAAA... you@host`) och
-tryck på **Add key**. Nycklar är standard och det säkraste sättet in.
+I WebUI:et, under **Auktoriserade nycklar**, klistra in din publika nyckel (`ssh-ed25519 AAAA... you@host`) och
+tryck på **Lägg till nyckel**. Nycklar är standard och det säkraste sättet in.
 
 Så här genererar du en nyckel på din dator, om du inte har någon:
 
@@ -56,17 +57,19 @@ cat ~/.ssh/id_ed25519.pub     # paste this into the WebUI
 ## 3. Eller ange ett lösenord
 
 Lösenordsinloggning är av som standard (en inloggning är som standard root, så nycklar är att föredra). För att
-aktivera den, slå på **Password login** i inställningarna, ange sedan under **Password accounts** ett
+aktivera den, slå på **Inloggning med lösenord** i inställningarna, ange sedan under **Lösenordskonton** ett
 lösenord för inloggningsanvändaren. Hashen beräknas i din webbläsare med PBKDF2, själva lösenordet
 lämnar aldrig sidan.
 
 ## 4. Välj en port och var du vill lyssna
 
-Under **Settings**, ange **Port** och välj bindningarna. Som standard lyssnar VD Dropbear bara på
+Under **Inställningar**, ange **Port** och välj bindningarna. Som standard lyssnar VD Dropbear bara på
 **loopback**, för att nå den från ditt LAN eller ett VPN, aktivera de gränssnitt du vill ha. Undvik
-**Listen on all interfaces** om du inte förstår exponeringen.
+**Lyssna på alla gränssnitt** om du inte förstår exponeringen.
 
-Tryck på **Save & restart** för att tillämpa, och sedan **Start** om den inte redan körs.
+Tryck på **Spara och starta om** för att tillämpa. Öppna SSH-sessioner överlever en omstart av daemonen. Om
+daemonen inte kan starta med den nya porten eller de nya adresserna lyssnar den åter på de senaste som fungerade, med de
+strängaste av de gamla och nya inloggningsalternativen, och WebUI:et talar om det.
 
 ## 5. Anslut
 
@@ -86,7 +89,7 @@ För snabbare och stabilare överföringar helt utan nätverk når du daemonen �
 
 1. Anslut kabeln och slå på **USB-delning** på telefonen (Inställningar -> Nätverk -> Surfzon och internetdelning).
 2. Telefonen hamnar i ett litet nätverk enbart över USB, vanligtvis på `192.168.42.129`.
-3. I steg 4 ovan lägger du till den adressen i **specifika bindningar** (`LISTEN_ADDRESSES`) och lämnar **alla gränssnitt** avstängt, så att daemonen bara svarar via kabeln.
+3. Med USB-delningen fortfarande på går du tillbaka till steg 4 ovan, lägger till den adressen i fältet **Extra bindningar** (`LISTEN_ADDRESSES`) och lämnar **alla gränssnitt** avstängt, så att daemonen bara svarar via kabeln.
 
 Anslut sedan till USB-adressen i stället för den trådlösa:
 
@@ -102,19 +105,19 @@ Om `192.168.42.129` inte är adressen på din enhet, kontrollera telefonens USB-
 
 Som standard startar daemonen först **efter** att du har låst upp enheten en gång (AFU), eftersom dess
 hemligheter ligger på credential-encrypted lagring. Om du behöver SSH **före** första upplåsningen
-(till exempel för att låsa upp en enhet på distans efter en omstart) slå på **Start before first
-unlock (BFU)**. Hemligheterna flyttas då till device-encrypted lagring, som är läsbar före upplåsning:
-en medveten, dokumenterad avvägning. Se [Säkerhetsmodell](../../README.sv.md#säkerhetsmodell) i README.
+(till exempel för att låsa upp en enhet på distans efter en omstart) slå på **Starta före första upplåsningen (BFU)**. WebUI:et flyttar då nycklarna, lösenorden och
+värdnyckeln till device-encrypted lagring, som är läsbar före upplåsning: en medveten, dokumenterad avvägning.
+Stänger du av det flyttas de tillbaka. Se [Säkerhetsmodell](../../README.sv.md#säkerhetsmodell) i README.
 
 ## 7. Styra daemonen
 
-- **WebUI:** Start / Stopp / Omstart, och status i realtid (körning, PID, port, läge, värdnyckelns fingeravtryck).
-- **Hanterarens Action-knapp:** (åter)startar daemonen.
+- **WebUI:** **Starta**, **Starta om** (öppna sessioner överlever), **Stoppa** (stänger även dem), och status i realtid (körs, PID, port, läge, värdnyckelns fingeravtryck).
+- **Hanterarens Action-knapp:** startar daemonen, eller rapporterar dess status om den redan körs.
 - Den startar också automatiskt vid uppstart (om du inte inaktiverar den).
 
 ## 8. Anpassa gränssnittet
 
-Fliken **Gränssnitt** skräddarsyr WebUI efter dig, utan att röra daemonen:
+Avsnittet **Gränssnitt**, överst i **Inställningar**, skräddarsyr WebUI:et efter dig utan att röra daemonen:
 
 - **Språk.** Välj bland 22 språk. Layouten följer höger-till-vänster-skript (arabiska, persiska)
   automatiskt.
@@ -124,16 +127,23 @@ Fliken **Gränssnitt** skräddarsyr WebUI efter dig, utan att röra daemonen:
 Varje val lagras på enheten och tillämpas nästa gång du öppnar WebUI. Inget av det ändrar hur
 SSH-daemonen körs.
 
+## 9. Uppdateringar
+
+Modulen uppdaterar sig själv från en signerad feed, och det är **på som standard**: den kontrollerar och installerar
+vid uppstart och när du öppnar WebUI:et. Fliken **Uppdateringar** har båda reglagen, en manuell kontroll, en
+nätverkspolicy (alla, endast Wi-Fi, endast mobilt) och ett tyst läge. Se
+[Konfiguration](CONFIGURATION.md) för alla nycklar.
+
 ## Felsökning
 
-- **Den startar inte.** Kontrollera `/data/adb/vddropbear/state/daemon.log`. Se till att **Enabled** är
-  på och att en värdnyckel kunde genereras.
+- **Den startar inte.** Kontrollera `/data/adb/vddropbear/state/daemon.log`. Se till att **Aktiverad** är
+  på och att en värdnyckel kunde genereras. Om adresserna den lyssnar på inte finns ännu vid uppstart startar den av sig själv så snart en dyker upp.
 - **Nyckel avvisad.** Bekräfta att raden med den publika nyckeln är exakt som din klient erbjuder den,
-  och att användarnamnet du loggar in som är ett som systemet kan slå upp (vanligtvis `root`).
+  och att användarnamnet är `root`: nyckelinloggning fungerar bara för root.
 - **Kan inte ansluta från en annan dator.** Du är troligen fortfarande bunden endast till loopback.
   Aktivera det gränssnitt du behöver och starta om.
-- **SFTP/scp misslyckas men skalet fungerar.** Se till att den medföljande `sftp-server` levererades
-  för din ABI, WebUI:ns status visar den upptäckta ABI:n.
+- **SFTP/scp misslyckas men skalet fungerar.** Filöverföringsverktygen är byggda för Android 9 och senare och är bara
+  tillgängliga för `root`. WebUI:ets status visar den upptäckta ABI:n.
 
 <!-- doc-footer -->
 

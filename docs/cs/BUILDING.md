@@ -31,16 +31,16 @@
 # Sestavení VD Dropbear
 
 VD Dropbear dodává **[Dropbear](https://github.com/mkj/dropbear) upstream** (tag připnutý v
-[`UPSTREAM_VERSION`](../../UPSTREAM_VERSION)) plus malou, auditovatelnou sadu patchů v
-[`patches/`](../../patches/). CI jej sestavuje, můžeš to reprodukovat lokálně.
+[`UPSTREAM_VERSION`](../../UPSTREAM_VERSION)) plus malou, auditovatelnou sadu záplat v
+[`patches/`](../../patches/). CI ověřuje commitnuté binárky, můžete je reprodukovat lokálně.
 
 ## Rychlý start
 
 ```sh
-# jednorázově: Android NDK (r27 nebo novější)
+# jednorázově: Android NDK (r27 nebo novější sestaví, r29 reprodukuje commitnuté bajty)
 export NDK=/path/to/android-ndk
 
-# sestav každé ABI (arm64-v8a armeabi-v7a x86 x86_64)
+# sestavte každé ABI (arm64-v8a armeabi-v7a x86 x86_64)
 ./scripts/build.sh
 
 # nebo jen jedno, pro rychlé iterace
@@ -64,7 +64,7 @@ Aktualizace upstreamu se ručně sestavují a commitují.
 
 Autentizace heslem v Dropbearu je napsaná pro běžný unixový host s `crypt()` a `/etc/shadow`. Android
 **nemá ani jedno**, a to naráží na sestavení na třech samostatných místech. Tato sekce dokumentuje každé
-z nich, protože je to přesně ten druh věci, který je bolestivé znovu objevovat. Vše řeší patch
+z nich, protože je to přesně ten druh věci, který je bolestivé znovu objevovat. Vše řeší záplata
 [`0003-password-file.patch`](../../patches/0003-password-file.patch), nic níže není za běhu ponecháno
 náhodě.
 
@@ -74,7 +74,7 @@ Knihovna C Androidu (bionic) neposkytuje `crypt()`, `crypt_r()` ani databázi sh
 žádné `<crypt.h>`. Takže standardní cesta hesla v Dropbearu, která volá `crypt(password, salt)` a
 porovnává proti `/etc/shadow`, jednoduše nejde na Androidu sestavit ani spustit. Není ani žádné
 `libcrypt`, se kterým by se dalo slinkovat, a tahat `libcrypto` z OpenSSL jen kvůli hashi hesla by byla
-velká, nemotorná závislost pro statickou binárku.
+velká, nemotorná závislost pro malou binárku.
 
 **Naše odpověď:** `crypt()` vůbec nepoužívat. Autentizace heslem ověřuje předložené heslo pomocí
 **PBKDF2-HMAC-SHA256** proti souboru hashů (`DROPBEAR_PASSWD_FILE`), veřejné, standardní, solené,
@@ -91,10 +91,10 @@ Ještě než se spustí jakýkoli kód, Dropbear odmítne sestavení:
 ```
 
 S nedefinovaným `HAVE_CRYPT` (vždy, na bionicu) a zapnutou autentizací heslem je tohle tvrdý `#error`.
-Protože náš ověřovač nikdy nevolá `crypt()`, patch `0003` **tuto kontrolu odstraňuje**. (Ponechává
+Protože náš ověřovač nikdy nevolá `crypt()`, záplata `0003` **tuto kontrolu odstraňuje**. (Ponechává
 nedotčenou kontrolu „musí být zapnutá alespoň jedna metoda autentizace".)
 
-### 3. past libtomcrypt: PBKDF2 je vykompilováno *ven*
+### 3. past libtomcrypt: PBKDF2 je z kompilace *vynecháno*
 
 Dropbear vestavuje ořezaný **libtomcrypt**, který PBKDF2 *skutečně* obsahuje (`pkcs_5_alg2`,
 `src/misc/pkcs5/pkcs_5_2.c`). Zřejmou opravou je jej zavolat. Nefunguje to, ze dvou skládajících se
@@ -108,28 +108,30 @@ důvodů:
   v `libtomcrypt.a`, ale neobsahuje žádný symbol `pkcs_5_alg2`. Linkování selže s
   `undefined symbol: pkcs_5_alg2`.
 
-Můžeš si to ověřit sám:
+Můžete si to ověřit sami:
 
 ```sh
 # objekt existuje, ale je prázdný (žádné T pkcs_5_alg2):
 llvm-nm build/dropbear-*/libtomcrypt/src/misc/pkcs5/pkcs_5_2.o
 # -> jen datová značka, žádné pkcs_5_alg2
 
-# HMAC je naopak plně zkompilován (Dropbear jej používá pro MAC v SSH):
-llvm-nm build/dropbear-*/libtomcrypt/src/mac/hmac/hmac_memory.o
-# -> definuje hmac_memory
+# SHA-256 je naopak plně zkompilován (Dropbear jej používá pro MAC v SSH):
+llvm-nm build/dropbear-*/libtomcrypt/src/hashes/sha2/sha256.o
+# -> definuje sha256_process
 ```
 
-**Naše odpověď:** sestavit PBKDF2 sami nad primitivy, které Dropbear *skutečně* kompiluje. `hmac_memory`
-i registrovaný hash `sha256` jsou oba přítomné a linkovatelné, takže patch `0003` implementuje
-PBKDF2-HMAC-SHA256 přímo (RFC 2898, jediný 32bajtový výstupní blok, protože `dkLen == hLen` pro
-SHA-256). `hmac_memory` deklarujeme sami (stejný problém se skrytým prototypem jako výše) a objekt se při
-linkování vytáhne z `libtomcrypt.a`. Výsledkem je standardní PBKDF2, a tedy interoperabilní: hash, který
-WebUI počítá pomocí **WebCrypto** `deriveBits` prohlížeče, je bajt po bajtu identický s tím, co počítá
-server, ověřeno proti `hashlib.pbkdf2_hmac` v Pythonu jako třetí, nezávislé implementaci.
+**Naše odpověď:** sestavit PBKDF2 sami nad primitivem, které Dropbear *skutečně* kompiluje. Jeho
+SHA-256 (`sha256_init`, `sha256_process`, `sha256_done`) je k dispozici a dá se linkovat, takže
+záplata `0003` implementuje PBKDF2-HMAC-SHA256 přímo (RFC 2898, jediný 32bajtový výstupní blok,
+protože `dkLen == hLen` pro SHA-256). Obě výplně HMAC závisí jen na hesle, proto se zahashují jednou
+a jejich stav se použije znovu v každé iteraci. Heslo se tak ověří nejméně dvakrát rychleji než
+voláním funkce HMAC ve smyčce, se stejným výsledkem. Výsledkem je standardní PBKDF2, a tedy
+interoperabilní: hash, který WebUI počítá pomocí **WebCrypto** `deriveBits` prohlížeče, je bajt po
+bajtu identický s tím, co počítá server, ověřeno proti `hashlib.pbkdf2_hmac` v Pythonu jako třetí,
+nezávislé implementaci.
 
-> **Stručně:** Android ti nedá žádné `crypt()` a vestavěné PBKDF2 Dropbearu je zkompilováno do ničeho.
-> Autentizace heslem je tu PBKDF2-HMAC-SHA256 od nuly nad HMAC z libtomcrypt, s odstraněnou kontrolou
+> **Stručně:** Android vám nedá žádné `crypt()` a vestavěné PBKDF2 Dropbearu je zkompilováno do ničeho.
+> Autentizace heslem je tu PBKDF2-HMAC-SHA256 od nuly nad SHA-256 z libtomcrypt, s odstraněnou kontrolou
 > sestavení crypt(). Žádné OpenSSL/`libcrypto`, žádná obfuskace, žádné systémové shadow.
 
 ---
@@ -137,7 +139,7 @@ server, ověřeno proti `hashlib.pbkdf2_hmac` v Pythonu jako třetí, nezávisl�
 ## Dynamický, ne static-PIE
 
 Binárky jsou **dynamické** (slinkované proti systémovému bionicu přes `/system/bin/linker64`), ne
-statické. Na tom záleží a bylo to naučeno tvrdě, **na skutečném zařízení**, ne v CI:
+statické. Na tom záleží a přišli jsme na to tvrdou cestou, **na skutečném zařízení**, ne v CI:
 
 - Build **static-PIE** *vypadá* v pořádku (`file` hlásí čistý `static-pie executable`) a slinkuje se bez
   chyby, ale **udělá SIGSEGV v okamžiku, kdy se spustí na zařízení** (ověřeno na telefonu arm64 s
@@ -151,22 +153,20 @@ statické. Na tom záleží a bylo to naučeno tvrdě, **na skutečném zaříze
   dodání.
 
 Lekce pro testování: **`qemu-aarch64` (qemu-user) zde není platný smoke test** (na těchto binárkách také
-padá segfaultem), a úspěšná kompilace+linkování také ne. **Spusť binárku na skutečném zařízení arm64 s
-Androidem.** (Tohle bylo validováno přesně takto: daemon
-byl spuštěn na alternativním portu na živém zařízení a přihlášení heslem bylo potvrzeno jako úspěšné, se
+padá segfaultem), a úspěšná kompilace+linkování také ne. **Spusťte binárku na skutečném zařízení arm64 s
+Androidem.** (Tohle bylo validováno přesně takto: démon byl spuštěn na alternativním portu na živém zařízení a přihlášení heslem bylo potvrzeno jako úspěšné, se
 zamítnutým chybným heslem.)
 
 ## Žádný flag `-E`
 
 Server je sestaven s `--disable-syslog`, takže vždy loguje do stderr a upstreamová volba `-E` ("log to
-stderr") v této binárce **neexistuje**, její předání vypíše `Invalid option -E` a daemon se nikdy
+stderr") v této binárce **neexistuje**, její předání vypíše `Invalid option -E` a démon se nikdy
 nespustí. Builder argumentů modulu proto `-E` nepředává.
 
 ## openpty
 
 Interaktivní relace PTY používají `openpty()`. bionic jej deklaruje v `<pty.h>` a křížový `configure`
-Dropbearu jej detekuje pomocí NDK (`HAVE_OPENPTY` se nastaví, `HAVE_PTY_H 1`), takže **žádný patch není
-potřeba**, PTY fungují rovnou. (Neinteraktivní použití jako exec, SFTP, rsync a přesměrování portů na
+Dropbearu jej detekuje pomocí NDK (`HAVE_OPENPTY` se nastaví, `HAVE_PTY_H 1`), takže **žádná záplata není potřeba**, PTY fungují rovnou. (Neinteraktivní použití jako exec, SFTP, rsync a přesměrování portů na
 něm stejně nezávisí.)
 
 ## Vestavěné nástroje: sftp-server, scp, rsync
@@ -175,16 +175,15 @@ něm stejně nezávisí.)
 `module/bin/<abi>/`. CI jej znovu sestavuje hned po `build.sh`, aby prokázalo, že jsou commitnuté
 binárky reprodukovatelné.
 
-- **rsync** (s vestavěnými popt + zlib) se zkompiluje čistě, jakmile jeho configure řekneš, že bionic
+- **rsync** (s vestavěnými popt + zlib) se zkompiluje čistě, jakmile jeho configure řeknete, že bionic
   nemá `lutimes` (`ac_cv_func_lutimes=no`).
-- **sftp-server** a **scp** pocházejí z **OpenSSH portable**, sestavené s `--without-openssl` (vestavěná
-  krypto OpenSSH pro tyto dva stačí), s malým statickým **zlib**, který tento skript sestaví jako první.
+- **sftp-server** a **scp** pocházejí z **OpenSSH portable**, sestavené s `--without-openssl` (vestavěná kryptografie OpenSSH pro tyto dva stačí), s malým statickým **zlib**, který tento skript sestaví jako první.
 
 OpenSSH na Androidu je stejně vybíravé jako příběh crypt() výše, protože jeho `configure` při křížové
 kompilaci špatně detekuje několik funkcí libc. Skript opravu kóduje, pro pořádek jsou díly:
 
 1. **Seed cache funkcí, které bionicu chybí**, ale configure si myslí, že je má, aby se místo nich
-   zkompilovaly verze compat: `recallocarray`, `close_range`, `getentropy`, `getrandom`, `nl_langinfo`,
+   zkompilovaly verze compat: `recallocarray`, `close_range`, `reallocarray`,
    `setpwent`/`getpwent`/`endpwent`, `crypt`, `futimes`, `lutimes`, `strtonum`, `pledge`,
    `explicit_bzero`.
 2. **`-DHAVE_ATTRIBUTE__SENTINEL__=1 -DHAVE_ATTRIBUTE__NONNULL__=1`.** Bez nich `defines.h` OpenSSH
@@ -197,7 +196,7 @@ kompilaci špatně detekuje několik funkcí libc. Skript opravu kóduje, pro po
    bezpodmínečně (bionic nemá ani jedno) a `getrrsetbyname.c` používá vnitřnosti resolveru, které bionic
    nevystavuje. Ani jedno není používáno `sftp-server` ani `scp`.
 5. **`-Wl,--allow-multiple-definition`.** `reallocarray` je zrcadlovým obrazem funkcí z (1): bionic jej
-   v API 24 *nedeklaruje*, takže OpenSSH kompiluje vlastní compat, ale **symbol** v `libc.a` existuje,
+   v API 28 *nedeklaruje*, takže OpenSSH kompiluje vlastní compat, ale **symbol** v `libc.a` existuje,
    takže oba při linkování kolidují. Povolení duplikátu vezme ten z bionicu, což je v pořádku.
 6. **Ošetření `pw_gecos` proti NULL v `pwcopy()`.** `getpwuid()` bionicu vrací `NULL`-ové `pw_gecos`
    (Android nevede pole GECOS). `pwcopy()` OpenSSH ošetřuje `pw_passwd` proti `NULL`, ale ne `pw_gecos`,
@@ -208,7 +207,10 @@ kompilaci špatně detekuje několik funkcí libc. Skript opravu kóduje, pro po
 Připnuté verze jsou nahoře v `scripts/build-bundles.sh` (`ZLIB_VERSION`, `RSYNC_VERSION`,
 `OPENSSH_VERSION`).
 
-## Ruční reprodukce jednoho ABI
+## Ruční sestavení jednoho ABI
+
+Takto vypadají jednotlivé kroky. Pro bajty shodné s commitnutými použijte `ABIS=arm64-v8a ./scripts/build.sh`,
+který přidá příznaky pro reprodukovatelnost.
 
 ```sh
 git clone --depth 1 --branch "$(cat UPSTREAM_VERSION)" https://github.com/mkj/dropbear /tmp/db

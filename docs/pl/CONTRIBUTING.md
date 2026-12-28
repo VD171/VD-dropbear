@@ -38,8 +38,9 @@ więc zmiany są przeglądane z tym na uwadze.
 ```
 module/     the installable KernelSU / APatch / Magisk module (scripts, WebUI, config, installer)
 patches/    the patch set applied on top of upstream Dropbear (the only changes to the SSH server)
-src/        where CI unpacks upstream Dropbear to build (not committed)
+build/      where the scripts unpack upstream sources to build (not committed)
 scripts/    build and maintenance helpers
+tools/      tests and developer tools
 .github/    CI workflows and issue/PR templates
 docs/       documentation (mirrored to the wiki)
 ```
@@ -47,7 +48,7 @@ docs/       documentation (mirrored to the wiki)
 ## Budowanie
 
 Plik binarny jest budowany z **oryginalnego [mkj/dropbear](https://github.com/mkj/dropbear)**
-plus łatki w `patches/`, commitowany w `module/bin/` i przebudowywany przez CI wyłącznie po to, by
+oraz łatek z `patches/`, commitowany w `module/bin/` i przebudowywany przez CI wyłącznie po to, by
 udowodnić odtwarzalność. Do lokalnego budowania potrzebujesz Android NDK:
 
 ```sh
@@ -55,7 +56,7 @@ scripts/build.sh            # fetches the tracked upstream, applies patches, bui
 ```
 
 Zestaw łatek jest celowo minimalny i audytowalny: neutralny/konfigurowalny ciąg tożsamości, oparte na
-konfiguracji ścieżki do `authorized_keys` i pliku hasła oraz poprawka katalogu domowego i powłoki
+konfiguracji ścieżki do `authorized_keys` i pliku haseł oraz poprawka katalogu domowego i powłoki
 logowania sesji. Prosimy, aby nowe łatki były małe, udokumentowane i uzasadnione w PR.
 
 ## Pull requesty
@@ -63,6 +64,7 @@ logowania sesji. Prosimy, aby nowe łatki były małe, udokumentowane i uzasadni
 - Jedna logiczna zmiana na PR, opisz motywację i wpływ na bezpieczeństwo.
 - Trzymaj się istniejącego stylu powłoki (POSIX `sh` / Android `mksh`, bez bashizmów).
 - Każdy plik ma krótki nagłówek SPDX. Zachowaj go.
+- Jeśli zmieniasz WebUI lub logikę startu, uruchom `python3 tools/webui-test.py` i `sh tools/rollback-test.sh` oraz dodaj przypadek dla tego, co poprawiasz.
 - Zaktualizuj [`CHANGELOG.md`](../../CHANGELOG.md) w sekcji `[Unreleased]` przy każdej realnej, widocznej dla użytkownika zmianie.
 - Przesyłając PR, zgadzasz się na licencjonowanie swojego wkładu na licencji projektu [Apache-2.0](../../LICENSE).
 
