@@ -80,6 +80,7 @@ VD-dropbear/
 /data/adb/vddropbear/
 ├── config              # sizin (ya da WebUI'nin) düzenlediği canlı yapılandırma
 ├── config.good         # başlayan son yapılandırma
+├── config.failed       # reddedilen son yapılandırma, kenara ayrılmış
 ├── bin/                # bu ABI için paketlenen araçlara bağlantılar
 ├── state/daemon.log    # daemon günlüğü
 ├── vdlu/               # güncelleyicinin ayarları ve durumu

@@ -36,7 +36,7 @@
 VD-dropbear/
 ├── module/                # il modulo installabile
 │   ├── module.prop        # id, nome, versione
-│   ├── service.sh         # voce di boot (criteri di avvio BFU/AFU)
+│   ├── service.sh         # punto d'ingresso al boot (criteri di avvio BFU/AFU)
 │   ├── action.sh          # Action del manager: avvia il daemon o ne riporta lo stato
 │   ├── customize.sh       # configurazione al momento dell'installazione
 │   ├── uninstall.sh       # ferma il daemon alla rimozione
@@ -80,6 +80,7 @@ VD-dropbear/
 /data/adb/vddropbear/
 ├── config              # la configurazione attiva che tu (o la WebUI) modifichi
 ├── config.good         # l'ultima configurazione che si è avviata
+├── config.failed       # l'ultima che è stata rifiutata, messa da parte
 ├── bin/                # link agli strumenti inclusi per questa ABI
 ├── state/daemon.log    # il log del daemon
 ├── vdlu/               # impostazioni e stato dell'aggiornatore

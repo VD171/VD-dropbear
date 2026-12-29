@@ -80,6 +80,7 @@ VD-dropbear/
 /data/adb/vddropbear/
 ├── config              # the live configuration you (or the WebUI) edit
 ├── config.good         # the last configuration that started
+├── config.failed       # the last one that was refused, set aside
 ├── bin/                # links to the bundled tools for this ABI
 ├── state/daemon.log    # the daemon log
 ├── vdlu/               # updater settings and state

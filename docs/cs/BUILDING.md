@@ -54,7 +54,8 @@ bionic libc, kterou každé zařízení s Androidem už má. libtomcrypt zůstá
 je jen knihovna C. Viz [Dynamický, ne static-PIE](#dynamický-ne-static-pie).
 
 Binárky **jsou commitnuté** pod `module/bin/<abi>/` s provenancí `sha256` pro každý soubor v
-`module/bin/PROVENANCE.json`. CI je při každém tagu nesestavuje. Sestaví je znovu ze zdroje s připnutým
+`module/bin/PROVENANCE.json`. Při každém vydání a kdykoli se změní ony nebo vstupy jejich
+sestavení je CI sestaví znovu ze zdroje s připnutým
 NDK a ověří, že výstup je bajt po bajtu identický s commitnutými bajty, takže je vydání reprodukovatelné.
 Aktualizace upstreamu se ručně sestavují a commitují.
 
@@ -92,7 +93,7 @@ Ještě než se spustí jakýkoli kód, Dropbear odmítne sestavení:
 
 S nedefinovaným `HAVE_CRYPT` (vždy, na bionicu) a zapnutou autentizací heslem je tohle tvrdý `#error`.
 Protože náš ověřovač nikdy nevolá `crypt()`, záplata `0003` **tuto kontrolu odstraňuje**. (Ponechává
-nedotčenou kontrolu „musí být zapnutá alespoň jedna metoda autentizace".)
+nedotčenou kontrolu „musí být zapnutá alespoň jedna metoda autentizace“.)
 
 ### 3. past libtomcrypt: PBKDF2 je z kompilace *vynecháno*
 

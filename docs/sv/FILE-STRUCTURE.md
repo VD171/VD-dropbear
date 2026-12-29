@@ -80,6 +80,7 @@ VD-dropbear/
 /data/adb/vddropbear/
 ├── config              # den aktiva konfigurationen som du (eller WebUI:et) redigerar
 ├── config.good         # den senaste konfigurationen som startade
+├── config.failed       # den senaste som nekades, lagd åt sidan
 ├── bin/                # länkar till de medföljande verktygen för den här ABI:n
 ├── state/daemon.log    # daemon-loggen
 ├── vdlu/               # uppdaterarens inställningar och tillstånd

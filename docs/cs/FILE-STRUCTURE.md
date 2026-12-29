@@ -80,6 +80,7 @@ VD-dropbear/
 /data/adb/vddropbear/
 ├── config              # živá konfigurace, kterou upravujete vy (nebo WebUI)
 ├── config.good         # poslední konfigurace, která naběhla
+├── config.failed       # poslední odmítnutá, odložená stranou
 ├── bin/                # odkazy na přibalené nástroje pro tuto ABI
 ├── state/daemon.log    # log démona
 ├── vdlu/               # nastavení a stav aktualizátoru

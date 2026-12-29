@@ -54,7 +54,7 @@ ELF **dinâmico** (`file` relata `dynamically linked, interpreter /system/bin/li
 dentro do binário, só a biblioteca C é dinâmica. Veja [Dinâmico, não static-PIE](#dinâmico-não-static-pie).
 
 Os binários **são commitados** em `module/bin/<abi>/` com proveniência `sha256` por arquivo em
-`module/bin/PROVENANCE.json`. A CI não os compila a cada tag. Ela os recompila a partir do código com um
+`module/bin/PROVENANCE.json`. A cada release, e sempre que eles ou seus insumos de compilação mudam, a CI os recompila a partir do código com um
 NDK fixado e garante que a saída é idêntica byte a byte aos bytes commitados, de modo que a release é
 reproduzível. Os bumps de upstream são recompilados e commitados à mão.
 
@@ -158,7 +158,7 @@ estáticos. Isso importa, e foi aprendido do jeito difícil, **num aparelho real
 
 Lição para testar: **`qemu-aarch64` (qemu-user) não é um smoke test válido** aqui (ele também dá
 segfault nesses binários), e um compile+link bem-sucedido também não é. **Rode o binário num aparelho
-Android arm64 real.** (Isto foi validado exatamente assim: o daemon foi iniciado numa porta alternativa num aparelho vivo e um login por senha foi
+Android arm64 real.** (Isto foi validado exatamente assim: o daemon foi iniciado numa porta alternativa num aparelho em uso e um login por senha foi
 confirmado como bem-sucedido, com uma senha errada rejeitada.)
 
 ## Sem a flag `-E`

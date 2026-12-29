@@ -54,8 +54,8 @@ for Android 24`), her Android cihazın zaten sahip olduğu bionic libc'ye bağla
 dosyanın içinde gömülü kalır, yalnızca C kütüphanesi dinamiktir. Bkz. [Dinamik, static-PIE değil](#dinamik-static-pie-değil).
 
 İkili dosyalar `module/bin/<abi>/` altına **commit edilir**, dosya başına `sha256` kaynak bilgisi
-`module/bin/PROVENANCE.json` içindedir. CI onları her etikette derlemez. Sabitlenmiş bir NDK ile kaynaktan
-yeniden derler ve çıktının commit edilen baytlarla bayt bayt aynı olduğunu doğrular, böylece sürüm
+`module/bin/PROVENANCE.json` içindedir. CI, her sürümde ve kendileri ya da derleme girdileri değiştiğinde
+onları sabitlenmiş bir NDK ile kaynaktan yeniden derler ve çıktının commit edilen baytlarla bayt bayt aynı olduğunu doğrular, böylece sürüm
 yeniden üretilebilirdir. Upstream yükseltmeleri elle yeniden derlenip commit edilir.
 
 ---

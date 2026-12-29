@@ -36,13 +36,13 @@ posuzují s ohledem na to.
 ## Rozvržení repozitáře
 
 ```
-module/     the installable KernelSU / APatch / Magisk module (scripts, WebUI, config, installer)
-patches/    the patch set applied on top of upstream Dropbear (the only changes to the SSH server)
-build/      where the scripts unpack upstream sources to build (not committed)
-scripts/    build and maintenance helpers
-tools/      tests and developer tools
-.github/    CI workflows and issue/PR templates
-docs/       documentation (mirrored to the wiki)
+module/     instalovatelný modul pro KernelSU / APatch / Magisk (skripty, WebUI, konfigurace, instalátor)
+patches/    sada záplat nad upstreamem Dropbear (jediné změny SSH serveru)
+build/      sem skripty rozbalují zdrojové kódy upstreamu k sestavení (necommituje se)
+scripts/    pomocné skripty pro sestavení a údržbu
+tools/      testy a vývojářské nástroje
+.github/    CI workflow a šablony issue/PR
+docs/       dokumentace (zrcadlí se do wiki)
 ```
 
 ## Sestavení
@@ -52,7 +52,7 @@ v `patches/`, je commitnutá pod `module/bin/` a CI ji znovu sestavuje jen proto
 reprodukovatelnost. Pro lokální sestavení potřebujete Android NDK:
 
 ```sh
-scripts/build.sh            # fetches the tracked upstream, applies patches, builds all four ABIs
+scripts/build.sh            # stáhne sledovaný upstream, použije záplaty, sestaví všechna čtyři ABI
 ```
 
 Sada záplat je záměrně minimální a auditovatelná: neutrální/konfigurovatelný identifikační řetězec,
@@ -63,7 +63,7 @@ a přihlašovacího shellu. Nové záplaty prosím udržujte malé, zdokumentova
 
 - Jedna logická změna na jeden PR, popište motivaci a bezpečnostní dopad.
 - Držte se stávajícího stylu shellu (POSIX `sh` / Android `mksh`, žádné bashismy).
-- Každý soubor nese krátkou hlavičku SPDX. Zachovejte ji.
+- Každý soubor nese banner projektu s řádkem SPDX. Zachovejte ho a kopírujte ho do nových souborů.
 - Pokud měníte WebUI nebo logiku spouštění, spusťte `python3 tools/webui-test.py` a `sh tools/rollback-test.sh` a přidejte případ pro to, co jste opravili.
 - Aktualizujte [`CHANGELOG.md`](../../CHANGELOG.md) pod `[Unreleased]` u každé reálné změny viditelné pro uživatele.
 - Odesláním PR souhlasíte s licencováním svého příspěvku pod licencí projektu [Apache-2.0](../../LICENSE).

@@ -70,8 +70,8 @@ there is no supported way to hide that ADB is, or ever was, enabled. The exposur
 a stock, non-rooted phone: to get a shell, you have to announce it.
 
 VD Dropbear is the private alternative. On a rooted device it gives you a real SSH server (root
-shell, SFTP and rsync over the network) with no `adb_enabled` tell, no USB-debugging flag, a version
-banner that reveals nothing, and credentials you control. Your access stays yours, instead of a
+shell, SFTP and rsync over the network) with no `adb_enabled` tell, no USB-debugging flag, a banner
+that hides the version, and credentials you control. Your access stays yours, instead of a
 globally-readable "I am being debugged" flag that anything on the device can read.
 
 ## Features
@@ -87,12 +87,12 @@ globally-readable "I am being debugged" flag that anything on the device can rea
   - local / remote port forwarding and gateway ports (all **off** by default)
   - host-key type (ed25519 / ecdsa)
 - **Hidden version banner.** The SSH protocol requires *a* banner, so it cannot be removed, but VD
-  Dropbear replaces it with an uninformative one so scanners cannot fingerprint the exact server or
-  version and aim known-version attacks at it.
+  Dropbear replaces it with one that names neither the server nor its version. The key exchange can still
+  tell that it is a Dropbear, so this hides the version, not the software.
 - **Secrets stored sensibly** (see [Security model](#security-model)).
 - **Bring your own credentials.** Add authorized keys and password accounts. A login runs as the
   account you authenticate as: **root** by default, or a lower-privilege Android account (`shell`,
-  `system`) with a password. Key login works for root only. The WebUI enforces a minimum password strength and never stores a password in clear text.
+  `system`) with a password. Key login works for root only. The WebUI asks for a password of at least 12 characters and never stores it in clear text.
 - **File transfer and sync built in.** The bundle ships `sftp-server`, `scp` and `rsync`, so SFTP,
   sshfs, GUI clients and backups all work over the same connection.
 - **SSH over USB, no ADB.** Turn on USB tethering and bind the daemon to the USB address: the same session over the cable, faster and steadier than wifi for large transfers.
@@ -121,7 +121,7 @@ discover how to use it without guesswork.
 > **Root by default, so treat it like root.** A default login lands as root, and you can also log in
 > as a lower-privilege account (`shell`, `system`), see the warning below. When you hand access to an
 > agent, give it its own credential (not your personal key) and scope the binds to the networks you
-> trust (loopback or a VPN rather than the open internet). To limit its reach, point it at a
+> trust (a VPN address, or loopback when the agent runs on the device itself, never the open internet). To limit its reach, point it at a
 > lower-privilege account like `shell`, which needs password login, otherwise keep password auth off.
 > Removing a key blocks new logins, and **Stop** in the WebUI also closes every open session.
 
@@ -129,7 +129,8 @@ discover how to use it without guesswork.
 
 Flash the module zip in the KernelSU, APatch or Magisk manager (or from the command line with
 `ksud module install` / `apd module install`) and reboot, which is when the manager activates it. Then open its
-**WebUI**, set the port and add your keys.
+**WebUI**, set the port and add your keys. Magisk has no WebUI of its own: open the page with an app that
+hosts module WebUIs, such as KsuWebUIStandalone or WebUI X.
 
 ## Security model
 
@@ -157,7 +158,7 @@ sense of security, not real protection.
 ### Passwords
 
 Password login is **off by default**, because a login defaults to root and keys are far safer. When you do
-set a password, the WebUI enforces a minimum strength and stores only a hash, never clear text.
+set a password, the WebUI asks for at least 12 characters and stores only a hash, never clear text.
 
 ## Build
 
@@ -171,7 +172,7 @@ bumps are rebuilt and committed by hand. See [`.github/workflows/`](.github/work
 
 ## Incremental updates (VDLU)
 
-VD Dropbear ships the **[VDLiveUpdate](https://github.com/VD171/VDLiveUpdate) (VDLU)** engine (vendored in `vdlu/`): the module updates itself by fetching only
+VD Dropbear ships the **[VDLiveUpdate](https://github.com/VD171/VDLiveUpdate) (VDLU)** engine (vendored in `module/vdlu/`): the module updates itself by fetching only
 the files that changed (content-addressed blobs + a signed `manifest.json`), instead of re-downloading the
 whole `.zip`. **Hardened** profile: the ed25519 signature is mandatory and downgrades are blocked, the
 full `.zip` stays valid as a fallback.
@@ -179,7 +180,7 @@ full `.zip` stays valid as a fallback.
 - **On by default:** it checks the signed feed, and installs what changed, at boot (in the background,
   never stalling it) and when you open the WebUI. Both switches are in the **Updates** tab.
 - **LIVE** (no reboot): files are replaced in place. A no-op when no feed is reachable.
-- **State** in `/data/adb/<module>/vdlu/`, outside the module, so it survives a reflash.
+- **State** in `/data/adb/vddropbear/vdlu/`, outside the module, so it survives a reflash.
 - **WebUI:** an **Updates** panel with a progress toast and cancel, a network policy and a silent mode.
 
 ## Documentation

@@ -80,6 +80,7 @@ VD-dropbear/
 /data/adb/vddropbear/
 ├── config              # cấu hình đang hoạt động mà bạn (hoặc WebUI) chỉnh sửa
 ├── config.good         # cấu hình cuối cùng đã khởi động được
+├── config.failed       # cấu hình cuối cùng bị từ chối, được để riêng
 ├── bin/                # liên kết tới các công cụ đóng gói kèm cho ABI này
 ├── state/daemon.log    # nhật ký daemon
 ├── vdlu/               # cài đặt và trạng thái của trình cập nhật

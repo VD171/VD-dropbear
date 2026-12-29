@@ -80,6 +80,7 @@ VD-dropbear/
 /data/adb/vddropbear/
 ├── config              # 你（或 WebUI）编辑的实时配置
 ├── config.good         # 最近一次启动成功的配置
+├── config.failed       # 最近一次被拒绝的配置，另行保存
 ├── bin/                # 指向适用于此 ABI 的随附工具的链接
 ├── state/daemon.log    # 守护进程日志
 ├── vdlu/               # 更新程序的设置和状态

@@ -36,13 +36,13 @@ root), jadi perubahan ditinjau dengan mempertimbangkan hal itu.
 ## Tata letak repositori
 
 ```
-module/     the installable KernelSU / APatch / Magisk module (scripts, WebUI, config, installer)
-patches/    the patch set applied on top of upstream Dropbear (the only changes to the SSH server)
-build/      where the scripts unpack upstream sources to build (not committed)
-scripts/    build and maintenance helpers
-tools/      tests and developer tools
-.github/    CI workflows and issue/PR templates
-docs/       documentation (mirrored to the wiki)
+module/     modul KernelSU / APatch / Magisk yang dapat dipasang (skrip, WebUI, konfigurasi, pemasang)
+patches/    kumpulan patch yang diterapkan di atas upstream Dropbear (satu-satunya perubahan pada server SSH)
+build/      tempat skrip mengekstrak sumber upstream untuk build (tidak di-commit)
+scripts/    skrip pembantu build dan pemeliharaan
+tools/      pengujian dan alat pengembang
+.github/    workflow CI dan templat issue/PR
+docs/       dokumentasi (dicerminkan ke wiki)
 ```
 
 ## Membangun
@@ -52,7 +52,7 @@ Biner dibangun dari **upstream [mkj/dropbear](https://github.com/mkj/dropbear)**
 reprodusibilitas. Untuk membangun secara lokal Anda memerlukan Android NDK:
 
 ```sh
-scripts/build.sh            # fetches the tracked upstream, applies patches, builds all four ABIs
+scripts/build.sh            # mengambil upstream yang dilacak, menerapkan patch, membangun keempat ABI
 ```
 
 Kumpulan patch sengaja dibuat minimal dan dapat diaudit: string identitas netral/dapat dikonfigurasi,
@@ -63,7 +63,7 @@ dan shell login. Mohon jaga patch baru tetap kecil, terdokumentasi, dan diberi a
 
 - Satu perubahan logis per PR, jelaskan motivasi dan dampak keamanannya.
 - Sesuaikan dengan gaya shell yang ada (POSIX `sh` / `mksh` Android, tanpa bashism).
-- Setiap berkas memuat header SPDX singkat. Pertahankan.
+- Setiap berkas memuat banner proyek dengan baris SPDX-nya. Pertahankan dan salin ke berkas baru.
 - Jika Anda mengubah WebUI atau logika start, jalankan `python3 tools/webui-test.py` dan `sh tools/rollback-test.sh`, lalu tambahkan satu kasus untuk hal yang Anda perbaiki.
 - Perbarui [`CHANGELOG.md`](../../CHANGELOG.md) di bawah `[Unreleased]` untuk setiap perubahan nyata yang terlihat pengguna.
 - Dengan mengirimkan PR, Anda setuju melisensikan kontribusi Anda di bawah lisensi [Apache-2.0](../../LICENSE) proyek ini.

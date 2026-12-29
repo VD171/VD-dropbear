@@ -54,7 +54,7 @@ then cross-compiles `vddropbear` and `dropbearkey` into `module/bin/<abi>/`. The
 inside the binary, only the C library is dynamic. See [Dynamic, not static-PIE](#dynamic-not-static-pie).
 
 The binaries **are committed** under `module/bin/<abi>/` with per-file `sha256` provenance in
-`module/bin/PROVENANCE.json`. CI does not build them on every tag. It rebuilds them from source with a
+`module/bin/PROVENANCE.json`. On every release, and whenever they or their build inputs change, CI rebuilds them from source with a
 pinned NDK and asserts the output is byte-for-byte identical to the committed bytes, so the release is
 reproducible. Upstream bumps are rebuilt and committed by hand.
 

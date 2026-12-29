@@ -36,9 +36,9 @@ VD Dropbear starts an SSH server, and **a login defaults to a root shell**. The 
 configuration and credentials. Please:
 
 - **Prefer public keys over passwords.** Password login is off by default.
-- If you must use a password, use a strong one, the WebUI enforces a minimum and stores only a hash.
-- **Do not expose the port to the public Internet.** Bind to loopback or a trusted LAN, or reach it
-  over a VPN / tunnel.
+- If you must use a password, use a strong one, the WebUI asks for at least 12 characters and stores only a hash.
+- **Do not expose the port to the public Internet.** Bind to a trusted LAN or VPN address. Loopback is
+  reachable only from the device itself, and there by every app.
 - Understand the **BFU trade-off**: enabling start-before-unlock places the host key and credentials
   on device-encrypted storage, readable before the device is unlocked. Leave it off unless you need
   pre-unlock SSH.
@@ -46,12 +46,12 @@ configuration and credentials. Please:
 
 ## What VD Dropbear does to help
 
-- A neutral, uninformative version banner so network scanners cannot fingerprint the exact server and
-  version.
+- A neutral banner that names neither the server nor its version. The key exchange can still tell that it
+  is a Dropbear, so this hides the version, not the software.
 - Credentials on credential-encrypted storage by default (decrypted only after you unlock).
 - The SSH daemon makes no network calls of its own, no telemetry, no analytics. The incremental updater
   (VDLU) is **on by default**: at boot and when the WebUI opens it downloads its signed feed from GitHub
-  Pages and installs what changed. Turn off both switches in the **Updates** tab to stop that.
+  Pages and installs what changed. The first time, it also fetches a signed `curl` for your device from there. Turn off both switches in the **Updates** tab to stop that.
 
 ## Supported versions
 

@@ -54,7 +54,7 @@ enlazado contra la libc bionic que todo dispositivo Android ya tiene. libtomcryp
 dentro del binario, solo la biblioteca C es dinámica. Véase [Dinámico, no static-PIE](#dinámico-no-static-pie).
 
 Los binarios **sí se commitean** bajo `module/bin/<abi>/` con procedencia `sha256` por archivo en
-`module/bin/PROVENANCE.json`. La CI no los compila en cada etiqueta. Los reconstruye desde el código
+`module/bin/PROVENANCE.json`. En cada release, y siempre que cambian ellos o sus entradas de compilación, la CI los reconstruye desde el código
 fuente con un NDK fijado y comprueba que la salida es byte a byte idéntica a los bytes commiteados, de
 modo que la release es reproducible. Las actualizaciones del upstream se reconstruyen y se commitean a
 mano.
@@ -157,7 +157,7 @@ estáticos. Esto importa, y se aprendió por las malas, **en un dispositivo real
 
 Lección para probar: **`qemu-aarch64` (qemu-user) no es un smoke test válido** aquí (también da
 segfault en estos binarios), y un compile+link exitoso tampoco lo es. **Ejecuta el binario en un
-dispositivo Android arm64 real.** (Esto se validó exactamente así: el daemon se lanzó en un puerto alternativo en un dispositivo vivo y se confirmó que un
+dispositivo Android arm64 real.** (Esto se validó exactamente así: el daemon se lanzó en un puerto alternativo en un dispositivo en uso y se confirmó que un
 inicio de sesión por contraseña tenía éxito, con una contraseña incorrecta rechazada.)
 
 ## Sin la flag `-E`

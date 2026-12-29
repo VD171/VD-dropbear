@@ -80,6 +80,7 @@ VD-dropbear/
 /data/adb/vddropbear/
 ├── config              # 사용자(또는 WebUI)가 편집하는 라이브 설정
 ├── config.good         # 마지막으로 시작된 설정
+├── config.failed       # 마지막으로 거부된 설정, 따로 보관됨
 ├── bin/                # 이 ABI용으로 함께 제공되는 도구의 링크
 ├── state/daemon.log    # 데몬 로그
 ├── vdlu/               # 업데이터 설정과 상태

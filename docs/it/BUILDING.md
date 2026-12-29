@@ -54,8 +54,8 @@ bionic che ogni dispositivo Android ha già. libtomcrypt resta incorporato nel b
 C è dinamica. Vedi [Dinamico, non static-PIE](#dinamico-non-static-pie).
 
 I binari **vengono committati** sotto `module/bin/<abi>/` con provenienza `sha256` per file in
-`module/bin/PROVENANCE.json`. La CI non li compila a ogni tag. Li ricompila dai sorgenti con un NDK
-fissato e verifica che l'output sia identico byte per byte ai byte committati, così la release è
+`module/bin/PROVENANCE.json`. A ogni release, e ogni volta che cambiano loro o i loro input di compilazione, la CI li ricompila
+dai sorgenti con un NDK fissato e verifica che l'output sia identico byte per byte ai byte committati, così la release è
 riproducibile. Gli aggiornamenti di upstream vengono ricompilati e committati a mano.
 
 ---
@@ -64,7 +64,7 @@ riproducibile. Gli aggiornamenti di upstream vengono ricompilati e committati a 
 
 L'autenticazione con password di Dropbear è scritta per un normale host Unix con `crypt()` e
 `/etc/shadow`. Android **non ha né l'uno né l'altro**, e questo si scontra con la build in tre punti
-distinti. Questa sezione documenta ciascuno di essi, perché è esattamente il tipo di cosa doloroso da
+distinti. Questa sezione documenta ciascuno di essi, perché è esattamente il tipo di cosa dolorosa da
 riscoprire. Tutto è gestito dalla patch
 [`0003-password-file.patch`](../../patches/0003-password-file.patch), nulla di quanto segue è lasciato al
 caso a runtime.
@@ -158,7 +158,7 @@ Questo conta, ed è stato imparato nel modo duro, **su un dispositivo reale**, n
 
 Lezione per i test: **`qemu-aarch64` (qemu-user) non è uno smoke test valido** qui (anch'esso va in
 segfault su questi binari), e nemmeno un compile+link riuscito lo è. **Esegui il binario su un
-dispositivo Android arm64 reale.** (Questo è stato validato esattamente così: il daemon è stato avviato su una porta alternativa su un dispositivo vivo e
+dispositivo Android arm64 reale.** (Questo è stato validato esattamente così: il daemon è stato avviato su una porta alternativa su un dispositivo in uso e
 un login con password è stato confermato come riuscito, con una password sbagliata rifiutata.)
 
 ## Nessun flag `-E`

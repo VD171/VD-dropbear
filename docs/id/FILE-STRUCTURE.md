@@ -80,6 +80,7 @@ VD-dropbear/
 /data/adb/vddropbear/
 ├── config              # konfigurasi aktif yang Anda (atau WebUI) edit
 ├── config.good         # konfigurasi terakhir yang berhasil dimulai
+├── config.failed       # yang terakhir ditolak, disisihkan
 ├── bin/                # tautan ke alat yang disertakan untuk ABI ini
 ├── state/daemon.log    # log daemon
 ├── vdlu/               # pengaturan dan status pembaru

@@ -36,13 +36,13 @@
 ## چیدمان مخزن
 
 ```
-module/     the installable KernelSU / APatch / Magisk module (scripts, WebUI, config, installer)
-patches/    the patch set applied on top of upstream Dropbear (the only changes to the SSH server)
-build/      where the scripts unpack upstream sources to build (not committed)
-scripts/    build and maintenance helpers
-tools/      tests and developer tools
-.github/    CI workflows and issue/PR templates
-docs/       documentation (mirrored to the wiki)
+module/     ماژول قابل نصب KernelSU / APatch / Magisk (اسکریپت‌ها، WebUI، پیکربندی، نصب‌کننده)
+patches/    مجموعهٔ وصله‌هایی که روی Dropbear upstream اعمال می‌شود (تنها تغییرات سرور SSH)
+build/      جایی که اسکریپت‌ها منابع upstream را برای ساخت باز می‌کنند (کامیت نمی‌شود)
+scripts/    ابزارهای کمکی ساخت و نگهداری
+tools/      آزمون‌ها و ابزارهای توسعه‌دهنده
+.github/    گردش‌کارهای CI و قالب‌های issue/PR
+docs/       مستندات (در ویکی هم بازتاب می‌یابد)
 ```
 
 ## ساخت
@@ -52,7 +52,7 @@ docs/       documentation (mirrored to the wiki)
 می‌کند. برای ساخت محلی به Android NDK نیاز دارید:
 
 ```sh
-scripts/build.sh            # fetches the tracked upstream, applies patches, builds all four ABIs
+scripts/build.sh            # upstream دنبال‌شده را می‌گیرد، وصله‌ها را اعمال می‌کند و هر چهار ABI را می‌سازد
 ```
 
 مجموعهٔ وصله‌ها عمداً حداقلی و قابل‌ممیزی است: یک رشتهٔ هویت خنثی/قابل‌پیکربندی، مسیرهای هدایت‌شده با
@@ -63,7 +63,7 @@ scripts/build.sh            # fetches the tracked upstream, applies patches, bui
 
 - یک تغییر منطقی در هر PR؛ انگیزه و تأثیر امنیتی را شرح دهید.
 - سبک شل موجود را رعایت کنید (POSIX `sh` / `mksh` اندروید؛ بدون bashism).
-- هر فایل یک سربرگ کوتاه SPDX دارد. آن را نگه دارید.
+- هر فایل بنر پروژه را همراه با خط SPDX دارد. آن را نگه دارید و در فایل‌های جدید کپی کنید.
 - اگر WebUI یا منطق شروع را تغییر می‌دهید، `python3 tools/webui-test.py` و `sh tools/rollback-test.sh` را اجرا کنید و برای آنچه اصلاح کرده‌اید یک مورد اضافه کنید.
 - [`CHANGELOG.md`](../../CHANGELOG.md) را زیر `[Unreleased]` برای هر تغییر واقعی و قابل‌مشاهده برای کاربر به‌روز کنید.
 - با ارسال یک PR موافقت می‌کنید که مشارکت خود را تحت مجوز [Apache-2.0](../../LICENSE) پروژه منتشر کنید.

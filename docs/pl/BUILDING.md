@@ -54,7 +54,8 @@ następnie kompiluje skrośnie `vddropbear` i `dropbearkey` do `module/bin/<abi>
 w binarkę, dynamiczna jest tylko biblioteka C. Zobacz [Dynamiczny, nie static-PIE](#dynamiczny-nie-static-pie).
 
 Binarki **są commitowane** w `module/bin/<abi>/`, z pochodzeniem `sha256` dla każdego pliku w
-`module/bin/PROVENANCE.json`. CI nie buduje ich przy każdym tagu. Przebudowuje je ze źródeł z przypiętym
+`module/bin/PROVENANCE.json`. Przy każdym wydaniu oraz zawsze, gdy zmienią się one lub ich dane
+wejściowe budowania, CI przebudowuje je ze źródeł z przypiętym
 NDK i sprawdza, czy wynik jest bajt w bajt identyczny z commitowanymi bajtami, dzięki czemu wydanie jest
 odtwarzalne. Aktualizacje upstream są przebudowywane i commitowane ręcznie.
 
@@ -93,7 +94,7 @@ Jeszcze zanim uruchomi się jakikolwiek kod, Dropbear odmawia budowania:
 
 Przy niezdefiniowanym `HAVE_CRYPT` (zawsze, na bionic) i włączonym uwierzytelnianiu hasłem, to twardy
 `#error`. Ponieważ nasz weryfikator nigdy nie wywołuje `crypt()`, łatka `0003` **usuwa tego strażnika**.
-(Pozostawia nietkniętą kontrolę „co najmniej jedna metoda uwierzytelniania musi być włączona".)
+(Pozostawia nietkniętą kontrolę „co najmniej jedna metoda uwierzytelniania musi być włączona”.)
 
 ### 3. pułapka libtomcrypt: PBKDF2 jest *wykluczany* z kompilacji
 

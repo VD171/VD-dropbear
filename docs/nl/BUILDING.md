@@ -54,7 +54,7 @@ cross-compileert dan `vddropbear` en `dropbearkey` naar `module/bin/<abi>/`. De 
 binary, alleen de C-bibliotheek is dynamisch. Zie [Dynamisch, geen static-PIE](#dynamisch-geen-static-pie).
 
 De binaries **worden** gecommit onder `module/bin/<abi>/`, met per-bestand-`sha256`-herkomst in
-`module/bin/PROVENANCE.json`. De CI bouwt ze niet bij elke tag. Hij herbouwt ze vanuit de bron met een
+`module/bin/PROVENANCE.json`. Bij elke release, en zodra zij of hun build-invoer wijzigen, herbouwt de CI ze vanuit de bron met een
 vastgezette NDK en bevestigt dat de uitvoer byte voor byte identiek is aan de gecommitte bytes, zodat de
 release reproduceerbaar is. Upstream-bumps worden met de hand herbouwd en gecommit.
 
@@ -213,8 +213,8 @@ de volledigheid zijn de onderdelen:
    terug (Android houdt geen GECOS-veld bij). OpenSSH's `pwcopy()` beschermt `pw_passwd` tegen `NULL`
    maar niet `pw_gecos`, dus `sftp-server` bereikt `xstrdup(NULL)` en doet een SIGSEGV bij het starten,
    op het moment dat een sessie opent. (`scp` via het legacy-protocol roept `pwcopy` nooit aan, daarom
-   werkte het terwijl SFTP niet werkte.) De build patcht `pwcopy()` om `pw_gecos` tot `""` samen te
-   voegen.
+   werkte het terwijl SFTP niet werkte.) De build patcht `pwcopy()` om een `NULL` in `pw_gecos` door `""` te
+   vervangen.
 
 De vastgezette versies staan bovenaan `scripts/build-bundles.sh` (`ZLIB_VERSION`, `RSYNC_VERSION`,
 `OPENSSH_VERSION`).

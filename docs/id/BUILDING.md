@@ -55,7 +55,8 @@ perangkat Android. libtomcrypt tetap tertanam di dalam biner, hanya pustaka C ya
 [Dinamis, bukan static-PIE](#dinamis-bukan-static-pie).
 
 Biner **di-commit** di `module/bin/<abi>/` dengan provenans `sha256` per-berkas di
-`module/bin/PROVENANCE.json`. CI tidak membangunnya pada setiap tag. CI membangunnya ulang dari sumber
+`module/bin/PROVENANCE.json`. Pada setiap rilis, dan setiap kali biner atau masukan build-nya
+berubah, CI membangunnya ulang dari sumber
 dengan NDK yang disematkan dan memverifikasi bahwa keluarannya identik byte demi byte dengan byte yang
 di-commit, sehingga rilisnya dapat direproduksi. Peningkatan upstream dibangun ulang dan di-commit
 secara manual.

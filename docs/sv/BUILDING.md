@@ -53,8 +53,8 @@ och korskompilerar sedan `vddropbear` och `dropbearkey` till `module/bin/<abi>/`
 24`), länkad mot bionic-libc som varje Android-enhet redan har. libtomcrypt förblir inbäddat i binären, endast C-biblioteket är dynamiskt. Se [Dynamisk, inte static-PIE](#dynamisk-inte-static-pie).
 
 Binärerna **checkas in** under `module/bin/<abi>/`, med `sha256`-proveniens per fil i
-`module/bin/PROVENANCE.json`. CI bygger dem inte vid varje tagg. Den bygger om dem från källkod med ett
-fäst NDK och verifierar att utdata är identiskt byte för byte med de incheckade byterna, så att releasen är
+`module/bin/PROVENANCE.json`. Vid varje release, och så snart de eller deras byggindata ändras, bygger CI om dem från
+källkod med ett fäst NDK och verifierar att utdata är identiskt byte för byte med de incheckade byterna, så att releasen är
 reproducerbar. Uppströmsuppdateringar byggs om och checkas in för hand.
 
 ---
@@ -125,7 +125,7 @@ implementerar PBKDF2-HMAC-SHA256 direkt (RFC 2898, ett enda utdatablock på 32 b
 == hLen` för SHA-256). De två HMAC-utfyllnaderna beror bara på lösenordet, så de hashas en gång och
 deras tillstånd återanvänds i varje iteration. Det kontrollerar ett lösenord minst dubbelt så snabbt
 som att anropa en HMAC-funktion i en slinga, med samma resultat. Resultatet är standard-PBKDF2 och
-därmed interoperabelt: hashen som WebUI beräknar med webbläsarens **WebCrypto** `deriveBits` är byte
+därmed interoperabelt: hashen som WebUI:et beräknar med webbläsarens **WebCrypto** `deriveBits` är byte
 för byte identisk med vad servern beräknar, verifierat mot Pythons `hashlib.pbkdf2_hmac` som en
 tredje, oberoende implementation.
 
@@ -155,7 +155,7 @@ spelar roll, och det lärdes på det hårda sättet, **på en riktig enhet**, in
 Lärdom för testning: **`qemu-aarch64` (qemu-user) är inte ett giltigt smoke test** här (det ger också
 segfault på dessa binärer), och inte heller ett lyckat compile+link. **Kör binären på en riktig arm64
 Android-enhet.** (Detta validerades på precis detta sätt: daemonen startades
-på en alternativ port på en levande enhet och en lösenordsinloggning bekräftades lyckas, med ett
+på en alternativ port på en enhet i drift och en lösenordsinloggning bekräftades lyckas, med ett
 felaktigt lösenord avvisat.)
 
 ## Ingen `-E`-flagga
@@ -205,7 +205,7 @@ flera libc-funktioner vid korskompilering. Skriptet kodar fixen, för protokolle
    (Android håller inget GECOS-fält). OpenSSH:s `pwcopy()` skyddar `pw_passwd` mot `NULL` men inte
    `pw_gecos`, så `sftp-server` når `xstrdup(NULL)` och gör en SIGSEGV vid start, i samma stund en
    session öppnas. (`scp` över det äldre protokollet anropar aldrig `pwcopy`, vilket är varför det
-   fungerade medan SFTP inte gjorde det.) Bygget patchar `pwcopy()` för att slå samman `pw_gecos` till
+   fungerade medan SFTP inte gjorde det.) Bygget patchar `pwcopy()` för att ersätta ett `NULL` i `pw_gecos` med
    `""`.
 
 De fästa versionerna ligger överst i `scripts/build-bundles.sh` (`ZLIB_VERSION`, `RSYNC_VERSION`,

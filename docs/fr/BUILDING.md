@@ -54,8 +54,8 @@ cross-compile `vddropbear` et `dropbearkey` dans `module/bin/<abi>/`. La sortie 
 le binaire, seule la bibliothèque C est dynamique. Voir [Dynamique, pas static-PIE](#dynamique-pas-static-pie).
 
 Les binaires **sont commités** dans `module/bin/<abi>/`, avec une provenance `sha256` par fichier dans
-`module/bin/PROVENANCE.json`. La CI ne les compile pas à chaque tag. Elle les recompile depuis les
-sources avec un NDK figé et vérifie que la sortie est octet pour octet identique aux octets commités, de
+`module/bin/PROVENANCE.json`. À chaque release, et dès qu'eux-mêmes ou leurs entrées de compilation changent, la CI les
+recompile depuis les sources avec un NDK figé et vérifie que la sortie est octet pour octet identique aux octets commités, de
 sorte que la release est reproductible. Les montées de version de l'upstream sont recompilées et
 commitées à la main.
 
@@ -160,7 +160,7 @@ statiques. Cela compte, et cela a été appris à la dure, **sur un vrai apparei
 
 Leçon pour tester : **`qemu-aarch64` (qemu-user) n'est pas un smoke test valide** ici (il fait aussi un
 segfault sur ces binaires), et une compilation+liaison réussie non plus. **Exécutez le binaire sur un
-vrai appareil Android arm64.** (Cela a été validé exactement ainsi : le démon a été lancé sur un port alternatif sur un appareil vivant et une connexion
+vrai appareil Android arm64.** (Cela a été validé exactement ainsi : le démon a été lancé sur un port alternatif sur un appareil en service et une connexion
 par mot de passe a été confirmée comme réussie, un mauvais mot de passe étant rejeté.)
 
 ## Pas de flag `-E`
